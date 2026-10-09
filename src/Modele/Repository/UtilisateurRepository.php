@@ -6,7 +6,7 @@ use WebApp\Modele\DataObject\Utilisateur;
 
 class UtilisateurRepository
 {
-	public static function creerUtilisateur(Utilisateur $utilisateur): void{
+	public static function sauvegarder(Utilisateur $utilisateur): void{
 		$sql = "INSERT INTO utilisateur(mail, nom, prenom, dateNaissance) VALUES (:mail, :nom, :prenom, :dateNaissance)";
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 		$values = [
