@@ -6,7 +6,7 @@ class Utilisateur
 {
 	private string $nom;
 	private string $prenom;
-	private string $dateNaissance;
+	private string $dateNaissance; // Pas sûr de rester un string
 	private string $mail;
 
 	public function getNom(): string
@@ -67,6 +67,4 @@ class Utilisateur
 		$this->dateNaissance = $dateNaissance;
 		$this->mail = $mail;
 	}
-
-
 }
