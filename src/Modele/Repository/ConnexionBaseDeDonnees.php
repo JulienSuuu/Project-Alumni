@@ -3,7 +3,6 @@
 use \PDO as PDO;
 class ConnexionBaseDeDonnees
 {
-
     private static ?ConnexionBaseDeDonnees $instance = null;
     private PDO $pdo;
 
@@ -28,8 +27,6 @@ class ConnexionBaseDeDonnees
     {
         return $this->pdo;
     }
-
-
     public static function getInstance(): ConnexionBaseDeDonnees
     {
         if (is_null(ConnexionBaseDeDonnees::$instance))
