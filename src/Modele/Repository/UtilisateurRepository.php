@@ -7,16 +7,20 @@ use WebApp\Modele\DataObject\Utilisateur;
 
 class UtilisateurRepository
 {
-	public static function sauvegarder(Utilisateur $utilisateur): void{
+	public static function sauvegarder(Utilisateur $utilisateur): void
+	{
 		$sql = "INSERT INTO utilisateur(
-                        mail, nom, 
-                        prenom, dateNaissance 
+                        id,nom, 
+                        prenom, dateNaissance, 
+                        mail
                         ) VALUES (
-                        :mail, :nom, 
-                        :prenom, :dateNaissance
+                        :id, :nom, 
+                        :prenom, :dateNaissance,
+                    	:mail   
                         )";
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 		$values = [
+			"id" => $utilisateur->getId(),
 			"mail" => $utilisateur->getMail(),
 			"nom" => $utilisateur->getNom(),
 			"prenom" => $utilisateur->getPrenom(),
@@ -25,7 +29,8 @@ class UtilisateurRepository
 		$pdoStatement->execute($values);
 	}
 
-	public static function modifierParUtilisateur(Utilisateur $utilisateur): void{
+	public static function modifierParUtilisateur(Utilisateur $utilisateur): void
+	{
 		$sql = "UPDATE utilisateur
 				SET nom = :nom, prenom = :prenom, dateNaissance = :dateNaissance, mail = :mail
 				WHERE id = :id";
