@@ -1,6 +1,6 @@
 <?php
 
-namespace WebApp\DataObject;
+namespace WebApp\Modele\DataObject;
 
 enum Role : string
 {
