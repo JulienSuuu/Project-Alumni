@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\Repository;
 
+use ConnexionBaseDeDonnees;
 use WebApp\Modele\DataObject\Utilisateur;
 
 class UtilisateurRepository
@@ -9,27 +10,17 @@ class UtilisateurRepository
 	public static function sauvegarder(Utilisateur $utilisateur): void{
 		$sql = "INSERT INTO utilisateur(
                         mail, nom, 
-                        prenom, dateNaissance, 
-                        departement, diplome, 
-                        parcours, anneeObtention, 
-                        numeroEtudiant
+                        prenom, dateNaissance 
                         ) VALUES (
                         :mail, :nom, 
-                        :prenom, :dateNaissance, 
-                		:departement, :diplome, 
-                        :parcours, :anneeObtention, 
-                        :numeroEtudiant)";
+                        :prenom, :dateNaissance
+                        )";
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 		$values = [
 			"mail" => $utilisateur->getMail(),
 			"nom" => $utilisateur->getNom(),
 			"prenom" => $utilisateur->getPrenom(),
 			"dateNaissance" => $utilisateur->getDateNaissance(),
-			"departement" => $utilisateur->getDepartement(),
-			"diplome" => $utilisateur->getDiplome(),
-			"parcours" => $utilisateur->getParcours(),
-			"anneObtention" => $utilisateur->getAnneeObtention(),
-			"numeroEtudiant" => $utilisateur->getNumeroEtudiant()
 		];
 		$pdoStatement->execute($values);
 	}
