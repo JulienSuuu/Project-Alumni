@@ -2,7 +2,7 @@
 
 namespace WebApp\Modele\Repository;
 
-use ConnexionBaseDeDonnees;
+use WebApp\Modele\Repository\ConnexionBaseDeDonnees;
 use WebApp\Modele\DataObject\Utilisateur;
 
 class UtilisateurRepository
