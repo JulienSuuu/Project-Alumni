@@ -1,82 +1,140 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Candidature Spontanée</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
-</head>
-<body>
-<section class="section">
-    <div class="container is-max-desktop">
-        <h1 class="title has-text-centered">Candidature Spontanée - Alumni IUT</h1>
-        <div class="box">
-            <form action="" method="POST" enctype="multipart/form-data">
-
-                <!-- Ligne 1 : Nom et Prénom -->
-                <div class="columns">
-                    <div class="column">
-                        <div class="field">
-                            <label class="label">Nom</label>
-                            <div class="control">
-                                <input class="input" type="text" name="nom" placeholder="Votre nom" required>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="column">
-                        <div class="field">
-                            <label class="label">Prénom</label>
-                            <div class="control">
-                                <input class="input" type="text" name="prenom" placeholder="Votre prénom" required>
-                            </div>
-                        </div>
+<h1 class="title has-text-centered mb-5">Candidature Spontanée - Alumni IUT</h1>
+<div class="box">
+    <form action="" method="POST">
+        <!-- Ligne 1 : Nom et Prénom -->
+        <div class="columns">
+            <div class="column">
+                <div class="field">
+                    <label class="label">Nom</label>
+                    <div class="control">
+                        <label>
+                            <input class="input" type="text" name="nom" placeholder="Votre nom" required>
+                        </label>
                     </div>
                 </div>
+            </div>
+            <div class="column">
+                <div class="field">
+                    <label class="label">Prénom</label>
+                    <div class="control">
+                        <label>
+                            <input class="input" type="text" name="prenom" placeholder="Votre prénom" required>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-                <!-- Ligne 2 : Email -->
+        <!-- Ligne 2 : Email et Date de naissance -->
+        <div class="columns">
+            <div class="column">
                 <div class="field">
                     <label class="label">Adresse email</label>
-                    <div class="control">
-                        <input class="input" type="email" name="email" placeholder="exemple@etu.umontpellier.fr" required>
+                    <div class="control has-icons-left has-icons-right">
+                        <label>
+                            <input class="input" type="email" name="email" placeholder="exemple@etu.umontpellier.fr" required>
+                        </label>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-envelope"></i>
+                        </span>
+                        <span class="icon is-small is-right">
+                            <i class="fas fa-check"></i>
+                        </span>
                     </div>
                 </div>
-
-                <!-- Ligne 3 : CV (Fichier) -->
+            </div>
+            <div class="column">
                 <div class="field">
-                    <label class="label">Curriculum Vitae (PDF)</label>
-                    <div class="control">
-                        <div class="file has-name is-fullwidth">
-                            <label class="file-label">
-                                <input class="file-input" type="file" name="cv" accept=".pdf" required>
-                                <span class="file-cta">
-                        <span class="file-label">Choisir un fichier…</span>
-                    </span>
-                                <span class="file-name">Aucun fichier sélectionné</span>
+                    <label class="label">Date de naissance</label>
+                    <div class="control has-icons-left">
+                        <label>
+                            <input class="input" type="date" name="dateNaissance" required>
+                        </label>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-calendar"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ligne 3 : Département et Numéro étudiant -->
+        <div class="columns">
+            <div class="column">
+                <div class="field">
+                    <label class="label">Département d'origine</label>
+                    <div class="control has-icons-left">
+                        <div class="select is-fullwidth">
+                            <label>
+                                <select name="departement" required>
+                                    <option value="">Sélectionnez votre département</option>
+                                    <option value="informatique">Informatique</option>
+                                    <option value="gea">GEA</option>
+                                </select>
                             </label>
                         </div>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-building"></i>
+                        </span>
                     </div>
                 </div>
-
-                <!-- Ligne 4 Lettre de motivation -->
+            </div>
+            <div class="column">
                 <div class="field">
-                    <label class="label">Lettre de motivation</label>
-                    <div class="control">
-                        <textarea class="textarea" name="motivation" placeholder="Expliquez vos motivations en quelques mots..." required></textarea>
+                    <label class="label">Numéro étudiant (facultatif)</label>
+                    <div class="control has-icons-left">
+                        <label>
+                            <input class="input" type="text" name="numEtudiant" placeholder="Ex: 22100000">
+                        </label>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-id-card"></i>
+                        </span>
                     </div>
                 </div>
-
-                <!-- Ligne 5 : Bouton d'envoi -->
-                <div class="field mt-5">
-                    <div class="control">
-                        <button class="button is-primary is-fullwidth" type="submit">
-                            Envoyer ma candidature
-                        </button>
-                    </div>
-                </div>
-
-            </form>
+            </div>
         </div>
-    </div>
-</section>
-</body>
-</html>
+
+        <!-- Ligne 4 : Diplôme et Année -->
+        <div class="columns">
+            <div class="column">
+                <div class="field">
+                    <label class="label">Diplôme obtenu</label>
+                    <div class="control has-icons-left">
+                        <div class="select is-fullwidth">
+                            <label>
+                                <select name="diplome" required>
+                                    <option value="">Sélectionnez le diplôme</option>
+                                    <option value="but_info">BUT Informatique</option>
+                                </select>
+                            </label>
+                        </div>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-graduation-cap"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="field">
+                    <label class="label">Année d'obtention</label>
+                    <div class="control has-icons-left">
+                        <label>
+                            <input class="input" type="number" name="anneeObtention" min="1967" max="<?= date('Y') ?>" placeholder="<?= date('Y') ?>" required>                        </label>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-history"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Le bouton Envoyer -->
+        <div class="field mt-5">
+            <div class="control">
+                <button class="button is-primary is-fullwidth" type="submit">
+                    Soumettre ma demande d'inscription
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
