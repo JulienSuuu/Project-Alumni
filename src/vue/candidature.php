@@ -1,15 +1,13 @@
 <h1 class="title has-text-centered mb-5">Candidature Spontanée - Alumni IUT</h1>
 <div class="box">
-    <form action="" method="POST">
-        <!-- Ligne 1 : Nom et Prénom -->
+    <form action="controleurFrontal.php?action=traiterCandidature&controleur=candidature" method="POST">        <!-- Ligne 1 : Nom et Prénom -->
         <div class="columns">
             <div class="column">
                 <div class="field">
                     <label class="label">Nom</label>
                     <div class="control">
                         <label>
-                            <input class="input" type="text" name="nom" placeholder="Votre nom" required>
-                        </label>
+                            <input class="input" type="text" name="nom" placeholder="Votre nom" maxlength="50" required>                        </label>
                     </div>
                 </div>
             </div>
@@ -18,8 +16,7 @@
                     <label class="label">Prénom</label>
                     <div class="control">
                         <label>
-                            <input class="input" type="text" name="prenom" placeholder="Votre prénom" required>
-                        </label>
+                            <input class="input" type="text" name="prenom" placeholder="Votre prénom" maxlength="50" required>                        </label>
                     </div>
                 </div>
             </div>
@@ -84,9 +81,7 @@
                     <label class="label">Numéro étudiant (facultatif)</label>
                     <div class="control has-icons-left">
                         <label>
-                            <input class="input" type="text" name="numEtudiant" placeholder="Ex: 22100000">
-                        </label>
-                        <span class="icon is-small is-left">
+                            <input class="input" type="text" name="numEtudiant" id="numEtudiant" placeholder="Ex: 22100000" pattern="\d{8}" minlength="8" maxlength="8" title="Veuillez saisir exactement 8 chiffres">                        <span class="icon is-small is-left">
                             <i class="fas fa-id-card"></i>
                         </span>
                     </div>
@@ -137,4 +132,13 @@
             </div>
         </div>
     </form>
+    <script>
+        //supprime tout ce qui n'est pas un chiffre en temps réel dans le numéro étudiant
+        const champNumEtudiant = document.getElementById('numEtudiant');
+        if (champNumEtudiant) {
+            champNumEtudiant.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
+    </script>
 </div>

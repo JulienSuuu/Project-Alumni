@@ -16,5 +16,9 @@ $action = $_GET['action'] ?? 'afficherFormulaire';
 if ($controleur === 'candidature') {
     if ($action === 'afficherFormulaire') {
         ControleurCandidature::afficherFormulaire();
+    } elseif ($action === 'afficherConfirmation') {
+        ControleurCandidature::afficherConfirmation();
+    } elseif ($action === 'traiterCandidature') {
+        ControleurCandidature::traiterCandidature();
     }
 }
