@@ -119,7 +119,7 @@
                     <label class="label">Année d'obtention</label>
                     <div class="control has-icons-left">
                         <label>
-                            <input class="input" type="number" name="anneeObtention" min="1967" max="<?= date('Y') ?>" placeholder="<?= date('Y') ?>" required>                        </label>
+                            <input class="input" type="number" name="anneeObtention" min="1968" max="<?= date('Y') ?>" placeholder="<?= date('Y') ?>" required>                        </label>
                         <span class="icon is-small is-left">
                             <i class="fas fa-history"></i>
                         </span>
