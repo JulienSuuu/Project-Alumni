@@ -1,10 +1,10 @@
 <?php
 namespace WebApp\Controlleur;
 
-class ControleurCandidature {
+class ControleurCandidature extends ControleurGenerique {
     public static function afficherFormulaire() {
-        $titre = "Candidature Spontanée";
-        $cheminCorpsVue = "candidature.php";
-        require __DIR__ . '/../vue/layout.php';
+        static::afficherVue('candidature.php', [
+            'titre' => 'Candidature Spontanée'
+        ]);
     }
 }
