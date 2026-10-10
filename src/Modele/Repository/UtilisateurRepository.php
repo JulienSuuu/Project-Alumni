@@ -24,4 +24,19 @@ class UtilisateurRepository
 		];
 		$pdoStatement->execute($values);
 	}
+
+	public static function modifierParUtilisateur(Utilisateur $utilisateur): void{
+		$sql = "UPDATE utilisateur
+				SET nom = :nom, prenom = :prenom, dateNaissance = :dateNaissance, mail = :mail
+				WHERE id = :id";
+		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+		$values = [
+			"id" => $utilisateur->getId(),
+			"nom" => $utilisateur->getNom(),
+			"prenom" => $utilisateur->getPrenom(),
+			"dateNaissance" => $utilisateur->getDateNaissance(),
+			"mail" => $utilisateur->getMail()
+		];
+		$pdoStatement->execute($values);
+	}
 }
