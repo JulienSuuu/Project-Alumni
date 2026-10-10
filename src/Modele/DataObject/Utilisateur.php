@@ -4,6 +4,7 @@ namespace WebApp\Modele\DataObject;
 
 class Utilisateur
 {
+	private int $id;
 	private string $nom;
 	private string $prenom;
 	private string $dateNaissance; // Pas sûr de rester un string
@@ -49,14 +50,27 @@ class Utilisateur
 		$this->mail = $mail;
 	}
 
+	public function getId(): int
+	{
+		return $this->id;
+	}
+
+	public function setId(int $id): void
+	{
+		$this->id = $id;
+	}
+
+
 	/**
+	 * @param int $id
 	 * @param string $nom
 	 * @param string $prenom
 	 * @param string $dateNaissance
 	 * @param string $mail
 	 */
-	public function __construct(string $nom, string $prenom, string $dateNaissance, string $mail,)
+	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail)
 	{
+		$this->id = $id;
 		$this->nom = $nom;
 		$this->prenom = $prenom;
 		$this->dateNaissance = $dateNaissance;
