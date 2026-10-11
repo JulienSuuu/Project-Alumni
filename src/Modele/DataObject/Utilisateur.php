@@ -10,6 +10,19 @@ class Utilisateur
 	private string $dateNaissance; // Pas sûr de rester un string
 	private string $mail;
 
+    /**
+     * @var Role[]
+     */
+    private array $roles;
+
+    private string $hashPassword;
+
+
+    function hasRole(Role $role): bool
+    {
+        return in_array($role, $this->roles);
+    }
+
 	public function getNom(): string
 	{
 		return $this->nom;
@@ -60,6 +73,13 @@ class Utilisateur
 		$this->id = $id;
 	}
 
+    public function getMotDePasse(): string{
+        return $this->hashPassword;
+    }
+
+    public function setMotDePasse(string $hashPassword): void{
+        $this->hashPassword = $hashPassword;
+    }
 
 	/**
 	 * @param int $id
@@ -67,13 +87,27 @@ class Utilisateur
 	 * @param string $prenom
 	 * @param string $dateNaissance
 	 * @param string $mail
+     * @param Role[] $roles
 	 */
-	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail)
+	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, array $roles)
 	{
 		$this->id = $id;
 		$this->nom = $nom;
 		$this->prenom = $prenom;
 		$this->dateNaissance = $dateNaissance;
 		$this->mail = $mail;
+        $this->roles = $roles;
 	}
+
+
+    public static function creeParBaseDeDonnees(array $donnees): self {
+        return new Utilisateur(
+            $donnees["id"],
+            $donnees["nom"],
+            $donnees["prenom"],
+            $donnees["dateNaissance"],
+            $donnees["mail"],
+            [$donnees["roles"]]
+        );
+    }
 }
