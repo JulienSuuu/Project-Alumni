@@ -1,5 +1,7 @@
 <?php
 
+namespace WebApp\Modele\Repository;
+
 use \PDO as PDO;
 class ConnexionBaseDeDonnees
 {
@@ -23,9 +25,9 @@ class ConnexionBaseDeDonnees
 
     }
 
-    public function getPdo(): PDO
+    public static function getPdo(): PDO
     {
-        return $this->pdo;
+        return ConnexionBaseDeDonnees::getInstance()->pdo;
     }
     public static function getInstance(): ConnexionBaseDeDonnees
     {
