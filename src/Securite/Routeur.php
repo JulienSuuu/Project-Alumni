@@ -29,7 +29,7 @@ class Routeur
      * @param Role[] $roles
      * @return void
      */
-    function get(string $path, array $actions, array $roles) {
+    function get(string $path, array $actions, array $roles = []) {
         $this->addRoute("GET", $path, $actions, $roles);
     }
 
@@ -39,7 +39,7 @@ class Routeur
      * @param Role[] $roles
      * @return void
      */
-    function post(string $path, array $actions, array $roles)
+    function post(string $path, array $actions, array $roles = [])
     {
         $this->addRoute("POST", $path, $actions, $roles);
     }
