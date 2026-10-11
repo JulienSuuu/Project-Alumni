@@ -44,4 +44,12 @@ class UtilisateurRepository
 		];
 		$pdoStatement->execute($values);
 	}
+	/**
+	 * @param array $valeurs représente toutes les valeurs que vous voulez modifier,
+	 * avec en clé la clé correspondante de la table utilisateur, et idem pour la valeur.
+	 */
+	public static function modifierParEntree(array $valeurs): void
+	{
+		
+	}
 }
