@@ -2,9 +2,13 @@
 namespace WebApp\Controlleur;
 
 abstract class ControleurGenerique {
-    protected static function afficherVue(string $cheminVue, array $parametres = []) {
+    abstract protected static function getLayout(): string;
+
+    protected static function afficherVue(string $cheminVue, array $parametres = []): void
+    {
         extract($parametres);
         $cheminCorpsVue = $cheminVue;
-        require __DIR__ . '/../vue/layout.php';
+
+        require __DIR__ . '/../vue/' . static::getLayout();
     }
 }
