@@ -18,6 +18,6 @@ $_SESSION['utilisateur'] = [
 ];
 
 $routeur = new Routeur();
-$routeur->get("/web/controleurFrontal.php", array(ControleurCandidature::class, 'afficherFormulaire'));
-$routeur->post("/web/controleurFrontal.php", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
+$routeur->get("/candidature", array(ControleurCandidature::class, 'afficherFormulaire'));
+$routeur->post("/candidature/traitement", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 $routeur->traiter($_SERVER["REQUEST_URI"], $_SERVER["REQUEST_METHOD"]);
