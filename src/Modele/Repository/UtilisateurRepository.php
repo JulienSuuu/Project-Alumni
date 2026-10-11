@@ -48,9 +48,8 @@ class UtilisateurRepository
 	/**
 	 * @param array $values représente toutes les valeurs que vous voulez modifier,
 	 * avec en clé la clé correspondante de la table utilisateur, et idem pour la valeur.
-	 * !!! ATTENTION !!!
-	 * On part du principe que le tableau $values est rempli correctement, et que l'on ne
-	 * cherche pas à modifier l'id d'un utilisateur
+	 * Bug possible : la requête fait un truc du style "SET id = :id WHERE id = :id" et
+	 * jsp si c légal
 	 */
 	public static function modifierParEntree(array $values): void
 	{
