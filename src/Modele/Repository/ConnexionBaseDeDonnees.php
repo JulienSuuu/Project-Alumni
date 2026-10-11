@@ -38,17 +38,4 @@ class ConnexionBaseDeDonnees
 			ConnexionBaseDeDonnees::$instance = new ConnexionBaseDeDonnees();
 		return ConnexionBaseDeDonnees::$instance;
 	}
-
-    public static function getPdo(): PDO
-    {
-        return ConnexionBaseDeDonnees::getInstance()->pdo;
-    }
-    public static function getInstance(): ConnexionBaseDeDonnees
-    {
-        if (is_null(ConnexionBaseDeDonnees::$instance))
-            ConnexionBaseDeDonnees::$instance = new ConnexionBaseDeDonnees();
-        return ConnexionBaseDeDonnees::$instance;
-    }
-
-
 }
