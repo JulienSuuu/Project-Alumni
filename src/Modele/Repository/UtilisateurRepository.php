@@ -9,6 +9,7 @@ class UtilisateurRepository
 {
 	public static function sauvegarder(Utilisateur $utilisateur): void
 	{
+        //TODO rajouter le mot de passe
 		$sql = "INSERT INTO utilisateur(
                         id,nom, 
                         prenom, dateNaissance, 
@@ -16,7 +17,7 @@ class UtilisateurRepository
                         ) VALUES (
                         :id, :nom, 
                         :prenom, :dateNaissance,
-                    	:mail   
+                    	:mail
                         )";
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 		$values = [
@@ -52,4 +53,21 @@ class UtilisateurRepository
 	{
 		
 	}
+
+    /**
+     * @throws \Exception
+     */
+    static function findUtilisateurByEmail(string $email): Utilisateur{
+        $sql = "SELECT * FROM utilisateur WHERE mail = :email";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = ["mail" => $email];
+        $pdoStatement->execute($values) ?? throw new \Exception("erreur base de données");
+        $utilisateur = $pdoStatement->fetch();
+
+        if($utilisateur === false){
+            return throw new \Exception("votre compte n'existe pas");
+        }
+
+        return Utilisateur::creeParBaseDeDonnees($utilisateur);
+    }
 }
