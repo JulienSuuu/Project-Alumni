@@ -1,6 +1,6 @@
 <h1 class="title has-text-centered mb-5">Candidature Spontanée - Alumni IUT</h1>
 <div class="box">
-    <form action="controleurFrontal.php?action=traiterCandidature&controleur=candidature" method="POST">        <!-- Ligne 1 : Nom et Prénom -->
+    <form action="/candidature/confirmation" method="POST">        <!-- Ligne 1 : Nom et Prénom -->
         <div class="columns">
             <div class="column">
                 <div class="field">

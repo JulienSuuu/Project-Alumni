@@ -60,7 +60,7 @@ class ControleurCandidature extends ControleurGenerique
     {
         //TODO traitement sql a faire
         // Pour l'instant c'est redirigé directement vers la page de confirmation
-        header('Location: controleurFrontal.php?action=afficherConfirmation&controleur=candidature');
+        header('Location: index.php?action=afficherConfirmation&controleur=candidature');
         exit();
     }
 }
