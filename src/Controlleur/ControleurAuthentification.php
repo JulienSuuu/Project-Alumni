@@ -26,7 +26,8 @@ class ControleurAuthentification extends ControleurGenerique
             }
             //TODO update l'état de l'utilisateur ( sauf si RGPD non signé )
             //TODO ajouter la création du cookie signé JWT et update session
-            //TODO affichage soit A2F si le JWT A2F ou RGPD n'est pas là soit directement le hub
+            //TODO si premierè connexion l'envoyé sur A2F / RGPD et changement de mot de passe
+            //TODO affichage soit A2F si le JWT A2F ou RGPD n'est pas là soit directement le hub ( et sinon le RGPD a signé )
         }catch (\Exception $e){
 
         }
