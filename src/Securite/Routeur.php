@@ -75,17 +75,21 @@ class Routeur
 
                 [$controllerClass, $action] = $route->action;
 
-                if(!class_exists($controllerClass)){
+                $class = "WebApp\\Controlleur\\"."Controleur".ucfirst($controllerClass);
+
+
+
+                if(!class_exists($class)){
                     http_response_code(404);
                     return;
                 }
 
-                if(!method_exists($controllerClass, $action)){
+                if(!method_exists($class, $action)){
                     http_response_code(404);
                     return;
                 }
 
-                $controller = new $controllerClass();
+                $controller = new $class();
                 $controller->$action();
             }catch (\Exception $e){
                 //TODO mettre en place la page connexion
