@@ -1,6 +1,6 @@
 <?php
 
-namespace WebApp\Securite\Policy;
+namespace WebApp\Securite;
 
 use WebApp\Modele\DataObject\Permission;
 use WebApp\Modele\DataObject\PolicyAccess;
