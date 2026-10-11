@@ -42,7 +42,7 @@ class ControleurCandidature extends ControleurGenerique
             ]
         ];
 
-        static::afficherVue('candidature.php', [
+        static::afficherVue('candidature/candidature.php', [
             'titre' => 'Candidature Spontanée',
             'listeDiplomesJson' => json_encode($listeDiplomesParDepartement),
             'listeParcoursJson' => json_encode($listeParcoursParDiplome)
@@ -51,8 +51,9 @@ class ControleurCandidature extends ControleurGenerique
 
     public static function afficherConfirmation(): void
     {
-        static::afficherVue('confirmationCandidature.php',
-            ['titre' => 'Candidature en attente']);
+        static::afficherVue('candidature/confirmationCandidature.php', [
+            'titre' => 'Candidature en attente'
+        ]);
     }
 
     public static function traiterCandidature(): void
