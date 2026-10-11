@@ -12,7 +12,18 @@ class ControleurCandidature extends ControleurGenerique
 
     public static function afficherFormulaire(): void
     {
-        // Placeholder des diplômes et parcours pour tester sans la BD
+        $listeDiplomesParDepartement = [
+            'informatique' => [
+                'but_info' => 'BUT Informatique'
+            ],
+            'gea' => [
+                'but_gea' => 'BUT GEA'
+            ],
+            'tc' => [
+                'but_tc' => 'BUT Tech de Co'
+            ]
+        ];
+
         $listeParcoursParDiplome = [
             'but_info' => [
                 'racdv' => "Réalisation d'applications : conception, développement, validation",
@@ -33,6 +44,7 @@ class ControleurCandidature extends ControleurGenerique
 
         static::afficherVue('candidature.php', [
             'titre' => 'Candidature Spontanée',
+            'listeDiplomesJson' => json_encode($listeDiplomesParDepartement),
             'listeParcoursJson' => json_encode($listeParcoursParDiplome)
         ]);
     }
