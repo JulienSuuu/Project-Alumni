@@ -4,5 +4,5 @@
     </span>
     <h1 class="title">Candidature envoyée !</h1>
     <p class="subtitle mt-3">Votre candidature spontanée a bien été prise en compte. Elle est actuellement en attente de validation par le département.</p>
-    <a href="controleurFrontal.php?action=afficherFormulaire&controleur=candidature" class="button is-primary mt-5">Retour au formulaire</a>
+    <a href="/candidature/confirmation" class="button is-primary mt-5">Retour au formulaire</a>
 </div>
