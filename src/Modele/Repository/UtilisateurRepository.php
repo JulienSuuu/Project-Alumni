@@ -45,11 +45,21 @@ class UtilisateurRepository
 		$pdoStatement->execute($values);
 	}
 	/**
-	 * @param array $valeurs représente toutes les valeurs que vous voulez modifier,
+	 * @param array $values représente toutes les valeurs que vous voulez modifier,
 	 * avec en clé la clé correspondante de la table utilisateur, et idem pour la valeur.
+	 * !!! ATTENTION !!!
+	 * On part du principe que le tableau $values est rempli correctement, et que l'on ne
+	 * cherche pas à modifier l'id d'un utilisateur
 	 */
-	public static function modifierParEntree(array $valeurs): void
+	public static function modifierParEntree(array $values): void
 	{
-		
+		$sql = "UPDATE utilisateur SET ";
+		$keys = array_keys($values);
+		foreach ($keys as $key) $sql = $sql . $key . " = :" . $key . ", ";
+		$sql = substr($sql,0,-1);
+		$sql = $sql . " WHERE id = :id";
+
+		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+		$pdoStatement->execute($values);
 	}
 }
