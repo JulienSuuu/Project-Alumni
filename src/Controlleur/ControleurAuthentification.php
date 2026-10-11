@@ -2,18 +2,31 @@
 
 namespace WebApp\Controlleur;
 
+use mysql_xdevapi\Exception;
+use WebApp\Modele\DataObject\Utilisateur;
+use WebApp\Modele\Repository\UtilisateurRepository;
+
 class ControleurAuthentification extends ControleurGenerique
 {
 
     static function authentifier()
     {
         try {
-            $login = $_SERVER['login'];
-            $password = $_SERVER['password'];
+            $login = $_SERVER['login'] ?? throw new Exception("Login non renseigné");
+            $password = $_SERVER['password'] ?? throw new Exception("Mot de passe non renseigné");
 
-            //TODO mettre en place récupération et vérification mot de passe et update session
+            $utilisateur = UtilisateurRepository::findUtilisateurByEmail($login);
+
+            $hashPassword = $utilisateur->getMotDePasse();
+
+            if(!password_verify($password, $hashPassword)){
 
 
+                return;
+            }
+            //TODO update l'état de l'utilisateur ( sauf si RGPD non signé )
+            //TODO ajouter la création du cookie signé JWT et update session
+            //TODO affichage soit A2F si le JWT A2F ou RGPD n'est pas là soit directement le hub
         }catch (\Exception $e){
 
         }
