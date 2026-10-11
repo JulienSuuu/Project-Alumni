@@ -1,6 +1,6 @@
 <?php
 
-namespace src\Modele\Repository;
+namespace WebApp\Modele\Repository;
 
 use \PDO as PDO;
 class ConnexionBaseDeDonnees
