@@ -89,7 +89,7 @@
             </div>
         </div>
 
-        <!-- Ligne 4 : Diplôme et Année -->
+        <!-- Ligne 4 : Diplôme et Parcours -->
         <div class="columns">
             <div class="column">
                 <div class="field">
@@ -97,9 +97,11 @@
                     <div class="control has-icons-left">
                         <div class="select is-fullwidth">
                             <label>
-                                <select name="diplome" required>
+                                <select name="diplome" id="diplome" required>
                                     <option value="">Sélectionnez le diplôme</option>
                                     <option value="but_info">BUT Informatique</option>
+                                    <option value="but_gea">BUT GEA</option>
+                                    <option value="but_tc">BUT TC</option>
                                 </select>
                             </label>
                         </div>
@@ -111,10 +113,32 @@
             </div>
             <div class="column">
                 <div class="field">
+                    <label class="label">Parcours suivi</label>
+                    <div class="control has-icons-left">
+                        <div class="select is-fullwidth">
+                            <label>
+                                <select name="parcours" id="parcours" required>
+                                    <option value="">Sélectionnez d'abord un diplôme</option>
+                                </select>
+                            </label>
+                        </div>
+                        <span class="icon is-small is-left">
+                            <i class="fas fa-map-signs"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ligne 5 : Année -->
+        <div class="columns">
+            <div class="column is-half">
+                <div class="field">
                     <label class="label">Année d'obtention</label>
                     <div class="control has-icons-left">
                         <label>
-                            <input class="input" type="number" name="anneeObtention" min="1968" max="<?= date('Y') ?>" placeholder="<?= date('Y') ?>" required>                        </label>
+                            <input class="input" type="number" name="anneeObtention" min="1968" max="<?= date('Y') ?>" placeholder="<?= date('Y') ?>" required>
+                        </label>
                         <span class="icon is-small is-left">
                             <i class="fas fa-history"></i>
                         </span>
@@ -133,11 +157,36 @@
         </div>
     </form>
     <script>
-        //supprime tout ce qui n'est pas un chiffre en temps réel dans le numéro étudiant
+        // Restriction pour le numéro étudiant (uniquement des chiffres)
         const champNumEtudiant = document.getElementById('numEtudiant');
         if (champNumEtudiant) {
             champNumEtudiant.addEventListener('input', function() {
                 this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
+
+        // 2. Gestion dynamique des parcours selon le diplôme
+        const diplomeSelect = document.getElementById('diplome');
+        const parcoursSelect = document.getElementById('parcours');
+
+        const parcoursData = <?= $listeParcoursJson ?? '{}' ?>;
+
+        if (diplomeSelect && parcoursSelect) {
+            diplomeSelect.addEventListener('change', function() {
+                const diplomeChoisi = this.value;
+
+                parcoursSelect.innerHTML = '<option value="">Sélectionnez le parcours</option>';
+
+                if (parcoursData[diplomeChoisi]) {
+                    for (const [valeur, libelle] of Object.entries(parcoursData[diplomeChoisi])) {
+                        const option = document.createElement('option');
+                        option.value = valeur;
+                        option.textContent = libelle;
+                        parcoursSelect.appendChild(option);
+                    }
+                } else {
+                    parcoursSelect.innerHTML = '<option value="">Sélectionnez d\'abord un diplôme</option>';
+                }
             });
         }
     </script>
