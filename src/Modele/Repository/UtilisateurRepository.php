@@ -44,6 +44,7 @@ class UtilisateurRepository
 		];
 		$pdoStatement->execute($values);
 	}
+
 	/**
 	 * @param array $values représente toutes les valeurs que vous voulez modifier,
 	 * avec en clé la clé correspondante de la table utilisateur, et idem pour la valeur.
@@ -53,11 +54,14 @@ class UtilisateurRepository
 	 */
 	public static function modifierParEntree(array $values): void
 	{
-		$sql = "UPDATE utilisateur SET ";
+		$sql = "UPDATE utilisateur SET "; //On set le début de la commande SQL
 		$keys = array_keys($values);
-		foreach ($keys as $key) $sql = $sql . $key . " = :" . $key . ", ";
-		$sql = substr($sql,0,-1);
-		$sql = $sql . " WHERE id = :id";
+		//On crée la suite de manière dynamique avec chaque clé du tableau $values
+		foreach ($keys as $key) {
+			$sql = $sql . $key . " = :" . $key . ", ";
+		}
+		$sql = substr($sql, 0, -1); //On retire la virgule en trop
+		$sql = $sql . " WHERE id = :id"; //On rajoute la fin de la requête
 
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 		$pdoStatement->execute($values);
