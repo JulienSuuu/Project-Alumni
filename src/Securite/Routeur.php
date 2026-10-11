@@ -2,11 +2,6 @@
 
 namespace WebApp\Securite;
 
-
-
-
-
-
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
 
@@ -16,7 +11,6 @@ class Routeur
      * @var RouteurDTO[]
      */
     private array $routes = [];
-
 
     /**
      * @param string $type
@@ -55,46 +49,62 @@ class Routeur
 
         if(!isset($this->routes[$method][$path])){
             http_response_code(404);
+            echo "Erreur 404 : Route introuvable";
             return;
         }
 
-        /**
-         * @var RouteurDTO $route
-         */
+        /** @var RouteurDTO $route */
         $route = $this->routes[$method][$path];
 
         if(!empty($route->roles)){
             try {
-                $utilisateur = $_SESSION['utilisateur'];
+                $utilisateur = $_SESSION['utilisateur'] ?? null;
+
+                if (!$utilisateur || !isset($utilisateur['roles'])) {
+                    http_response_code(403);
+                    echo "Erreur 403 : Accès refusé";
+                    return;
+                }
+
                 $utilisateurRoles = Role::fromArray($utilisateur['roles']);
 
-                if(!in_array($utilisateurRoles, $route->roles)){
+                $aLeRole = false;
+
+                foreach ($utilisateurRoles as $userRole) {
+                    if (in_array($userRole, $route->roles, true)) {
+                        $aLeRole = true;
+                        break;
+                    }
+                }
+
+                if(!$aLeRole){
                     http_response_code(403);
+                    echo "Erreur 403 : Accès refusé";
                     return;
                 }
-
-                [$controllerClass, $action] = $route->action;
-
-                $class = "WebApp\\Controlleur\\"."Controleur".ucfirst($controllerClass);
-
-
-
-                if(!class_exists($class)){
-                    http_response_code(404);
-                    return;
-                }
-
-                if(!method_exists($class, $action)){
-                    http_response_code(404);
-                    return;
-                }
-
-                $controller = new $class();
-                $controller->$action();
-            }catch (\Exception $e){
-                //TODO mettre en place la page connexion
+                
+            } catch (\Exception $e) {
+                http_response_code(403);
+                echo "Erreur 403 : Accès refusé";
+                return;
             }
         }
-    }
 
+        [$controllerClass, $action] = $route->action;
+
+        if(!class_exists($controllerClass)){
+            http_response_code(404);
+            echo "Erreur 404 : Contrôleur introuvable ($controllerClass)";
+            return;
+        }
+
+        if(!method_exists($controllerClass, $action)){
+            http_response_code(404);
+            echo "Erreur 404 : Méthode introuvable ($action)";
+            return;
+        }
+
+        $controller = new $controllerClass();
+        $controller->$action();
+    }
 }
