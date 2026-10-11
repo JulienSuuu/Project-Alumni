@@ -12,11 +12,11 @@ class UtilisateurRepository
 		$sql = "INSERT INTO utilisateur(
                         id,nom, 
                         prenom, dateNaissance, 
-                        mail
+                        mail, motDePasse
                         ) VALUES (
                         :id, :nom, 
                         :prenom, :dateNaissance,
-                    	:mail   
+                    	:mail, :motDePasse  
                         )";
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 		$values = [
@@ -25,6 +25,7 @@ class UtilisateurRepository
 			"nom" => $utilisateur->getNom(),
 			"prenom" => $utilisateur->getPrenom(),
 			"dateNaissance" => $utilisateur->getDateNaissance(),
+			"motDePasse" => $utilisateur->getMotDePasse()
 		];
 		$pdoStatement->execute($values);
 	}
@@ -32,7 +33,7 @@ class UtilisateurRepository
 	public static function modifierParUtilisateur(Utilisateur $utilisateur): void
 	{
 		$sql = "UPDATE utilisateur
-				SET nom = :nom, prenom = :prenom, dateNaissance = :dateNaissance, mail = :mail
+				SET nom = :nom, prenom = :prenom, dateNaissance = :dateNaissance, mail = :mail, motDePasse = :motDePasse 
 				WHERE id = :id";
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 		$values = [
@@ -40,7 +41,8 @@ class UtilisateurRepository
 			"nom" => $utilisateur->getNom(),
 			"prenom" => $utilisateur->getPrenom(),
 			"dateNaissance" => $utilisateur->getDateNaissance(),
-			"mail" => $utilisateur->getMail()
+			"mail" => $utilisateur->getMail(),
+			"motDePasse" => $utilisateur->getMotDePasse()
 		];
 		throw_if(!$pdoStatement->execute($values), new \Exception("Requête invalide"));
 	}
