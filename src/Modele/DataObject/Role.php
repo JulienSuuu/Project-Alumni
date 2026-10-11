@@ -8,6 +8,7 @@ enum Role : string
  case Alumni = "ROLE_ALUMNI";
  case Departement = "ROLE_DEPARTEMENT";
  case PREA = "ROLE_PREA";
+ case USER = "ROLE_USER";
 
     /**
      * @param array $array
@@ -21,6 +22,11 @@ enum Role : string
      $roles = [];
 
      foreach ($array as $role) {
+         if ($role instanceof self) {
+             $roles[] = $role;
+             continue;
+         }
+
          $temp = Role::tryFrom($role);
          if($temp !== null){
              $roles[] = $temp;
