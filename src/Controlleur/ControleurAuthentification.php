@@ -3,6 +3,7 @@
 namespace WebApp\Controlleur;
 
 use mysql_xdevapi\Exception;
+use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Utilisateur;
 use WebApp\Modele\Repository\UtilisateurRepository;
 
@@ -17,17 +18,36 @@ class ControleurAuthentification extends ControleurGenerique
 
             $utilisateur = UtilisateurRepository::findUtilisateurByEmail($login);
 
+
+            if($utilisateur->hasEtat(EtatUtilisateur::REVISION)){
+                //TODO jaouter l'affichage en cour de revision
+                return;
+            }
+
+
             $hashPassword = $utilisateur->getMotDePasse();
 
             if(!password_verify($password, $hashPassword)){
-
-
                 return;
             }
+
+            //session
+            $utilisateur->updateSession();
+
+            if($utilisateur->hasEtat(EtatUtilisateur::INVITE)){
+                //TODO si première connexion l'envoyé sur A2F / RGPD et changement de mot de passe
+                return;
+            }
+
+            if(!isset($_COOKIE["a2f"])){
+                //TODO affichage A2F si le JWT A2F
+            }
+
+
             //TODO update l'état de l'utilisateur ( sauf si RGPD non signé )
-            //TODO ajouter la création du cookie signé JWT et update session
-            //TODO si premierè connexion l'envoyé sur A2F / RGPD et changement de mot de passe
-            //TODO affichage soit A2F si le JWT A2F ou RGPD n'est pas là soit directement le hub ( et sinon le RGPD a signé )
+            //TODO ajouter la création du cookie signé JWT
+
+            //TODO affichage hub
         }catch (\Exception $e){
 
         }
