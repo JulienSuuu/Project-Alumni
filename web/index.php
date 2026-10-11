@@ -19,5 +19,6 @@ $_SESSION['utilisateur'] = [
 
 $routeur = new Routeur();
 $routeur->get("/candidature", array(ControleurCandidature::class, 'afficherFormulaire'));
+$routeur->post("/candidature/confirmation", array(ControleurCandidature::class, 'afficherConfirmation'));
 $routeur->post("/candidature/traitement", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 $routeur->traiter($_SERVER["REQUEST_URI"], $_SERVER["REQUEST_METHOD"]);
