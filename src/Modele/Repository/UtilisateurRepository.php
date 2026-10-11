@@ -42,7 +42,7 @@ class UtilisateurRepository
 			"dateNaissance" => $utilisateur->getDateNaissance(),
 			"mail" => $utilisateur->getMail()
 		];
-		$pdoStatement->execute($values);
+		throw_if(!$pdoStatement->execute($values), new \Exception("Requête invalide"));
 	}
 
 	/**
@@ -63,6 +63,6 @@ class UtilisateurRepository
 		$sql = $sql . " WHERE id = :id"; //On rajoute la fin de la requête
 
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-		$pdoStatement->execute($values);
+		throw_if(!$pdoStatement->execute($values), new \Exception("Requête invalide"));
 	}
 }
