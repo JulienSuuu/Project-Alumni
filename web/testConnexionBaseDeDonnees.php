@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . "/../src/Modele/Repository/ConnexionBaseDeDonnees.php";
+use src\Modele\Repository\ConnexionBaseDeDonnees as ConnexionBaseDeDonnees;
+
 $model = ConnexionBaseDeDonnees::getInstance();
 echo $model->getPdo()->getAttribute(PDO::ATTR_CONNECTION_STATUS);
 ?>
