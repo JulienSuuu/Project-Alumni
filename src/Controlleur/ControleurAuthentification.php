@@ -18,18 +18,19 @@ class ControleurAuthentification extends ControleurGenerique
 
             $utilisateur = UtilisateurRepository::findUtilisateurByEmail($login);
 
-
-            if($utilisateur->hasEtat(EtatUtilisateur::REVISION)){
-                //TODO jaouter l'affichage en cour de revision
-                return;
-            }
-
-
             $hashPassword = $utilisateur->getMotDePasse();
 
             if(!password_verify($password, $hashPassword)){
+                //TODO renvoyer sur la page de connexion pré-remplis de l'email et augmenter la nb de tentaive raté avec un cooldown
                 return;
             }
+
+
+            if($utilisateur->hasEtat(EtatUtilisateur::REVISION)){
+                //TODO ajouter l'affichage en cour de revision
+                return;
+            }
+
 
             //session
             $utilisateur->updateSession();
