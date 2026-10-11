@@ -10,6 +10,8 @@ class Utilisateur
 	private string $dateNaissance; // Pas sûr de rester un string
 	private string $mail;
 
+	private string $motDePasse;
+
 	public function getNom(): string
 	{
 		return $this->nom;
@@ -60,6 +62,16 @@ class Utilisateur
 		$this->id = $id;
 	}
 
+	public function getMotDePasse(): string
+	{
+		return $this->motDePasse;
+	}
+
+	public function setMotDePasse(string $motDePasse): void
+	{
+		$this->motDePasse = $motDePasse;
+	}
+
 
 	/**
 	 * @param int $id
@@ -68,12 +80,13 @@ class Utilisateur
 	 * @param string $dateNaissance
 	 * @param string $mail
 	 */
-	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail)
+	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, string $motDePasse)
 	{
 		$this->id = $id;
 		$this->nom = $nom;
 		$this->prenom = $prenom;
 		$this->dateNaissance = $dateNaissance;
 		$this->mail = $mail;
+		$this->motDePasse = $motDePasse;
 	}
 }
