@@ -12,8 +12,8 @@ class ControleurAuthentification extends ControleurGenerique
     static function authentifier()
     {
         try {
-            $login = $_SERVER['login'] ?? throw new Exception("Login non renseigné");
-            $password = $_SERVER['password'] ?? throw new Exception("Mot de passe non renseigné");
+            $login = $_REQUEST['login'] ?? throw new Exception("Login non renseigné");
+            $password = $_REQUEST['password'] ?? throw new Exception("Mot de passe non renseigné");
 
             $utilisateur = UtilisateurRepository::findUtilisateurByEmail($login);
 
