@@ -2,6 +2,7 @@
 
 namespace WebApp\Securite;
 
+use WebApp\Controlleur\ControleurCandidature;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
 
@@ -43,6 +44,18 @@ class Routeur
     {
         $this->addRoute("POST", $path, $actions, $roles);
     }
+
+
+    function init() : Routeur{
+        $this->get("/candidature/formulaire", array(ControleurCandidature::class, 'afficherFormulaire'));
+        $this->post("/candidature/confirmation", array(ControleurCandidature::class, 'afficherConfirmation'));
+        $this->post("/candidature/traitement", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
+
+        return $this;
+    }
+
+
+
 
     function traiter(string $url, string $method) {
         $path = parse_url($url, PHP_URL_PATH);
