@@ -2,12 +2,17 @@
 
 namespace WebApp\Modele\DataObject;
 
-enum EtatUtilisateur
+enum EtatUtilisateur : string
 {
-    case REVISION;
-    case INVITE;
-    case CONNECTE;
-    case DECONNECTE;
-    case ARCHIVE;
-    case SUSPENDU;
+    case ATTENTE = "attente";
+    case REVISION = "en revision";
+    case INVITE = "invité";
+    case ACTIF = "actif";
+    case INACTIF = "inactif";
+    case ARCHIVE = "archive";
+    case SUSPENDU = "suspendu";
+
+
+
+
 }

@@ -8,12 +8,15 @@ $chargeurDeClasse->addNamespace('WebApp', __DIR__ . '/../src');
 
 
 session_start();
+
+use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Securite\Routeur;
 
 
 $_SESSION['utilisateur'] = [
-    'roles' => array(Role::USER)
+    'roles' => array(Role::USER),
+    'etat' => EtatUtilisateur::ATTENTE
 ];
 
 $routeur = (new Routeur())->init();
