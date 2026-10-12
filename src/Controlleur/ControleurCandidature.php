@@ -116,4 +116,9 @@ class ControleurCandidature extends Controleur
             );
         }catch (\Exception $e){$this->erreur->notFound($e->getMessage());}
     }
+
+    public static function afficherCompteUtilisateur(): void
+    {
+        static::afficherVue('Administrateur/affichageCompteUtilisateur.php');
+    }
 }
