@@ -126,4 +126,9 @@ class ControleurCandidature extends Controleur
     {
         static::afficherVue('Administrateur/gestionUtilisateur.php');
     }
+
+    public static function afficherCompteUtilisateur(): void
+    {
+        static::afficherVue('Administrateur/affichageCompteUtilisateur.php');
+    }
 }
