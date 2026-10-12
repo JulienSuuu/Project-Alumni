@@ -73,6 +73,32 @@ class Routeur
         /** @var RouteurDTO $route */
         $route = $this->routes[$method][$path];
 
+        if(!$this->verifierRole($route)) exit();
+        if(!$this->verifierEtat($route)) exit();
+
+        [$controllerClass, $action] = $route->action;
+
+        if(!class_exists($controllerClass)){
+            http_response_code(404);
+            echo "Erreur 404 : Contrôleur introuvable ($controllerClass)";
+            return;
+        }
+
+        if(!method_exists($controllerClass, $action)){
+            http_response_code(404);
+            echo "Erreur 404 : Méthode introuvable ($action)";
+            return;
+        }
+
+        $controller = new $controllerClass();
+        $controller->$action();
+    }
+
+    /**
+     * @param RouteurDTO $route
+     * @return bool
+     */
+    private function verifierRole(RouteurDTO $route) : bool{
         if(!empty($route->roles)){
             try {
                 $utilisateur = $_SESSION['utilisateur'] ?? null;
@@ -97,54 +123,42 @@ class Routeur
                 if(!$aLeRole){
                     http_response_code(403);
                     echo "Erreur 403 : Accès refusé";
-                    return;
+                    return false;
                 }
-                
+
             } catch (\Exception $e) {
                 http_response_code(403);
                 echo "Erreur 403 : Accès refusé";
-                return;
+                return false;
             }
         }
 
+        return true;
+    }
 
+    private function verifierEtat(RouteurDTO $route) : bool {
         if(!empty($route->etats)){
             try {
                 $utilisateur = $_SESSION['utilisateur'] ?? null;
                 if (!$utilisateur || !isset($utilisateur['etat'])) {
                     http_response_code(403);
                     echo "Erreur 403 : vous n'avez pas d'état associé, veuillez réouvrir une nouvelle page";
-                    return;
+                    return false;
                 }
 
                 $utilisateurEtat = $utilisateur['etat'];
                 if(!in_array($utilisateurEtat, $route->etats, true)){
                     http_response_code(403);
                     echo "Erreur 430 : vous n'avez plus l'autorisation d'entrer sur cette page";
-                    return;
+                    return false;
                 }
             }catch (\Exception $e){
                 http_response_code(403);
                 echo "Erreur 403 : Accès refusé";
-                return;
+                return false;
             }
         }
 
-        [$controllerClass, $action] = $route->action;
-
-        if(!class_exists($controllerClass)){
-            http_response_code(404);
-            echo "Erreur 404 : Contrôleur introuvable ($controllerClass)";
-            return;
-        }
-
-        if(!method_exists($controllerClass, $action)){
-            http_response_code(404);
-            echo "Erreur 404 : Méthode introuvable ($action)";
-            return;
-        }
-
-        $controller = new $controllerClass();
-        $controller->$action();
+        return true;
     }
 }
