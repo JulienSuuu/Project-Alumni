@@ -27,6 +27,8 @@ class Utilisateur
     function hasEtat(EtatUtilisateur $etat): bool
     {return $this->etat === $etat;}
 
+	private string $motDePasse;
+
 	public function getNom(): string
 	{
 		return $this->nom;
@@ -77,31 +79,25 @@ class Utilisateur
 		$this->id = $id;
 	}
 
-    public function getMotDePasse(): string{
-        return $this->hashPassword;
-    }
+	public function getMotDePasse(): string
+	{
+		return $this->motDePasse;
+	}
 
-    public function setMotDePasse(string $hashPassword): void{
-        $this->hashPassword = $hashPassword;
-    }
+	public function setMotDePasse(string $motDePasse): void
+	{
+		$this->motDePasse = $motDePasse;
+	}
 
-    /**
-     * @return Role[]
-     */
-    function getRoles(): array {
-        return $this->roles;
-    }
 
-    /**
-     * @param int $id
-     * @param string $nom
-     * @param string $prenom
-     * @param string $dateNaissance
-     * @param string $mail
-     * @param string[] $roles
-     * @param string $etat
-     */
-	private function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, array $roles, string $etat)
+	/**
+	 * @param int $id
+	 * @param string $nom
+	 * @param string $prenom
+	 * @param string $dateNaissance
+	 * @param string $mail
+	 */
+	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, string $motDePasse)
 	{
 		$this->id = $id;
 		$this->nom = $nom;
@@ -110,6 +106,7 @@ class Utilisateur
 		$this->mail = $mail;
         $this->roles = Role::fromArray($roles);
         $this->etat = EtatUtilisateur::tryFrom($etat);
+		$this->motDePasse = $motDePasse;
 	}
 
 
