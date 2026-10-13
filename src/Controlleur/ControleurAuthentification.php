@@ -18,38 +18,35 @@ class ControleurAuthentification extends ControleurGenerique
 
             $utilisateur = UtilisateurRepository::findUtilisateurByEmail($login);
 
-            $hashPassword = $utilisateur->getMotDePasse();
-
-            if(!password_verify($password, $hashPassword)){
-                //TODO renvoyer sur la page de connexion pré-remplis de l'email et augmenter la nb de tentaive raté avec un cooldown
+            if (!password_verify($password, $utilisateur->getMotDePasse())) {
+                // TODO : Gérer l'échec (redirection, compteur de tentatives, cooldown)
                 return;
             }
 
+            match ($utilisateur->getEtat()) {
+                EtatUtilisateur::REVISION => self::gererRevision($utilisateur),
+                EtatUtilisateur::ARCHIVE => self::gererArchivage($utilisateur),
+                EtatUtilisateur::SUSPENDU => self::gererSuspension($utilisateur),
+                default => null
+            };
 
-            if($utilisateur->hasEtat(EtatUtilisateur::REVISION)){
-                //TODO ajouter l'affichage en cour de revision
-                return;
+            if ($utilisateur->getEtat() === EtatUtilisateur::INVITE) {
+                $_SESSION['utilisateur_en_attente'] = $utilisateur->getId();
+                header("Location: /connexion/securite");
+                exit();
             }
 
-
-            //session
             $utilisateur->updateSession();
 
-            if($utilisateur->hasEtat(EtatUtilisateur::INVITE)){
-                //TODO si première connexion l'envoyé sur A2F / RGPD et changement de mot de passe
-                return;
+            if (!isset($_COOKIE["a2f_valide"])) {
+                header("Location: /connexion/a2f");
+                exit();
             }
 
-            if(!isset($_COOKIE["a2f"])){
-                //TODO affichage A2F si le JWT A2F
-            }
+            header("Location: /hub");
+            exit();
 
-
-            //TODO update l'état de l'utilisateur ( sauf si RGPD non signé )
-            //TODO ajouter la création du cookie signé JWT
-
-            //TODO affichage hub
-        }catch (\Exception $e){
+        } catch (\Exception $e) {
 
         }
     }
@@ -57,5 +54,17 @@ class ControleurAuthentification extends ControleurGenerique
     protected static function getLayout(): string
     {
        return 'layout.php';
+    }
+
+    private static function gererRevision(Utilisateur $utilisateur)
+    {
+    }
+
+    private static function gererArchivage(Utilisateur $utilisateur)
+    {
+    }
+
+    private static function gererSuspension(Utilisateur $utilisateur)
+    {
     }
 }

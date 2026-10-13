@@ -16,9 +16,6 @@ class Utilisateur
      */
     private array $roles;
 
-    private string $hashPassword;
-
-
     function hasRole(Role $role): bool
     {
         return in_array($role, $this->roles);
@@ -27,7 +24,7 @@ class Utilisateur
     function hasEtat(EtatUtilisateur $etat): bool
     {return $this->etat === $etat;}
 
-	private string $motDePasse;
+	private ?string $motDePasse;
 
 	public function getNom(): string
 	{
@@ -89,6 +86,10 @@ class Utilisateur
 		$this->motDePasse = $motDePasse;
 	}
 
+    public function getEtat(): EtatUtilisateur {
+        return $this->etat;
+    }
+
 
 	/**
 	 * @param int $id
@@ -96,8 +97,9 @@ class Utilisateur
 	 * @param string $prenom
 	 * @param string $dateNaissance
 	 * @param string $mail
+     * @param Role[] $roles
 	 */
-	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, string $motDePasse)
+	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, string $motDePasse, array $roles, string $etat)
 	{
 		$this->id = $id;
 		$this->nom = $nom;
@@ -117,6 +119,7 @@ class Utilisateur
             $donnees["prenom"],
             $donnees["dateNaissance"],
             $donnees["mail"],
+            $donnees["motDePasse"],
             $donnees["roles"],
             $donnees["etat"]
         );
@@ -133,6 +136,7 @@ class Utilisateur
             "id" => $this->id,
             "mail" => $this->mail,
             "roles" => $this->roles,
+            "etat" => $this->etat,
         ];
     }
 }
