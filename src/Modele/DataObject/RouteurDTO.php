@@ -2,13 +2,14 @@
 
 namespace WebApp\Modele\DataObject;
 
-class RouteurDTO
+readonly class RouteurDTO
 {
     /**
      * @param string $path
      * @param array $action
      * @param Role[] $roles
+     * @param EtatUtilisateur[] $etats
      */
-    function __construct(public readonly string $path, public readonly array $action, public readonly array $roles)
+    function __construct(public string $path, public array $action, public array $roles, public array $etats)
     {}
 }
