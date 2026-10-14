@@ -13,6 +13,12 @@ use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Securite\Routeur;
 
+$file = parse_ini_file(__DIR__ . "/key.ini", true, INI_SCANNER_RAW);
+
+$canAccessWithUri = $file["canAccessWithUri"] === "true";
+
+
+
 
 $_SESSION['utilisateur'] = [
     'roles' => array(Role::USER),
@@ -22,4 +28,4 @@ $_SESSION['utilisateur'] = [
 $routeur = (new Routeur())->init();
 
 
-$routeur->traiter($_SERVER["REQUEST_URI"], $_SERVER["REQUEST_METHOD"]);
+$routeur->traiter($canAccessWithUri? $_SERVER["REQUEST_URI"] : $_SERVER["QUERY_STRING"], $_SERVER["REQUEST_METHOD"], $canAccessWithUri);
