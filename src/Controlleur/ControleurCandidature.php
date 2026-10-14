@@ -77,10 +77,11 @@ class ControleurCandidature extends ControleurGenerique
             $anneeObtention = $_POST['anneeObtention'];
             $tokenAccess = UuidGenerator::guidv4();
             $parcours = new Parcours($_POST['parcours'], $_POST["departement"]);
+            $diplome = $_POST['diplome'];
 
             $candidature = new CandidatureDTO(
                 $id, $name, $surname, $email, $dateNaissance, $numEtudiant,
-                $anneeObtention, $tokenAccess, parcours: $parcours
+                $anneeObtention, $tokenAccess, $diplome,  parcours: $parcours
             );
 
 //            CandidatureRepository::sauvegarder($candidature);

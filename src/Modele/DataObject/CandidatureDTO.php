@@ -19,6 +19,7 @@ readonly class CandidatureDTO
         public int $numEtudiant,
         string $anneeObtention,
         public string $tokenAccess,
+        public string $diplome,
         public Parcours $parcours,
         public EtatCandidature $etat = EtatCandidature::ATTENTE
     )
