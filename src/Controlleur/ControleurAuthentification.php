@@ -24,7 +24,6 @@ class ControleurAuthentification extends ControleurGenerique
             }
 
             match ($utilisateur->getEtat()) {
-                EtatUtilisateur::REVISION => self::gererRevision($utilisateur),
                 EtatUtilisateur::ARCHIVE => self::gererArchivage($utilisateur),
                 EtatUtilisateur::SUSPENDU => self::gererSuspension($utilisateur),
                 default => null
