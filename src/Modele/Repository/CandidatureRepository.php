@@ -5,6 +5,7 @@ namespace WebApp\Modele\Repository;
 use Random\RandomException;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\CandidatureDTO;
+use WebApp\Modele\DataObject\EtatCandidature;
 use WebApp\Modele\DataObject\Parcours;
 
 class CandidatureRepository
@@ -49,7 +50,7 @@ class CandidatureRepository
     private static function construireDepuisDB(array $donnees) : CandidatureDTO
     {
         $parcours = self::findParcoursByPrimaryKey($donnees["parcours"]) ?? throw new \Exception("une erreur est survenue");
-
+        $etat = EtatCandidature::tryFrom($donnees["etat"]);
 
         return new CandidatureDTO(
             $donnees["id"],
@@ -60,12 +61,15 @@ class CandidatureRepository
             $donnees["numEtudiant"],
             $donnees["anneeObtention"],
             $donnees["tokenAccess"],
-            $donnees["etat"],
+            $etat,
             $parcours
         );
     }
 
 
+    /**
+     * @throws \Exception
+     */
     public static function findParcoursByPrimaryKey(string $name) : Parcours
     {
         $sql = "SELECT * FROM parcours WHERE name = :name";
