@@ -64,13 +64,9 @@ class ControleurCandidature extends ControleurGenerique
 
     public static function envoyerCandidature(): void
     {
-        //TODO traitement sql a faire
-        // Pour l'instant c'est redirigé directement vers la page de confirmation
-
         try {
-            $id = UuidGenerator::guidv4();
-            $name = $_POST['nom'];
-            $surname = $_POST['prenom'];
+            $surname = $_POST['nom'];
+            $name = $_POST['prenom'];
             $email = $_POST['email'];
             $dateNaissance = $_POST['dateNaissance'];
             $numEtudiant = $_POST['numEtudiant'];
@@ -78,19 +74,29 @@ class ControleurCandidature extends ControleurGenerique
             $tokenAccess = UuidGenerator::guidv4();
             $parcours = new Parcours($_POST['parcours'], $_POST["departement"]);
             $diplome = $_POST['diplome'];
+            $dateDepot = date("Y-m-d");
 
             $candidature = new CandidatureDTO(
-                $id, $name, $surname, $email, $dateNaissance, $numEtudiant,
-                $anneeObtention, $tokenAccess, $diplome,  parcours: $parcours
+                $surname,
+                $name,
+                $email,
+                $dateNaissance,
+                $numEtudiant,
+                $anneeObtention,
+                $dateDepot,
+                null,
+                $tokenAccess,
+                $diplome,
+                parcours: $parcours
             );
 
-//            CandidatureRepository::sauvegarder($candidature);
+          CandidatureRepository::sauvegarder($candidature);
 
 
             //TODO envoyer le mail avec le tokenAccess l'url est la suivante :
             //   __DIR__./index.php?controlleur=candidature&action=suivie&token=$candidature->tokenAccess
 
-            self::afficherVue('candidature/confirmationCandidature.php', ["candidature" => $candidature]);
+            self::afficherVue('candidature/confirmationCandidature.php', ["candidature" => CandidatureRepository::findByTokenAccess($tokenAccess)]);
         }catch (\Exception $e){
             http_response_code(500);
             echo $e->getMessage();

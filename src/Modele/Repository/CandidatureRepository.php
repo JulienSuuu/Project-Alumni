@@ -12,21 +12,51 @@ class CandidatureRepository
 {
 
     public static function sauvegarder(CandidatureDTO $candidatureDTO){
-        $sql = "INSERT INTO candidature VALUES (:id, :nom, :prenom, :mail, :dateNaissance, :numEtudiant, :anneeObtention, :tokenAccess, :etat)";
+        $sql = "INSERT INTO candidature (
+            nomcandidat, 
+            prenomcandidat, 
+            emailcandidat, 
+            datenaissancecandidat, 
+            numetudiantcandidat, 
+            anneeobtentiondiplome, 
+            datedepot, 
+            datecloturation, 
+            etat, 
+            diplomecandidat, 
+            parcourscandidat, 
+            token
+        )
+        VALUES (
+            :nom, 
+            :prenom, 
+            :mail, 
+            :dateNaissance, 
+            :numEtudiant, 
+            :anneeObtention, 
+            :dateDepot, 
+            :dateCloturation, 
+            :etat, 
+            :diplome, 
+            :parcours, 
+            :token
+        );";
 
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $req = $pdo->prepare($sql);
 
         $req->execute([
-            "id" => $candidatureDTO->id,
             "nom" => $candidatureDTO->nomCandidat,
             "prenom" => $candidatureDTO->prenomCandidat,
             "mail" => $candidatureDTO->email,
             "dateNaissance" => $candidatureDTO->dateNaissance->format('Y-m-d'),
             "numEtudiant" => $candidatureDTO->numEtudiant,
-            "anneeObtention" => $candidatureDTO->anneeObtention->format('Y'),
-            "tokenAccess" => $candidatureDTO->tokenAccess,
-            "etat" => $candidatureDTO->etat->value
+            "anneeObtention" => $candidatureDTO->anneeObtention->format('Y-m-d'),
+            "etat" => $candidatureDTO->etat->value,
+            "token" => $candidatureDTO->tokenAccess,
+            "dateDepot" => $candidatureDTO->dateDepot->format('Y-m-d'),
+            "dateCloturation" => $candidatureDTO->dateCloturation?->format('Y-m-d'),
+            "diplome" => $candidatureDTO->diplome,
+            "parcours" => $candidatureDTO->parcours->name,
         ]);
     }
 
@@ -49,21 +79,23 @@ class CandidatureRepository
      */
     private static function construireDepuisDB(array $donnees) : CandidatureDTO
     {
-        $parcours = self::findParcoursByPrimaryKey($donnees["parcours"]) ?? throw new \Exception("une erreur est survenue");
+        $parcours = self::findParcoursByPrimaryKey($donnees["parcourscandidat"]) ?? throw new \Exception("une erreur est survenue");
         $etat = EtatCandidature::tryFrom($donnees["etat"]);
 
         return new CandidatureDTO(
-            $donnees["id"],
-            $donnees["nom"],
-            $donnees["prenom"],
-            $donnees["mail"],
-            $donnees["dateNaissance"],
-            $donnees["numEtudiant"],
-            $donnees["anneeObtention"],
-            $donnees["tokenAccess"],
-            $donnees["diplome"],
+            $donnees["nomcandidat"],
+            $donnees["prenomcandidat"],
+            $donnees["emailcandidat"],
+            $donnees["datenaisssancecandidat"],
+            $donnees["numetudiantcandidat"],
+            $donnees["anneeobtentiondiplome"],
+            $donnees["datedepot"],
+            $donnees["datecloturation"],
+            $donnees["token"],
+            $donnees["diplomecandidat"],
             $parcours,
-            $etat
+            $etat,
+            $donnees["id"]
         );
     }
 
