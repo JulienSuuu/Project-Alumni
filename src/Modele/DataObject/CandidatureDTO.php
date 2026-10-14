@@ -19,8 +19,8 @@ readonly class CandidatureDTO
         public int $numEtudiant,
         string $anneeObtention,
         public string $tokenAccess,
-        public EtatCandidature $etat = EtatCandidature::ATTENTE,
         public Parcours $parcours,
+        public EtatCandidature $etat = EtatCandidature::ATTENTE
     )
     {
         $this->dateNaissance = DateTime::createFromFormat('Y-m-d', $dateNaissance);

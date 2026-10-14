@@ -53,7 +53,7 @@ class Routeur
 
     function init() : Routeur{
         $this->get("/candidature/formulaire", array(ControleurCandidature::class, 'afficherFormulaire'), etats: [EtatUtilisateur::ATTENTE]);
-        $this->post("/candidature/confirmation", array(ControleurCandidature::class, 'afficherConfirmation'));
+        $this->post("/candidature/confirmer", array(ControleurCandidature::class, 'envoyerCandidature'), etats: [EtatUtilisateur::ATTENTE]);
         $this->post("/candidature/traitement", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 
         return $this;

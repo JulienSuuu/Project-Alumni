@@ -61,8 +61,8 @@ class CandidatureRepository
             $donnees["numEtudiant"],
             $donnees["anneeObtention"],
             $donnees["tokenAccess"],
-            $etat,
-            $parcours
+            $parcours,
+            $etat
         );
     }
 
