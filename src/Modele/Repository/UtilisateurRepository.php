@@ -67,4 +67,14 @@ class UtilisateurRepository
 		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 		throw_if(!$pdoStatement->execute($values), new \Exception("Requête invalide"));
 	}
+
+    public static function supprimerUnUtilisateur(Utilisateur $utilisateur): void {
+        $sql="DELETE FROM utilisateur WHERE id = :id";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = [
+            "id" => $utilisateur->getId()
+        ];
+        $pdoStatement->execute($values);
+    }
+
 }
