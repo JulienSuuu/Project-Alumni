@@ -6,6 +6,7 @@ use WebApp\Controlleur\ControleurCandidature;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
+use WebApp\Services\UrlService;
 
 class Routeur
 {
@@ -61,7 +62,9 @@ class Routeur
 
 
 
-    function traiter(string $url, string $method, bool $canAccessWithUri) {
+    function traiter(string $url, string $method) {
+        $canAccessWithUri = UrlService::canAccessWithUri();
+
         if($canAccessWithUri){
             $path = parse_url($url, PHP_URL_PATH );
         }
