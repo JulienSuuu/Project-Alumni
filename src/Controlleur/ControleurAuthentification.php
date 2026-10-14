@@ -59,12 +59,19 @@ class ControleurAuthentification extends ControleurGenerique
     private static function gererRevision(Utilisateur $utilisateur)
     {
     }
-
     private static function gererArchivage(Utilisateur $utilisateur)
     {
     }
 
+
     private static function gererSuspension(Utilisateur $utilisateur)
     {
+
+    }
+
+    public static function afficherFormulaire(): void {
+        static::afficherVue('connexion/connexion.php', [
+            'titre' => 'Connexion - Alumni IUT'
+        ]);
     }
 }
