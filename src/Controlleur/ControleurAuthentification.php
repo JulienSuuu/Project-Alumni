@@ -18,10 +18,8 @@ class ControleurAuthentification extends ControleurGenerique
 
             $utilisateur = UtilisateurRepository::findUtilisateurByEmail($login);
 
-            if (!password_verify($password, $utilisateur->getMotDePasse())) {
-                // TODO : Gérer l'échec (redirection, compteur de tentatives, cooldown)
-                return;
-            }
+
+            if(!self::verifierMotDePasse($utilisateur, $password)){return;}
 
             match ($utilisateur->getEtat()) {
                 EtatUtilisateur::ARCHIVE => self::gererArchivage($utilisateur),
@@ -48,6 +46,15 @@ class ControleurAuthentification extends ControleurGenerique
         } catch (\Exception $e) {
 
         }
+    }
+
+    private static function verifierMotDePasse(Utilisateur $utilisateur, string $password) : bool{
+        if (!password_verify($password, $utilisateur->getMotDePasse())) {
+            // TODO : Gérer l'échec (redirection, compteur de tentatives, cooldown)
+            return false;
+        }
+
+        return true;
     }
 
     protected static function getLayout(): string
