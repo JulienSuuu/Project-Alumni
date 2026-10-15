@@ -6,7 +6,7 @@ use Cassandra\Date;
 use DateTime;
 use WebApp\Modele\Repository\CandidatureRepository;
 
-readonly class CandidatureDTO
+readonly class CandidatureDTO implements Entity
 {
     public DateTime $dateNaissance;
     public DateTime $anneeObtention;

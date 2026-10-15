@@ -2,7 +2,7 @@
 
 namespace WebApp\Modele\DataObject;
 
-class Utilisateur
+class Utilisateur implements Entity
 {
 	private int $id;
 	private string $nom;
