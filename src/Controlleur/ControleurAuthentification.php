@@ -1,5 +1,4 @@
 <?php
-<<<<<<< src/Controlleur/ControleurAuthentification.php
 
 namespace WebApp\Controlleur;
 
