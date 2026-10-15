@@ -12,14 +12,9 @@ class CandidatureDTO implements Entity
     readonly public DateTime $dateNaissance;
     readonly public DateTime $anneeObtention;
     readonly public DateTime $dateDepot;
-    private ?DateTime $dateCloturation {
-        get {
-            return $this->dateCloturation;
-        }
-        set {
-            $this->dateCloturation = $value;
-        }
-    }
+    private ?DateTime $dateCloturation;
+
+
 
     private ?Parcours $parcours = null;
 
@@ -61,6 +56,10 @@ class CandidatureDTO implements Entity
     {
         $this->etat = $etat;
     }
+
+    function getDateCloturation(): ?DateTime{return $this->dateCloturation;}
+
+    function setDateCloturation(DateTime $dateCloturation): void{$this->dateCloturation = $dateCloturation;}
 
     function formatDateDepot(string $format ): string
     {

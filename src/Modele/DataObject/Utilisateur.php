@@ -2,128 +2,198 @@
 
 namespace WebApp\Modele\DataObject;
 
-class Utilisateur implements Entity
+use DateTime;
+
+abstract class Utilisateur implements Entity
 {
-	private int $id;
+    readonly public string $id;
+
 	private string $nom;
 	private string $prenom;
-	private string $dateNaissance; // Pas sûr de rester un string
-	private string $mail;
+	private DateTime $dateNaissance;
+
+    private string $motDePasse;
+
+    private string $email;
+
     private EtatUtilisateur $etat;
 
-    /**
-     * @var Role[]
-     */
-    private array $roles;
+    private Role $role;
+
+    private ?string $nomUsage;
+
+    private ?string $numeroTelephone;
+
+    private ?string $emailSecondaire;
+
+    private ?string $photoprofil;
+
 
     function hasRole(Role $role): bool
-    {
-        return in_array($role, $this->roles);
-    }
+    {return $this->role === $role;}
 
     function hasEtat(EtatUtilisateur $etat): bool
     {return $this->etat === $etat;}
 
-	private ?string $motDePasse;
 
-	public function getNom(): string
-	{
-		return $this->nom;
-	}
-
-	public function setNom(string $nom): void
-	{
-		$this->nom = $nom;
-	}
-
-	public function getPrenom(): string
-	{
-		return $this->prenom;
-	}
-
-	public function setPrenom(string $prenom): void
-	{
-		$this->prenom = $prenom;
-	}
-
-	public function getDateNaissance(): string
-	{
-		return $this->dateNaissance;
-	}
-
-	public function setDateNaissance(string $dateNaissance): void
-	{
-		$this->dateNaissance = $dateNaissance;
-	}
-
-	public function getMail(): string
-	{
-		return $this->mail;
-	}
-
-	public function setMail(string $mail): void
-	{
-		$this->mail = $mail;
-	}
-
-	public function getId(): int
-	{
-		return $this->id;
-	}
-
-	public function setId(int $id): void
+    /**
+     * @param int $id
+     * @param string $nom
+     * @param string $prenom
+     * @param string $dateNaissance
+     * @param string $mail
+     * @param string $motDePasse
+     * @param string $role
+     * @param string $etat
+     * @param string|null $nomUsage
+     * @param string|null $numeroTelephone
+     * @param string|null $emailSecondaire
+     * @param string|null $photoprofil
+     */
+	public function __construct(
+        int $id,
+        string $nom,
+        string $prenom,
+        string $dateNaissance,
+        string $mail,
+        string $motDePasse,
+        string $role,
+        string $etat,
+        ?string $nomUsage,
+        ?string $numeroTelephone,
+        ?string $emailSecondaire,
+        ?string $photoprofil
+    )
 	{
 		$this->id = $id;
-	}
-
-	public function getMotDePasse(): string
-	{
-		return $this->motDePasse;
-	}
-
-	public function setMotDePasse(string $motDePasse): void
-	{
+		$this->nom = $nom;
+		$this->prenom = $prenom;
+		$this->dateNaissance = DateTime::createFromFormat('Y-m-d', $dateNaissance);
+		$this->email = $mail;
+        $this->role = Role::tryFrom($role);
+        $this->etat = EtatUtilisateur::tryFrom($etat);
 		$this->motDePasse = $motDePasse;
+
+        $this->nomUsage = $nomUsage;
+        $this->numeroTelephone = $numeroTelephone;
+        $this->emailSecondaire = $emailSecondaire;
+        $this->photoprofil = $photoprofil;
 	}
 
-    public function getEtat(): EtatUtilisateur {
+    public function getNom(): string
+    {
+        return $this->nom;
+    }
+
+    public function setNom(string $nom): void
+    {
+        $this->nom = $nom;
+    }
+
+    public function getPrenom(): string
+    {
+        return $this->prenom;
+    }
+
+    public function setPrenom(string $prenom): void
+    {
+        $this->prenom = $prenom;
+    }
+
+    public function getDateNaissance(): DateTime
+    {
+        return $this->dateNaissance;
+    }
+
+    public function setDateNaissance(DateTime $dateNaissance): void
+    {
+        $this->dateNaissance = $dateNaissance;
+    }
+
+    public function getMotDePasse(): string
+    {
+        return $this->motDePasse;
+    }
+
+    public function setMotDePasse(string $motDePasse): void
+    {
+        $this->motDePasse = $motDePasse;
+    }
+
+    public function getEmail(): string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(string $email): void
+    {
+        $this->email = $email;
+        $this->updateSession();
+    }
+
+    public function getEtat(): EtatUtilisateur
+    {
         return $this->etat;
     }
 
-
-	/**
-	 * @param int $id
-	 * @param string $nom
-	 * @param string $prenom
-	 * @param string $dateNaissance
-	 * @param string $mail
-     * @param Role[] $roles
-	 */
-	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, string $motDePasse, array $roles, string $etat)
-	{
-		$this->id = $id;
-		$this->nom = $nom;
-		$this->prenom = $prenom;
-		$this->dateNaissance = $dateNaissance;
-		$this->mail = $mail;
-        $this->roles = Role::fromArray($roles);
-        $this->etat = EtatUtilisateur::tryFrom($etat);
-		$this->motDePasse = $motDePasse;
-	}
-
-
-    public static function creeParBaseDeDonnees(array $donnees): self {
-        return new Utilisateur(
-            $donnees["id"],
-            $donnees["nom"],
-            $donnees["prenom"],
-            $donnees["dateNaissance"],
-            $donnees["mail"],
-            $donnees["motDePasse"],
-            $donnees["roles"],
-            $donnees["etat"]
-        );
+    public function setEtat(EtatUtilisateur $etat): void
+    {
+        $this->etat = $etat;
+        $this->updateSession();
     }
+
+    public function getRole(): Role
+    {
+        return $this->role;
+    }
+
+    public function setRole(Role $role): void
+    {
+        $this->role = $role;
+        $this->updateSession();
+    }
+
+    public function getNomUsage(): ?string
+    {
+        return $this->nomUsage;
+    }
+
+    public function setNomUsage(?string $nomUsage): void
+    {
+        $this->nomUsage = $nomUsage;
+    }
+
+    public function getNumeroTelephone(): ?string
+    {
+        return $this->numeroTelephone;
+    }
+
+    public function setNumeroTelephone(?string $numeroTelephone): void
+    {
+        $this->numeroTelephone = $numeroTelephone;
+    }
+
+    public function getEmailSecondaire(): ?string
+    {
+        return $this->emailSecondaire;
+    }
+
+    public function setEmailSecondaire(?string $emailSecondaire): void
+    {
+        $this->emailSecondaire = $emailSecondaire;
+    }
+
+    public function getPhotoprofil(): ?string
+    {
+        return $this->photoprofil;
+    }
+
+    public function setPhotoprofil(?string $photoprofil): void
+    {
+        $this->photoprofil = $photoprofil;
+    }
+
+
 
     public function updateSession(){
         if(session_status() === PHP_SESSION_NONE){
@@ -134,8 +204,8 @@ class Utilisateur implements Entity
 
         $_SESSION["utilisateur"] = [
             "id" => $this->id,
-            "mail" => $this->mail,
-            "roles" => $this->roles,
+            "mail" => $this->email,
+            "role" => $this->role,
             "etat" => $this->etat,
         ];
     }
