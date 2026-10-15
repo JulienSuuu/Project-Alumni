@@ -2,13 +2,16 @@
 
 namespace WebApp\Modele\Repository;
 
-use Random\RandomException;
-use WebApp\Lib\UuidGenerator;
+use Exception;
 use WebApp\Modele\DataObject\CandidatureDTO;
+use WebApp\Modele\DataObject\Entity;
 use WebApp\Modele\DataObject\EtatCandidature;
 use WebApp\Modele\DataObject\Parcours;
 
-class CandidatureRepository
+/**
+ * @template-extends Repository<CandidatureDTO>
+ */
+class CandidatureRepository extends Repository
 {
 
     public static function sauvegarder(CandidatureDTO $candidatureDTO){
@@ -61,25 +64,25 @@ class CandidatureRepository
     }
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     public static function findByTokenAccess(string $tokenAccess) : CandidatureDTO{
         $sql = "SELECT * FROM candidature WHERE token = :tokenAccess";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $req = $pdo->prepare($sql);
-        if(!$req->execute(["tokenAccess" => $tokenAccess])) throw new \Exception("une erreur est survenue");
+        if(!$req->execute(["tokenAccess" => $tokenAccess])) throw new Exception("une erreur est survenue");
         $donnees = $req->fetch();
-        if(!$donnees) throw new \Exception("aucune candidature n'a été enregistré avec ce token");
+        if(!$donnees) throw new Exception("aucune candidature n'a été enregistré avec ce token");
         return self::construireDepuisDB($donnees);
     }
 
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     private static function construireDepuisDB(array $donnees) : CandidatureDTO
     {
-        $parcours = self::findParcoursByPrimaryKey($donnees["parcourscandidat"]) ?? throw new \Exception("une erreur est survenue");
+        $parcours = self::findParcoursByPrimaryKey($donnees["parcourscandidat"]) ?? throw new Exception("une erreur est survenue");
         $etat = EtatCandidature::tryFrom($donnees["etat"]);
 
         return new CandidatureDTO(
@@ -101,7 +104,7 @@ class CandidatureRepository
 
 
     /**
-     * @throws \Exception
+     * @throws Exception
      */
     public static function findParcoursByPrimaryKey(string $name) : Parcours
     {
@@ -112,11 +115,84 @@ class CandidatureRepository
         $req->execute(["name" => $name]);
         $donnees = $req->fetch();
 
-        if(!$donnees) throw new \Exception("une erreur est survenue");
+        if(!$donnees) throw new Exception("une erreur est survenue");
         return new Parcours($donnees["nomparcours"], $donnees["nomdepartement"]);
     }
 
 
+    /**
+     *
+     * @throws Exception
+     * @return CandidatureDTO
+     */
+    protected function create(array $data): Entity
+    {
+        $etat = EtatCandidature::tryFrom($data['etat']) ?? EtatCandidature::ATTENTE;
 
+        return new CandidatureDTO(
+            $data["nomcandidat"],
+            $data["prenomcandidat"],
+            $data["emailcandidat"],
+            $data["datenaissancecandidat"],
+            $data["numetudiantcandidat"],
+            $data["anneeobtentiondiplome"],
+            $data["datedepot"],
+            $data["datecloturation"],
+            $data["token"],
+            $data["diplomecandidat"],
+            $data["nomparcours"],
+            $etat,
+            $data["id"]
+        );
+    }
 
+    protected function getEntityName(): string
+    {
+        return "candidature";
+    }
+
+    protected function getPrimaryKeyName(): string
+    {
+        return "id";
+    }
+
+    protected function getColumns(): array
+    {
+        return [
+            "nomcandidat",
+            "prenomcandidat",
+            "emailcandidat",
+            "datenaissancecandidat",
+            "numetudiantcandidat",
+            "anneeobtentiondiplome",
+            "datedepot",
+            "datecloturation",
+            "token",
+            "diplomecandidat",
+            "nomparcours",
+            "etat",
+        ];
+    }
+
+    protected function getMutableColumns(): array
+    {
+        return [
+            ""
+        ]
+    }
+
+    protected function getEntityPrimaryKey(Entity $entity): int|string
+    {
+        // TODO: Implement getEntityPrimaryKey() method.
+    }
+
+    protected function formatData(Entity $entity): array
+    {
+        // TODO: Implement formatData() method.
+    }
+
+    protected function formatMutableData(Entity $entity): array
+    {
+        // TODO: Implement formatMutableData() method.
+    }
 }
