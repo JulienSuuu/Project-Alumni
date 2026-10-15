@@ -1,6 +1,9 @@
+<?php
+use WebApp\Services\UrlService;
+?>
 <h1 class="title has-text-centered mb-5">Candidature Spontanée - Alumni IUT</h1>
 <div class="box">
-    <form action="/index.php?controlleur=candidature&action=confirmation" method="POST">        <!-- Ligne 1 : Nom et Prénom -->
+    <form action="<?= UrlService::generateUrl("candidature", "confirmer")?>" method="POST">        <!-- Ligne 1 : Nom et Prénom -->
         <div class="columns">
             <div class="column">
                 <div class="field">
