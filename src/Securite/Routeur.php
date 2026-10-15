@@ -69,12 +69,12 @@ class Routeur
             $path = parse_url($url, PHP_URL_PATH );
         }
         else {
-            $path = "/" . $_REQUEST["controlleur"] . "/" . $_REQUEST["action"];
+            $path = "/" . ($_REQUEST["controlleur"] ?? "authentification") . "/" . ($_REQUEST["action"] ?? "connexion");
         }
 
         if(!isset($this->routes[$method][$path])){
             http_response_code(404);
-            echo "Erreur 404 : La route n'existe pas";
+            echo "Erreur 404 : La route $path n'existe pas";
             return;
         }
 
