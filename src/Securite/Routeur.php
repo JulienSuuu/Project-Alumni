@@ -2,6 +2,7 @@
 
 namespace WebApp\Securite;
 
+use WebApp\Controlleur\ControleurAuthentification;
 use WebApp\Controlleur\ControleurCandidature;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
@@ -10,52 +11,31 @@ use WebApp\Services\UrlService;
 
 class Routeur
 {
-    /**
-     * @var RouteurDTO[]
-     */
     private array $routes = [];
 
-    /**
-     * @param string $type
-     * @param string $path
-     * @param array $actions
-     * @param Role[] $roles
-     * @param EtatUtilisateur[] $etats
-     * @return void
-     */
-    private function addRoute(string $type, string $path, array $actions, array $roles, array $etats){
+    private function addRoute(string $type, string $path, array $actions, array $roles, array $etats): void
+    {
         $this->routes[$type][$path] = new RouteurDTO($path, $actions, $roles, $etats);
     }
 
-    /**
-     * @param string $path
-     * @param array $actions
-     * @param Role[] $roles
-     * @param EtatUtilisateur[] $etats
-     * @return void
-     */
-    function get(string $path, array $actions, array $roles = [], array $etats = []) {
+    function get(string $path, array $actions, array $roles = [], array $etats = []): void
+    {
         $this->addRoute("GET", $path, $actions, $roles, $etats);
     }
 
-    /**
-     * @param string $path
-     * @param array $actions
-     * @param Role[] $roles
-     * @param EtatUtilisateur[] $etats
-     * @return void
-     */
-    function post(string $path, array $actions, array $roles = [], array $etats = [])
+    function post(string $path, array $actions, array $roles = [], array $etats = []): void
     {
         $this->addRoute("POST", $path, $actions, $roles, $etats);
     }
 
+    function init(): Routeur
+    {
+        $this->get("/authentification/connexion", [ControleurAuthentification::class, 'afficherFormulaire']);
+        $this->post("/authentification/authentifier", [ControleurAuthentification::class, 'authentifier']);
 
-    function init() : Routeur{
-        $this->get("/candidature/formulaire", array(ControleurCandidature::class, 'afficherFormulaire'), etats: [EtatUtilisateur::ATTENTE]);
-        $this->post("/candidature/confirmer", array(ControleurCandidature::class, 'envoyerCandidature'), etats: [EtatUtilisateur::ATTENTE]);
+        $this->get("/candidature/formulaire", [ControleurCandidature::class, 'afficherFormulaire'], etats: [EtatUtilisateur::ATTENTE]);
+        $this->post("/candidature/confirmer", [ControleurCandidature::class, 'envoyerCandidature'], etats: [EtatUtilisateur::ATTENTE]);
         $this->post("/candidature/traitement", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
-
         return $this;
     }
 
