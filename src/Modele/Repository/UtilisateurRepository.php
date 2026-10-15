@@ -55,18 +55,35 @@ class UtilisateurRepository
 	 */
 	public static function modifierParEntree(array $values): void
 	{
-		$sql = "UPDATE utilisateur SET "; //On set le début de la commande SQL
-		$keys = array_keys($values);
-		//On crée la suite de manière dynamique avec chaque clé du tableau $values
-		foreach ($keys as $key) {
-			$sql = $sql . $key . " = :" . $key . ", ";
-		}
-		$sql = substr($sql, 0, -1); //On retire la virgule en trop
-		$sql = $sql . " WHERE id = :id"; //On rajoute la fin de la requête
+        $sql = "UPDATE utilisateur SET "; //On set le début de la commande SQL
+        $keys = array_keys($values);
+        //On crée la suite de manière dynamique avec chaque clé du tableau $values
+        foreach ($keys as $key) {
+            $sql = $sql . $key . " = :" . $key . ", ";
+        }
+        $sql = substr($sql, 0, -1); //On retire la virgule en trop
+        $sql = $sql . " WHERE id = :id"; //On rajoute la fin de la requête
 
-		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-		throw_if(!$pdoStatement->execute($values), new \Exception("Requête invalide"));
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        throw_if(!$pdoStatement->execute($values), new \Exception("Requête invalide"));
 	}
+
+    /**
+     * @throws \Exception
+     */
+    static function findUtilisateurByEmail(string $email): Utilisateur{
+        $sql = "SELECT * FROM utilisateur WHERE mail = :email";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = ["mail" => $email];
+        $pdoStatement->execute($values) ?? throw new \Exception("erreur base de données");
+        $utilisateur = $pdoStatement->fetch();
+
+        if($utilisateur === false){
+            return throw new \Exception("votre compte n'existe pas");
+        }
+
+        return Utilisateur::creeParBaseDeDonnees($utilisateur);
+    }
 
     public static function supprimerUnUtilisateur(Utilisateur $utilisateur): void {
         $sql="DELETE FROM utilisateur WHERE id = :id";
