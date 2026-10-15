@@ -1,0 +1,71 @@
+<?php
+
+namespace WebApp\Modele\Repository;
+
+use WebApp\Modele\DataObject\Entity;
+use WebApp\Modele\DataObject\Parcours;
+
+/**
+ * @template-extends Repository<Parcours>
+ */
+class ParcoursRepository extends Repository
+{
+    /**
+     * @param array $data
+     * @return Parcours
+     */
+    protected function create(array $data): Entity
+    {
+        return new Parcours($data["nomparcours"], $data["nomdepartement"], $data["diplomeparcours"]);
+    }
+
+    protected function getEntityName(): string
+    {
+        return "parcours";
+    }
+
+    protected function getPrimaryKeyName(): string
+    {
+        return "nomparcours";
+    }
+
+    protected function getColumns(): array
+    {
+        return ["nomparcours", "nomdepartement", ];
+    }
+
+    protected function getMutableColumns(): array
+    {
+        return ["nomdepartement", "diplomeparcours"];
+    }
+
+    /**
+     * @param Parcours $entity
+     * @return int|string
+     */
+    protected function getEntityPrimaryKey(Entity $entity): int|string
+    {
+        return $entity->nomParcours;
+    }
+
+    /**
+     * @param Parcours $entity
+     * @return array
+     */
+    protected function formatData(Entity $entity): array
+    {
+        return [
+            "nomparcours" => $entity->nomParcours,
+            "nomdepartement" => $entity->nomDepartement,
+            "diplomeparcours" => $entity->diplomeParcours,
+        ];
+    }
+
+    protected function formatMutableData(Entity $entity): array
+    {
+        return [
+            "nomdepartement" => $entity->nomDepartement,
+            "diplomeparcours" => $entity->diplomeParcours,
+        ];
+    }
+}
