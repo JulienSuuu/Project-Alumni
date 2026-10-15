@@ -50,7 +50,7 @@ class CandidatureRepository
             "mail" => $candidatureDTO->email,
             "dateNaissance" => $candidatureDTO->dateNaissance->format('Y-m-d'),
             "numEtudiant" => $candidatureDTO->numEtudiant,
-            "anneeObtention" => $candidatureDTO->anneeObtention->format('Y-m-d'),
+            "anneeObtention" => $candidatureDTO->anneeObtention->format('Y'),
             "etat" => $candidatureDTO->etat->value,
             "token" => $candidatureDTO->tokenAccess,
             "dateDepot" => $candidatureDTO->dateDepot->format('Y-m-d'),
@@ -64,7 +64,7 @@ class CandidatureRepository
      * @throws \Exception
      */
     public static function findByTokenAccess(string $tokenAccess) : CandidatureDTO{
-        $sql = "SELECT * FROM candidature WHERE tokenAccess = :tokenAccess";
+        $sql = "SELECT * FROM candidature WHERE token = :tokenAccess";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $req = $pdo->prepare($sql);
         if(!$req->execute(["tokenAccess" => $tokenAccess])) throw new \Exception("une erreur est survenue");
@@ -86,7 +86,7 @@ class CandidatureRepository
             $donnees["nomcandidat"],
             $donnees["prenomcandidat"],
             $donnees["emailcandidat"],
-            $donnees["datenaisssancecandidat"],
+            $donnees["datenaissancecandidat"],
             $donnees["numetudiantcandidat"],
             $donnees["anneeobtentiondiplome"],
             $donnees["datedepot"],
@@ -105,7 +105,7 @@ class CandidatureRepository
      */
     public static function findParcoursByPrimaryKey(string $name) : Parcours
     {
-        $sql = "SELECT * FROM parcours WHERE name = :name";
+        $sql = "SELECT * FROM parcours WHERE nomparcours = :name";
 
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $req = $pdo->prepare($sql);
@@ -113,7 +113,7 @@ class CandidatureRepository
         $donnees = $req->fetch();
 
         if(!$donnees) throw new \Exception("une erreur est survenue");
-        return new Parcours($donnees["name"], $donnees["departement"]);
+        return new Parcours($donnees["nomparcours"], $donnees["nomdepartement"]);
     }
 
 
