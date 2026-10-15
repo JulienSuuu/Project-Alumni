@@ -177,18 +177,33 @@ class CandidatureRepository extends Repository
     protected function getMutableColumns(): array
     {
         return [
-            ""
-        ]
+            "datecloturation",
+            "etat"
+        ];
     }
 
     protected function getEntityPrimaryKey(Entity $entity): int|string
     {
-        // TODO: Implement getEntityPrimaryKey() method.
+        return $entity->id;
     }
 
     protected function formatData(Entity $entity): array
     {
-        // TODO: Implement formatData() method.
+        return [
+            "nomcandidat" => $entity->nomCandidat,
+            "prenomcandidat"=> $entity->prenomCandidat,
+            "emailcandidat"=> $entity->email,
+            "datenaissancecandidat"=> $entity->formatDateNaissance("Y-m-d"),
+            "numetudiantcandidat"=> $entity->numEtudiant,
+            "anneeobtentiondiplome"=> $entity->anneeObtention->format("Y"),
+            "datedepot"=> $entity->formatDateDepot("Y-m-d"),
+            "datecloturation"=> $entity->formatDateCloturation("Y-m-d"),
+            "token"=> $entity->tokenAccess,
+            "diplomecandidat"=> $entity->diplome,
+            "nomparcours"=> $entity->,
+            "etat"=> $entity->,
+
+            ];
     }
 
     protected function formatMutableData(Entity $entity): array
