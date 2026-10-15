@@ -6,6 +6,7 @@ use WebApp\Controlleur\ControleurCandidature;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
+use WebApp\Services\UrlService;
 
 class Routeur
 {
@@ -62,13 +63,21 @@ class Routeur
 
 
     function traiter(string $url, string $method) {
-        $path = parse_url($url, PHP_URL_PATH);
+        $canAccessWithUri = UrlService::canAccessWithUri();
+
+        if($canAccessWithUri){
+            $path = parse_url($url, PHP_URL_PATH );
+        }
+        else {
+            $path = "/" . $_REQUEST["controlleur"] . "/" . $_REQUEST["action"];
+        }
 
         if(!isset($this->routes[$method][$path])){
             http_response_code(404);
-            echo "Erreur 404 : Route introuvable";
+            echo "Erreur 404 : La route n'existe pas";
             return;
         }
+
 
         /** @var RouteurDTO $route */
         $route = $this->routes[$method][$path];

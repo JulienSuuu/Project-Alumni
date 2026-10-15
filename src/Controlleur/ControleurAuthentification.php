@@ -1,4 +1,5 @@
 <?php
+<<<<<<< src/Controlleur/ControleurAuthentification.php
 
 namespace WebApp\Controlleur;
 
@@ -71,6 +72,13 @@ class ControleurAuthentification extends ControleurGenerique
     }
 
     private static function gererSuspension(Utilisateur $utilisateur)
+    {}
+
+
+    public static function afficherFormulaire(): void
     {
+        static::afficherVue('connexion/connexion.php', [
+            'titre' => 'Connexion - Alumni IUT'
+        ]);
     }
 }
