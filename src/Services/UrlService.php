@@ -11,7 +11,7 @@ class UrlService
     private function __construct(){
         $file = parse_ini_file(__DIR__ ."/../Configuration/key.ini", true, INI_SCANNER_RAW);
 
-        $this->canAccessWithUri =$file['canAccessWithUri'] === "true";
+        $this->canAccessWithUri = $file['canAccessWithUri'] === "true";
     }
 
 
