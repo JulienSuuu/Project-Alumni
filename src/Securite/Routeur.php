@@ -6,6 +6,7 @@ use WebApp\Controlleur\ControleurCandidature;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
+use WebApp\Services\UrlService;
 
 class Routeur
 {
@@ -52,7 +53,7 @@ class Routeur
 
     function init() : Routeur{
         $this->get("/candidature/formulaire", array(ControleurCandidature::class, 'afficherFormulaire'), etats: [EtatUtilisateur::ATTENTE]);
-        $this->post("/candidature/confirmation", array(ControleurCandidature::class, 'afficherConfirmation'));
+        $this->post("/candidature/confirmer", array(ControleurCandidature::class, 'envoyerCandidature'), etats: [EtatUtilisateur::ATTENTE]);
         $this->post("/candidature/traitement", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 
         return $this;
@@ -62,13 +63,21 @@ class Routeur
 
 
     function traiter(string $url, string $method) {
-        $path = parse_url($url, PHP_URL_PATH);
+        $canAccessWithUri = UrlService::canAccessWithUri();
+
+        if($canAccessWithUri){
+            $path = parse_url($url, PHP_URL_PATH );
+        }
+        else {
+            $path = "/" . ($_REQUEST["controlleur"] ?? "authentification") . "/" . ($_REQUEST["action"] ?? "connexion");
+        }
 
         if(!isset($this->routes[$method][$path])){
             http_response_code(404);
-            echo "Erreur 404 : Route introuvable";
+            echo "Erreur 404 : La route $path n'existe pas";
             return;
         }
+
 
         /** @var RouteurDTO $route */
         $route = $this->routes[$method][$path];

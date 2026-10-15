@@ -6,6 +6,7 @@ use mysql_xdevapi\Exception;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Utilisateur;
 use WebApp\Modele\Repository\UtilisateurRepository;
+use WebApp\Services\CookieService;
 
 class ControleurAuthentification extends ControleurGenerique
 {
@@ -18,13 +19,10 @@ class ControleurAuthentification extends ControleurGenerique
 
             $utilisateur = UtilisateurRepository::findUtilisateurByEmail($login);
 
-            if (!password_verify($password, $utilisateur->getMotDePasse())) {
-                // TODO : Gérer l'échec (redirection, compteur de tentatives, cooldown)
-                return;
-            }
+
+            if(!self::verifierMotDePasse($utilisateur, $password)){return;}
 
             match ($utilisateur->getEtat()) {
-                EtatUtilisateur::REVISION => self::gererRevision($utilisateur),
                 EtatUtilisateur::ARCHIVE => self::gererArchivage($utilisateur),
                 EtatUtilisateur::SUSPENDU => self::gererSuspension($utilisateur),
                 default => null
@@ -37,6 +35,7 @@ class ControleurAuthentification extends ControleurGenerique
             }
 
             $utilisateur->updateSession();
+			self::creerCookieRGPD($utilisateur);
 
             if (!isset($_COOKIE["a2f_valide"])) {
                 header("Location: /connexion/a2f");
@@ -51,6 +50,15 @@ class ControleurAuthentification extends ControleurGenerique
         }
     }
 
+    private static function verifierMotDePasse(Utilisateur $utilisateur, string $password) : bool{
+        if (!password_verify($password, $utilisateur->getMotDePasse())) {
+            // TODO : Gérer l'échec (redirection, compteur de tentatives, cooldown)
+            return false;
+        }
+
+        return true;
+    }
+
     protected static function getLayout(): string
     {
        return 'layout.php';
@@ -59,17 +67,20 @@ class ControleurAuthentification extends ControleurGenerique
     private static function gererRevision(Utilisateur $utilisateur)
     {
     }
+
     private static function gererArchivage(Utilisateur $utilisateur)
     {
     }
 
-
     private static function gererSuspension(Utilisateur $utilisateur)
+    {}
+
+	private static function creerCookieRGPD(Utilisateur $utilisateur){
+		CookieService::enregistrer("token_RGPD", $utilisateur->getRGPD());
+	}
+
+    public static function afficherFormulaire(): void
     {
-
-    }
-
-    public static function afficherFormulaire(): void {
         static::afficherVue('connexion/connexion.php', [
             'titre' => 'Connexion - Alumni IUT'
         ]);
