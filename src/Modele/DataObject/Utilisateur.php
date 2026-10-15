@@ -9,8 +9,22 @@ class Utilisateur
 	private string $prenom;
 	private string $dateNaissance; // Pas sûr de rester un string
 	private string $mail;
+    private EtatUtilisateur $etat;
 
-	private string $motDePasse;
+    /**
+     * @var Role[]
+     */
+    private array $roles;
+
+    function hasRole(Role $role): bool
+    {
+        return in_array($role, $this->roles);
+    }
+
+    function hasEtat(EtatUtilisateur $etat): bool
+    {return $this->etat === $etat;}
+
+	private ?string $motDePasse;
 
 	public function getNom(): string
 	{
@@ -72,6 +86,10 @@ class Utilisateur
 		$this->motDePasse = $motDePasse;
 	}
 
+    public function getEtat(): EtatUtilisateur {
+        return $this->etat;
+    }
+
 
 	/**
 	 * @param int $id
@@ -79,14 +97,46 @@ class Utilisateur
 	 * @param string $prenom
 	 * @param string $dateNaissance
 	 * @param string $mail
+     * @param Role[] $roles
 	 */
-	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, string $motDePasse)
+	public function __construct(int $id, string $nom, string $prenom, string $dateNaissance, string $mail, string $motDePasse, array $roles, string $etat)
 	{
 		$this->id = $id;
 		$this->nom = $nom;
 		$this->prenom = $prenom;
 		$this->dateNaissance = $dateNaissance;
 		$this->mail = $mail;
+        $this->roles = Role::fromArray($roles);
+        $this->etat = EtatUtilisateur::tryFrom($etat);
 		$this->motDePasse = $motDePasse;
 	}
+
+
+    public static function creeParBaseDeDonnees(array $donnees): self {
+        return new Utilisateur(
+            $donnees["id"],
+            $donnees["nom"],
+            $donnees["prenom"],
+            $donnees["dateNaissance"],
+            $donnees["mail"],
+            $donnees["motDePasse"],
+            $donnees["roles"],
+            $donnees["etat"]
+        );
+    }
+
+    public function updateSession(){
+        if(session_status() === PHP_SESSION_NONE){
+            return;
+        }
+
+        session_regenerate_id(true);
+
+        $_SESSION["utilisateur"] = [
+            "id" => $this->id,
+            "mail" => $this->mail,
+            "roles" => $this->roles,
+            "etat" => $this->etat,
+        ];
+    }
 }

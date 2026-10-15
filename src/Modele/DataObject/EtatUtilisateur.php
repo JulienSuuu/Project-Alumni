@@ -11,8 +11,4 @@ enum EtatUtilisateur : string
     case INACTIF = "inactif";
     case ARCHIVE = "archive";
     case SUSPENDU = "suspendu";
-
-
-
-
 }
