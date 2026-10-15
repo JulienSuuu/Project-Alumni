@@ -7,7 +7,7 @@ $login = $_GET['login'];
     <p><?php echo($login)?></p>
 
     <p><br>Là il faudra mettre les autres champs mais faut attendre la bdd</p>
-    <button class="button has-text-danger has-background-danger-light" id="boutonDeSuppression" onclick="modal.showModal()">supprimer profile <img class="is-size-1" src="images/poubelleIcone.png"/></button>
+    <button class="button has-text-danger has-background-danger-light" id="boutonDeSuppression" onclick="modal.showModal()">supprimer profile </button>
     <dialog id="modal" >
         <div>Est tu sur de vouloir supprimer?</div>
         <button class="button" onclick="modal.close()">Oui</button>
