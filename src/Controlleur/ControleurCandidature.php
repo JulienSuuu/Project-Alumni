@@ -72,7 +72,7 @@ class ControleurCandidature extends ControleurGenerique
             $numEtudiant = $_POST['numEtudiant'];
             $anneeObtention = $_POST['anneeObtention'];
             $tokenAccess = UuidGenerator::guidv4();
-            $parcours = new Parcours($_POST['parcours'], $_POST["departement"]);
+            $parcours = $_POST['parcours'];
             $diplome = $_POST['diplome'];
             $dateDepot = date("Y-m-d");
 
@@ -87,16 +87,16 @@ class ControleurCandidature extends ControleurGenerique
                 null,
                 $tokenAccess,
                 $diplome,
-                parcours: $parcours
+                nomparcours: $parcours
             );
 
-          CandidatureRepository::sauvegarder($candidature);
+            (new CandidatureRepository())->save($candidature);
 
 
             //TODO envoyer le mail avec le tokenAccess l'url est la suivante :
             //   __DIR__./index.php?controlleur=candidature&action=suivie&token=$candidature->tokenAccess
 
-            self::afficherVue('candidature/confirmationCandidature.php', ["candidature" => CandidatureRepository::findByTokenAccess($tokenAccess)]);
+            self::afficherVue('candidature/confirmationCandidature.php', ["candidature" => (new CandidatureRepository())->findByTokenAccess($tokenAccess)]);
         }catch (\Exception $e){
             http_response_code(500);
             echo $e->getMessage();
