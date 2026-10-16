@@ -86,18 +86,43 @@ abstract class Repository
         return $this->findByKey($this->getPrimaryKeyName(), $id);
     }
 
-    protected function findByKey(string $keyName, int|string $id) : Entity {
+    /**
+     * @param string $keyName
+     * @param int|string $value
+     * @return E
+     * @throws \Exception
+     */
+    protected function findByKey(string $keyName, int|string $value) : Entity {
         $sql = "SELECT * FROM {$this->getEntityName()} WHERE $keyName = :key";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
-        $statement->execute(["key" => $id]);
+        $statement->execute(["key" => $value]);
 
         $entity = $statement->fetch();
         if($entity === false){
-            throw new \Exception("{$this->getEntityName()} avec $id n'existe pas");
+            throw new \Exception("{$this->getEntityName()} avec $value n'existe pas");
         }
 
         return $this->create($entity);
+    }
+
+
+    /**
+     * @param string $keyName
+     * @param int|string $value
+     * @return E[]
+     */
+    protected function findByField(string $keyName, int|string $value): array {
+        $sql = "SELECT * FROM {$this->getEntityName()} WHERE $keyName = :key";
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $statement = $pdo->prepare($sql);
+        $statement->execute(["key" => $value]);
+
+        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(function($entity){
+            return $this->create($entity);
+        }, $rows);
     }
 
 
