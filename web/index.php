@@ -15,7 +15,7 @@ use WebApp\Securite\Routeur;
 use WebApp\Services\UrlService;
 
 $_SESSION['utilisateur'] = [
-    'roles' => array(Role::USER),
+    'role' => Role::GUEST,
     'etat' => EtatUtilisateur::ATTENTE
 ];
 

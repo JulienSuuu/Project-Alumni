@@ -44,7 +44,7 @@ class CandidatureDTO implements Entity
     function getParcours(): Parcours
     {
         if($this->parcours == null){
-            $this->parcours = new ParcoursRepository()->findByPrimaryKey($this->nomparcours);
+            $this->parcours = (new ParcoursRepository())->findByPrimaryKey($this->nomparcours);
         }
         return $this->parcours;
     }
@@ -66,8 +66,8 @@ class CandidatureDTO implements Entity
         return $this->dateDepot->format($format);
     }
 
-    function formatDateCloturation(string $format ): string{
-        return $this->dateCloturation->format($format);
+    function formatDateCloturation(string $format ): ?string{
+        return $this->dateCloturation?->format($format) ?? null;
     }
 
     function formatDateNaissance(string $format ): string{
