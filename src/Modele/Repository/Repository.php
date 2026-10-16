@@ -2,7 +2,6 @@
 
 namespace WebApp\Modele\Repository;
 
-use http\Exception;
 use PDO;
 use WebApp\Modele\DataObject\Entity;
 
@@ -13,8 +12,8 @@ abstract class Repository
 {
     /**
      * sauvegarde une entité
-     * @param E $entity
-     * @return void
+     * @param Entity $entity
+     * @return bool
      */
     function save(Entity $entity) : bool
     {
@@ -41,7 +40,8 @@ abstract class Repository
      * @param E $entity
      * @return void
      */
-    function update(Entity $entity){
+    function update(Entity $entity): void
+    {
 
         $rawColumns = $this->getMutableColumns();
 
@@ -83,7 +83,11 @@ abstract class Repository
      * @throws \Exception
      */
     function findByPrimaryKey(int|string $id) : Entity{
-        $sql = "SELECT * FROM {$this->getEntityName()} WHERE {$this->getPrimaryKeyName()} = :key";
+        return $this->findByKey($this->getPrimaryKeyName(), $id);
+    }
+
+    protected function findByKey(string $keyName, int|string $id) : Entity {
+        $sql = "SELECT * FROM {$this->getEntityName()} WHERE $keyName = :key";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
         $statement->execute(["key" => $id]);
