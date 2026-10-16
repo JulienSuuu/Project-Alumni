@@ -15,16 +15,11 @@ class CandidatureRepository extends Repository
 {
     /**
      * Recherche la candidature enregistrè à ce token
+     * @return CandidatureDTO
      * @throws Exception
      */
-    public function findByTokenAccess(string $tokenAccess) : CandidatureDTO{
-        $sql = "SELECT * FROM {$this->getEntityName()} WHERE token = :tokenAccess";
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-        $req = $pdo->prepare($sql);
-        if(!$req->execute(["tokenAccess" => $tokenAccess])) throw new Exception("une erreur est survenue");
-        $donnees = $req->fetch();
-        if(!$donnees) throw new Exception("aucune candidature n'a été enregistré avec ce token");
-        return $this->create($donnees);
+    public function findByTokenAccess(string $tokenAccess) : Entity{
+        return $this->findByKey("token", $tokenAccess);
     }
 
     /**
@@ -47,7 +42,7 @@ class CandidatureRepository extends Repository
             $data["datecloturation"],
             $data["token"],
             $data["diplomecandidat"],
-            $data["nomparcours"],
+            $data["parcourscandidat"],
             $etat,
             $data["id"]
         );
@@ -76,7 +71,7 @@ class CandidatureRepository extends Repository
             "datecloturation",
             "token",
             "diplomecandidat",
-            "nomparcours",
+            "parcourscandidat",
             "etat",
         ];
     }
@@ -107,7 +102,7 @@ class CandidatureRepository extends Repository
             "datecloturation"=> $entity->formatDateCloturation("Y-m-d"),
             "token"=> $entity->tokenAccess,
             "diplomecandidat"=> $entity->diplome,
-            "nomparcours"=> $entity->nomparcours,
+            "parcourscandidat"=> $entity->nomparcours,
             "etat"=> $entity->getEtat()->value,
             ];
     }
