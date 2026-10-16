@@ -39,7 +39,7 @@ abstract class UtilisateurRepository extends JoinableRepository
      * @throws Exception
      */
     function findUtilisateurByEmail(string $email): Entity{
-        return $this->findByKey("email", $email);
+        return $this->findByKey("email", $email, 'p');
     }
 
     protected function getEntityName(): string
@@ -54,12 +54,34 @@ abstract class UtilisateurRepository extends JoinableRepository
 
     protected function getColumns(): array
     {
-        // TODO: Implement getColumns() method.
+        return [
+            "id",
+            "nom",
+            "prenom",
+            "datenaissance",
+            "email",
+            "motdepasse",
+            "nomusage",
+            "numtelephone",
+            "emailsecondaire",
+            "photoprofil",
+            "roleutilisateur",
+            "etatu"
+        ];
     }
 
     protected function getMutableColumns(): array
     {
-        // TODO: Implement getMutableColumns() method.
+        return [
+            "nom",
+            "prenom",
+            "email",
+            "motdepasse",
+            "nomusage",
+            "numtelephone",
+            "emailsecondaire",
+            "photoprofil"
+        ];
     }
 
     /**
@@ -71,29 +93,45 @@ abstract class UtilisateurRepository extends JoinableRepository
         return $entity->id;
     }
 
+    /**
+     * @param E $entity
+     * @return array
+     */
     protected function formatData(Entity $entity): array
     {
-        // TODO: Implement formatData() method.
+        return [
+            "id" => $entity->id,
+            "nom" => $entity->getNom(),
+            "prenom" => $entity->getPrenom(),
+            "datenaissance" => $entity->getDatenaissance()->format('Y-m-d'),
+            "email" => $entity->getEmail(),
+            "motdepasse" => $entity->getMotdepasse(),
+            "nomusage" => $entity->getNomusage(),
+            "numtelephone"=> $entity->getNumeroTelephone(),
+            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "photoprofil"=> $entity->getPhotoProfil(),
+            "roleutilisateur"=>$entity->getRole()->value,
+            "etatu"=> $entity->getEtat()->value,
+        ];
     }
 
+    /**
+     * @param E $entity
+     * @return array
+     */
     protected function formatMutableData(Entity $entity): array
     {
-        // TODO: Implement formatMutableData() method.
+        return [
+            "id" => $entity->id,
+            "nom" => $entity->getNom(),
+            "prenom" => $entity->getPrenom(),
+            "datenaissance" => $entity->getDatenaissance()->format('Y-m-d'),
+            "email" => $entity->getEmail(),
+            "motdepasse" => $entity->getMotdepasse(),
+            "nomusage" => $entity->getNomusage(),
+            "numtelephone"=> $entity->getNumeroTelephone(),
+            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "photoprofil"=> $entity->getPhotoProfil(),
+        ];
     }
-
-
-    protected abstract function getChildEntityName(): string;
-    protected abstract function getChildColumns(): array;
-
-
-    private function getPrefixedColumns(string $alias, array $columns, string $idAlias): array
-    {
-        return array_map(function($col) use ($alias, $idAlias) {
-            if ($col === 'id') {
-                return "{$alias}.id AS {$idAlias}";
-            }
-            return "{$alias}." . $col;
-        }, $columns);
-    }
-
 }
