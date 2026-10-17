@@ -2,7 +2,6 @@
 
 namespace WebApp\Modele\DataObject;
 
-use Cassandra\Date;
 use DateTime;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Modele\Repository\ParcoursRepository;
@@ -74,4 +73,3 @@ class CandidatureDTO implements Entity
         return $this->dateNaissance->format($format);
     }
 }
-
