@@ -5,19 +5,10 @@ $chargeurDeClasse = new \WebApp\Lib\Psr4AutoloaderClass(false);
 $chargeurDeClasse->register();
 $chargeurDeClasse->addNamespace('WebApp', __DIR__ . '/../src');
 
-
-
 session_start();
 
-use WebApp\Modele\DataObject\EtatUtilisateur;
-use WebApp\Modele\DataObject\Role;
 use WebApp\Securite\Routeur;
 use WebApp\Services\UrlService;
-
-$_SESSION['utilisateur'] = [
-    'role' => Role::GUEST,
-    'etat' => EtatUtilisateur::ATTENTE
-];
 
 $routeur = (new Routeur())->init();
 
