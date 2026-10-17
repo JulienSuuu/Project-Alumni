@@ -5,6 +5,7 @@ namespace WebApp\Controlleur;
 use Exception;
 use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\EtatUtilisateur;
+use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
@@ -180,6 +181,13 @@ class ControleurAuthentification extends Controleur
 
     public function afficherFormulaire(): void
     {
+
+        $_SESSION['utilisateur'] = [
+            'role' => Role::GUEST,
+            'etat' => EtatUtilisateur::ATTENTE
+        ];
+
+
         $this->afficherVue('connexion/connexion.php', [
             'titre' => 'Connexion - Alumni IUT'
         ]);

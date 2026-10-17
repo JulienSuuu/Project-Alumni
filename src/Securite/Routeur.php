@@ -4,6 +4,7 @@ namespace WebApp\Securite;
 
 use WebApp\Controlleur\ControleurAuthentification;
 use WebApp\Controlleur\ControleurCandidature;
+use WebApp\Controlleur\ControleurErreur;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
@@ -12,7 +13,7 @@ use WebApp\Services\UrlService;
 class Routeur
 {
     private array $routes = [];
-
+    private ControleurErreur $controleurErreur;
     private function addRoute(string $type, string $path, array $actions, array $roles, array $etats): void
     {
         $this->routes[$type][$path] = new RouteurDTO($path, $actions, $roles, $etats);
@@ -40,7 +41,10 @@ class Routeur
     }
 
 
-
+    function __construct()
+    {
+        $this->controleurErreur = new ControleurErreur("layout.php");
+    }
 
     function traiter(string $url, string $method) {
         $canAccessWithUri = UrlService::canAccessWithUri();
@@ -56,9 +60,18 @@ class Routeur
         }
 
         if(!isset($this->routes[$method][$path])){
-            http_response_code(404);
-            echo "Erreur 404 : La route $path n'existe pas";
-            return;
+        http_response_code(404);
+
+
+        $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
+
+        $redirectionSecours = [
+            "controleur" => $estConnecte ? 'hub' : 'authentification',
+            "action" => $estConnecte ? 'index' : 'connexion'
+        ];
+
+        $this->controleurErreur->notFound($redirectionSecours);
+        exit();
         }
 
 
