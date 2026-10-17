@@ -11,13 +11,24 @@ use WebApp\Services\UrlService;
 
 class ControleurAuthentification extends Controleur
 {
-    public static function authentifier(): void
+
+    private AuthRepository $authRepository;
+
+
+
+    function __construct()
+    {
+        $this->authRepository = new AuthRepository();
+    }
+
+
+    public function authentifier(): void
     {
         $login = trim($_POST['login'] ?? '');
         $password = $_POST['password'] ?? '';
 
         try {
-            $tempsRestant = self::getTempsAttenteRestant();
+            $tempsRestant = $this->getTempsAttenteRestant();
             if ($tempsRestant > 0) {
                 $minutes = ceil($tempsRestant / 60);
                 throw new Exception("Trop de tentatives échouées. Veuillez patienter encore {$minutes} minute(s).");
@@ -31,31 +42,31 @@ class ControleurAuthentification extends Controleur
                 throw new Exception("Le format de l'adresse email est invalide.");
             }
 
-            if (!self::estFormatMotDePasseValide($password)) {
-                self::enregistrerEchecConnexion();
+            if (!$this->estFormatMotDePasseValide($password)) {
+                $this->enregistrerEchecConnexion();
                 throw new Exception("Le mot de passe ne respecte pas les critères de sécurité (12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial).");
             }
 
             try {
-                $auth = (new AuthRepository())->findAuthByEmail($login);
+                $auth = $this->authRepository->findAuthByEmail($login);
             } catch (Exception $e) {
-                self::enregistrerEchecConnexion();
+                $this->enregistrerEchecConnexion();
                 throw new Exception("Identifiants incorrects.");
             }
 
-            if (!self::verifierMotDePasse($auth, $password)) {
-                self::enregistrerEchecConnexion();
+            if (!$this->verifierMotDePasse($auth, $password)) {
+                $this->enregistrerEchecConnexion();
                 throw new Exception("Identifiants incorrects.");
             }
 
-            self::reinitialiserTentatives();
+            $this->reinitialiserTentatives();
 
-            if(!self::verifierMotDePasse($auth, $password)){return;}
+            if(!$this->verifierMotDePasse($auth, $password)){return;}
 
 
             $canAccess = match ($auth->etat) {
-                EtatUtilisateur::ARCHIVE => self::gererArchivage($auth),
-                EtatUtilisateur::SUSPENDU => self::gererSuspension($auth),
+                EtatUtilisateur::ARCHIVE => $this->gererArchivage($auth),
+                EtatUtilisateur::SUSPENDU => $this->gererSuspension($auth),
                 default => null
             };
 
@@ -79,7 +90,7 @@ class ControleurAuthentification extends Controleur
             exit();
 
         } catch (Exception $e) {
-            static::afficherVue('connexion/connexion.php', [
+            $this->afficherVue('connexion/connexion.php', [
                 'titre' => 'Connexion - Alumni IUT',
                 'erreur' => $e->getMessage(),
                 'loginSaisi' => $login
@@ -87,7 +98,7 @@ class ControleurAuthentification extends Controleur
         }
     }
 
-    private static function estFormatMotDePasseValide(string $password): bool
+    private function estFormatMotDePasseValide(string $password): bool
     {
         if (mb_strlen($password) < 12) {
             return false;
@@ -100,12 +111,12 @@ class ControleurAuthentification extends Controleur
         return $aMajuscule && $aMinuscule && $aChiffre && $aSpecial;
     }
 
-    private static function verifierMotDePasse(AuthDto $utilisateur, string $password): bool
+    private function verifierMotDePasse(AuthDto $utilisateur, string $password): bool
     {
         return password_verify($password, $utilisateur->password);
     }
 
-    private static function getDelaiBlocage(int $tentatives): int
+    private function getDelaiBlocage(int $tentatives): int
     {
         return match (true) {
             $tentatives < 3 => 0,
@@ -116,12 +127,12 @@ class ControleurAuthentification extends Controleur
         };
     }
 
-    private static function getTempsAttenteRestant(): int
+    private function getTempsAttenteRestant(): int
     {
         $tentatives = $_SESSION['auth_tentatives'] ?? 0;
         $dernierEchec = $_SESSION['auth_dernier_echec'] ?? 0;
 
-        $delaiRequis = self::getDelaiBlocage($tentatives);
+        $delaiRequis = $this->getDelaiBlocage($tentatives);
         if ($delaiRequis === 0) {
             return 0;
         }
@@ -134,13 +145,13 @@ class ControleurAuthentification extends Controleur
         return 0;
     }
 
-    private static function enregistrerEchecConnexion(): void
+    private function enregistrerEchecConnexion(): void
     {
         $_SESSION['auth_tentatives'] = ($_SESSION['auth_tentatives'] ?? 0) + 1;
         $_SESSION['auth_dernier_echec'] = time();
     }
 
-    private static function reinitialiserTentatives(): void
+    private function reinitialiserTentatives(): void
     {
         unset($_SESSION['auth_tentatives'], $_SESSION['auth_dernier_echec']);
     }
@@ -150,30 +161,26 @@ class ControleurAuthentification extends Controleur
         return 'layout.php';
     }
 
-    private static function gererRevision(AuthDto $utilisateur)
-    {
-    }
-
-    private static function gererArchivage(AuthDto $utilisateur) : bool
+    private function gererArchivage(AuthDto $utilisateur) : bool
     {
         throw new Exception("Ce compte est archivé et ne peut plus être utilisé.");
     }
 
-    private static function gererSuspension(AuthDto $utilisateur): bool
+    private function gererSuspension(AuthDto $utilisateur): bool
     {
         throw new Exception("Ce compte a été suspendu ou désactivé.");
     }
 
-    private static function creerCookieRGPD(AuthDto $utilisateur): void
+    private function creerCookieRGPD(AuthDto $utilisateur): void
     {
         if (method_exists($utilisateur, 'getRGPD')) {
             CookieService::enregistrer("token_RGPD", $utilisateur->getRGPD());
         }
     }
 
-    public static function afficherFormulaire(): void
+    public function afficherFormulaire(): void
     {
-        static::afficherVue('connexion/connexion.php', [
+        $this->afficherVue('connexion/connexion.php', [
             'titre' => 'Connexion - Alumni IUT'
         ]);
     }

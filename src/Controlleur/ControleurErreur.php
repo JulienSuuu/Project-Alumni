@@ -7,6 +7,10 @@ use WebApp\Services\UrlService;
 class ControleurErreur extends Controleur
 {
 
+    function __construct(private readonly string $layout)
+    {}
+
+
     function notFound(): void
     {
         http_response_code(404);
@@ -20,6 +24,7 @@ class ControleurErreur extends Controleur
     function forbidden(): void
     {
         http_response_code(403);
+
         $this->afficherVue(
             "erreur/403",
             ["titre" => "Accès refusé"],
@@ -29,6 +34,6 @@ class ControleurErreur extends Controleur
 
     protected function getLayout(): string
     {
-        return "layout.php";
+        return $this->layout;
     }
 }

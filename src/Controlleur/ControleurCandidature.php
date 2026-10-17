@@ -3,24 +3,29 @@
 namespace WebApp\Controlleur;
 
 use DateTime;
-use Exception;
 use WebApp\Lib\UuidGenerator;
-use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\CandidatureDTO;
-use WebApp\Modele\DataObject\Parcours;
-use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Modele\Repository\CandidatureRepository;
-use WebApp\Modele\Repository\UtilisateurRepository;
-use WebApp\Services\UrlService;
 
 class ControleurCandidature extends Controleur
 {
+    private CandidatureRepository $candidatureRepository;
+
+    function __construct()
+    {
+        $this->candidatureRepository = new CandidatureRepository();
+    }
+
+
     protected function getLayout(): string
     {
         return 'layout.php';
     }
 
-    private static function getDiplomesParDepartement(): array
+
+
+
+    private function getDiplomesParDepartement(): array
     {
         return [
             'informatique' => [
@@ -35,7 +40,7 @@ class ControleurCandidature extends Controleur
         ];
     }
 
-    private static function getParcoursParDiplome(): array
+    private function getParcoursParDiplome(): array
     {
         return [
             'but_info' => [
@@ -56,9 +61,9 @@ class ControleurCandidature extends Controleur
         ];
     }
 
-    public static function afficherFormulaire(array $erreurs = [], array $anciennesValeurs = []): void
+    public function afficherFormulaire(array $erreurs = [], array $anciennesValeurs = []): void
     {
-        static::afficherVue('candidature/candidature.php', [
+        $this->afficherVue('candidature/candidature.php', [
             'titre' => 'Candidature Spontanée',
             'listeDiplomesJson' => json_encode(self::getDiplomesParDepartement()),
             'listeParcoursJson' => json_encode(self::getParcoursParDiplome()),
@@ -67,14 +72,14 @@ class ControleurCandidature extends Controleur
         ]);
     }
 
-    public static function afficherConfirmation(): void
+    public function afficherConfirmation(): void
     {
-        static::afficherVue('candidature/confirmationCandidature.php', [
+        $this->afficherVue('candidature/confirmationCandidature.php', [
             'titre' => 'Candidature en attente'
         ]);
     }
 
-    public static function envoyerCandidature(): void
+    public function envoyerCandidature(): void
     {
         $nom = trim($_POST['nom'] ?? '');
         $prenom = trim($_POST['prenom'] ?? '');
@@ -98,10 +103,10 @@ class ControleurCandidature extends Controleur
             'anneeObtention' => $anneeObtention
         ];
 
-        $erreurs = self::validerDonneesCandidature($anciennesValeurs);
+        $erreurs = $this->validerDonneesCandidature($anciennesValeurs);
 
         if (!empty($erreurs)) {
-            self::afficherFormulaire($erreurs, $anciennesValeurs);
+            $this->afficherFormulaire($erreurs, $anciennesValeurs);
             return;
         }
 
@@ -125,7 +130,7 @@ class ControleurCandidature extends Controleur
                 nomparcours: $parcours
             );
 
-            (new CandidatureRepository())->save($candidature);
+            $this->candidatureRepository->save($candidature);
 
 
             //TODO envoyer le mail avec le tokenAccess l'url est la suivante :
@@ -133,7 +138,7 @@ class ControleurCandidature extends Controleur
 
             self::afficherVue('candidature/confirmationCandidature.php', [
                 "titre" => "Candidature envoyée",
-                "candidature" => CandidatureRepository::findByTokenAccess($tokenAccess)
+                "candidature" => $candidature
             ]);
 
         }catch (\Exception $e){
@@ -144,7 +149,7 @@ class ControleurCandidature extends Controleur
     }
 
 
-    private static function validerDonneesCandidature(array $donnees): array
+    private function validerDonneesCandidature(array $donnees): array
     {
         $erreurs = [];
         $regexNomPrenom = '/^\p{L}+(?:[ \'-]\p{L}+)*$/u';
