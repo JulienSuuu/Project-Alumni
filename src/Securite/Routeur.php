@@ -47,6 +47,9 @@ class Routeur
 
         if($canAccessWithUri){
             $path = parse_url($url, PHP_URL_PATH );
+            if (empty($path) || $path === '/') {
+                $path = '/authentification/connexion';
+            }
         }
         else {
             $path = "/" . ($_REQUEST["controlleur"] ?? "authentification") . "/" . ($_REQUEST["action"] ?? "connexion");

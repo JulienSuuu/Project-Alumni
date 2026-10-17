@@ -53,8 +53,6 @@ class ControleurAuthentification extends ControleurGenerique
             if(!self::verifierMotDePasse($auth, $password)){return;}
 
 
-            $canAccess = null;
-
             $canAccess = match ($auth->etat) {
                 EtatUtilisateur::ARCHIVE => self::gererArchivage($auth),
                 EtatUtilisateur::SUSPENDU => self::gererSuspension($auth),
