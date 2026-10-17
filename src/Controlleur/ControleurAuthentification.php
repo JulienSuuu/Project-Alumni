@@ -9,7 +9,7 @@ use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
 
-class ControleurAuthentification extends ControleurGenerique
+class ControleurAuthentification extends Controleur
 {
     public static function authentifier(): void
     {
@@ -145,7 +145,7 @@ class ControleurAuthentification extends ControleurGenerique
         unset($_SESSION['auth_tentatives'], $_SESSION['auth_dernier_echec']);
     }
 
-    protected static function getLayout(): string
+    protected function getLayout(): string
     {
         return 'layout.php';
     }

@@ -11,7 +11,7 @@ use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Modele\Repository\UtilisateurRepository;
 use WebApp\Services\UrlService;
 
-class ControleurCandidature extends ControleurGenerique
+class ControleurCandidature extends Controleur
 {
     protected static function getLayout(): string
     {
