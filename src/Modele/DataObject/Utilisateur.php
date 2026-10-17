@@ -112,17 +112,35 @@ class Utilisateur
 	}
 
 
-    public static function creeParBaseDeDonnees(array $donnees): self {
+    public static function creeParBaseDeDonnees(array $donnees): self
+    {
+        $rolesBruts = $donnees["roleutilisateur"] ?? $donnees["roles"] ?? [];
+        if (is_string($rolesBruts)) {
+            $roles = [$rolesBruts];
+        } elseif (is_array($rolesBruts)) {
+            $roles = $rolesBruts;
+        } else {
+            $roles = [];
+        }
+
         return new Utilisateur(
-            $donnees["id"],
+            (int)$donnees["id"],
             $donnees["nom"],
             $donnees["prenom"],
-            $donnees["dateNaissance"],
-            $donnees["mail"],
-            $donnees["motDePasse"],
-            $donnees["roles"],
-            $donnees["etat"]
+            $donnees["datenaissance"] ?? $donnees["dateNaissance"],
+            $donnees["email"] ?? $donnees["mail"],
+            $donnees["motdepasse"] ?? $donnees["motDePasse"],
+            $roles,
+            $donnees["etatu"] ?? $donnees["etat"]
         );
+    }
+
+    public function verifierMotDePasse(string $motDePasseEnClair): bool
+    {
+        if ($this->motDePasse === null) {
+            return false;
+        }
+        return password_verify($motDePasseEnClair, $this->motDePasse);
     }
 
     public function updateSession(){

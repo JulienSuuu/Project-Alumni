@@ -71,17 +71,18 @@ class UtilisateurRepository
     /**
      * @throws \Exception
      */
-    static function findUtilisateurByEmail(string $email): Utilisateur{
-        $sql = "SELECT * FROM utilisateur WHERE mail = :email";
+    public static function findUtilisateurByEmail(string $email): Utilisateur
+    {
+        $sql = "SELECT * FROM utilisateur WHERE email = :email";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = ["mail" => $email];
-        $pdoStatement->execute($values) ?? throw new \Exception("erreur base de données");
-        $utilisateur = $pdoStatement->fetch();
-
-        if($utilisateur === false){
-            return throw new \Exception("votre compte n'existe pas");
+        $values = ["email" => $email];
+        if (!$pdoStatement->execute($values)) {
+            throw new \Exception("Erreur lors de la lecture en base de données");
         }
-
+        $utilisateur = $pdoStatement->fetch(\PDO::FETCH_ASSOC);
+        if ($utilisateur === false) {
+            throw new \Exception("Votre compte n'existe pas");
+        }
         return Utilisateur::creeParBaseDeDonnees($utilisateur);
     }
 
