@@ -2,16 +2,12 @@
 
 namespace WebApp\Controlleur;
 
-use mysql_xdevapi\Exception;
+use Exception;
 use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\EtatUtilisateur;
-use WebApp\Modele\DataObject\Utilisateur;
-use WebApp\Modele\Repository\AlumniRepository;
 use WebApp\Modele\Repository\AuthRepository;
-use WebApp\Modele\Repository\UtilisateurRepository;
 use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
-use WebApp\Services\UtilisateurRepositoryService;
 
 class ControleurAuthentification extends ControleurGenerique
 {
