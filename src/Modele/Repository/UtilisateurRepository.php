@@ -2,52 +2,19 @@
 
 namespace WebApp\Modele\Repository;
 
-use WebApp\Modele\Repository\ConnexionBaseDeDonnees;
+use Exception;
+use PDOException;
+use WebApp\Modele\DataObject\Entity;
 use WebApp\Modele\DataObject\Utilisateur;
 
-class UtilisateurRepository
+/**
+ * @template E of Utilisateur
+ * @template-extends Repository<E>
+ */
+abstract class UtilisateurRepository extends JoinableRepository
 {
-	public static function sauvegarder(Utilisateur $utilisateur): void
-	{
-		$sql = "INSERT INTO utilisateur(
-                        id,nom, 
-                        prenom, dateNaissance, 
-                        mail, motDePasse
-                        ) VALUES (
-                        :id, :nom, 
-                        :prenom, :dateNaissance,
-                    	:mail, :motDePasse  
-                        )";
-		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-		$values = [
-			"id" => $utilisateur->getId(),
-			"mail" => $utilisateur->getMail(),
-			"nom" => $utilisateur->getNom(),
-			"prenom" => $utilisateur->getPrenom(),
-			"dateNaissance" => $utilisateur->getDateNaissance(),
-			"motDePasse" => $utilisateur->getMotDePasse()
-		];
-		$pdoStatement->execute($values);
-	}
-
-	public static function modifierParUtilisateur(Utilisateur $utilisateur): void
-	{
-		$sql = "UPDATE utilisateur
-				SET nom = :nom, prenom = :prenom, dateNaissance = :dateNaissance, mail = :mail, motDePasse = :motDePasse 
-				WHERE id = :id";
-		$pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-		$values = [
-			"id" => $utilisateur->getId(),
-			"nom" => $utilisateur->getNom(),
-			"prenom" => $utilisateur->getPrenom(),
-			"dateNaissance" => $utilisateur->getDateNaissance(),
-			"mail" => $utilisateur->getMail(),
-			"motDePasse" => $utilisateur->getMotDePasse()
-		];
-		throw_if(!$pdoStatement->execute($values), new \Exception("Requête invalide"));
-	}
-
-	/**
+    /**
+     * @throws PDOException
 	 * @param array $values représente toutes les valeurs que vous voulez modifier,
 	 * avec en clé la clé correspondante de la table utilisateur, et idem pour la valeur.
 	 * Bug possible : la requête fait un truc du style "SET id = :id WHERE id = :id" et
@@ -55,44 +22,116 @@ class UtilisateurRepository
 	 */
 	public static function modifierParEntree(array $values): void
 	{
-        $sql = "UPDATE utilisateur SET "; //On set le début de la commande SQL
+        $sql = "UPDATE utilisateur SET ";
         $keys = array_keys($values);
-        //On crée la suite de manière dynamique avec chaque clé du tableau $values
         foreach ($keys as $key) {
             $sql = $sql . $key . " = :" . $key . ", ";
         }
-        $sql = substr($sql, 0, -1); //On retire la virgule en trop
-        $sql = $sql . " WHERE id = :id"; //On rajoute la fin de la requête
+        $sql = substr($sql, 0, -1);
+        $sql = $sql . " WHERE id = :id";
 
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        throw_if(!$pdoStatement->execute($values), new \Exception("Requête invalide"));
+        $pdoStatement->execute($values);
 	}
 
     /**
-     * @throws \Exception
+     * @return Utilisateur
+     * @throws Exception
      */
-    public static function findUtilisateurByEmail(string $email): Utilisateur
+    function findUtilisateurByEmail(string $email): Entity{
+        return $this->findByKey("email", $email, 'p');
+    }
+
+    protected function getEntityName(): string
     {
-        $sql = "SELECT * FROM utilisateur WHERE email = :email";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = ["email" => $email];
-        if (!$pdoStatement->execute($values)) {
-            throw new \Exception("Erreur lors de la lecture en base de données");
-        }
-        $utilisateur = $pdoStatement->fetch(\PDO::FETCH_ASSOC);
-        if ($utilisateur === false) {
-            throw new \Exception("Votre compte n'existe pas");
-        }
-        return Utilisateur::creeParBaseDeDonnees($utilisateur);
+        return "utilisateur";
     }
 
-    public static function supprimerUnUtilisateur(Utilisateur $utilisateur): void {
-        $sql="DELETE FROM utilisateur WHERE id = :id";
-        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
-        $values = [
-            "id" => $utilisateur->getId()
+    protected function getPrimaryKeyName(): string
+    {
+        return "id";
+    }
+
+    protected function getColumns(): array
+    {
+        return [
+            "id",
+            "nom",
+            "prenom",
+            "datenaissance",
+            "email",
+            "motdepasse",
+            "nomusage",
+            "numtelephone",
+            "emailsecondaire",
+            "photoprofil",
+            "roleutilisateur",
+            "etatu"
         ];
-        $pdoStatement->execute($values);
     }
 
+    protected function getMutableColumns(): array
+    {
+        return [
+            "nom",
+            "prenom",
+            "email",
+            "motdepasse",
+            "nomusage",
+            "numtelephone",
+            "emailsecondaire",
+            "photoprofil"
+        ];
+    }
+
+    /**
+     * @param E $entity
+     * @return int|string
+     */
+    protected function getEntityPrimaryKey(Entity $entity): int|string
+    {
+        return $entity->id;
+    }
+
+    /**
+     * @param E $entity
+     * @return array
+     */
+    protected function formatData(Entity $entity): array
+    {
+        return [
+            "id" => $entity->id,
+            "nom" => $entity->getNom(),
+            "prenom" => $entity->getPrenom(),
+            "datenaissance" => $entity->getDatenaissance()->format('Y-m-d'),
+            "email" => $entity->getEmail(),
+            "motdepasse" => $entity->getMotdepasse(),
+            "nomusage" => $entity->getNomusage(),
+            "numtelephone"=> $entity->getNumeroTelephone(),
+            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "photoprofil"=> $entity->getPhotoProfil(),
+            "roleutilisateur"=>$entity->getRole()->value,
+            "etatu"=> $entity->getEtat()->value,
+        ];
+    }
+
+    /**
+     * @param E $entity
+     * @return array
+     */
+    protected function formatMutableData(Entity $entity): array
+    {
+        return [
+            "id" => $entity->id,
+            "nom" => $entity->getNom(),
+            "prenom" => $entity->getPrenom(),
+            "datenaissance" => $entity->getDatenaissance()->format('Y-m-d'),
+            "email" => $entity->getEmail(),
+            "motdepasse" => $entity->getMotdepasse(),
+            "nomusage" => $entity->getNomusage(),
+            "numtelephone"=> $entity->getNumeroTelephone(),
+            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "photoprofil"=> $entity->getPhotoProfil(),
+        ];
+    }
 }

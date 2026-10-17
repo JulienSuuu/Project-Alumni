@@ -2,12 +2,15 @@
 
 namespace WebApp\Controlleur;
 
-use Exception;
+use mysql_xdevapi\Exception;
+use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Utilisateur;
+use WebApp\Modele\Repository\AlumniRepository;
+use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Modele\Repository\UtilisateurRepository;
 use WebApp\Services\CookieService;
-use WebApp\Services\UrlService;
+use WebApp\Services\UtilisateurRepositoryService;
 
 class ControleurAuthentification extends ControleurGenerique
 {
@@ -50,9 +53,11 @@ class ControleurAuthentification extends ControleurGenerique
 
             self::reinitialiserTentatives();
 
-            match ($utilisateur->getEtat()) {
-                EtatUtilisateur::ARCHIVE => self::gererArchivage($utilisateur),
-                EtatUtilisateur::SUSPENDU => self::gererSuspension($utilisateur),
+            if(!self::verifierMotDePasse($auth, $password)){return;}
+
+            match ($auth->etat) {
+                EtatUtilisateur::ARCHIVE => self::gererArchivage($auth),
+                EtatUtilisateur::SUSPENDU => self::gererSuspension($auth),
                 default => null
             };
 
@@ -145,11 +150,11 @@ class ControleurAuthentification extends ControleurGenerique
         return 'layout.php';
     }
 
-    private static function gererRevision(Utilisateur $utilisateur): void
+    private static function gererRevision(AuthDto $utilisateur)
     {
     }
 
-    private static function gererArchivage(Utilisateur $utilisateur): void
+    private static function gererArchivage(AuthDto $utilisateur)
     {
         throw new Exception("Ce compte est archivé et ne peut plus être utilisé.");
     }

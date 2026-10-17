@@ -112,8 +112,8 @@ class ControleurCandidature extends ControleurGenerique
 
         try {
             $tokenAccess = UuidGenerator::guidv4();
-            $parcoursObj = !empty($parcoursChoisi) ? new Parcours($parcoursChoisi, $departement) : null;
-            $numEtudiantValide = !empty($numEtudiant) ? $numEtudiant : null;
+            $parcours = $_POST['parcours'];
+            $diplome = $_POST['diplome'];
             $dateDepot = date("Y-m-d");
 
             $candidature = new CandidatureDTO(
@@ -127,17 +127,19 @@ class ControleurCandidature extends ControleurGenerique
                 null,
                 $tokenAccess,
                 $diplome,
-                parcours: $parcoursObj
+                nomparcours: $parcours
             );
 
-            CandidatureRepository::sauvegarder($candidature);
-            self::afficherVue('candidature/confirmationCandidature.php', [
-                "titre" => "Candidature envoyée",
-                "candidature" => CandidatureRepository::findByTokenAccess($tokenAccess)
-            ]);
-        } catch (Exception $e) {
-            $erreurs['global'] = "Une erreur interne est survenue lors de l'enregistrement de votre candidature.";
-            self::afficherFormulaire($erreurs, $anciennesValeurs);
+            (new CandidatureRepository())->save($candidature);
+
+
+            //TODO envoyer le mail avec le tokenAccess l'url est la suivante :
+            //   __DIR__./index.php?controlleur=candidature&action=suivie&token=$candidature->tokenAccess
+
+            self::afficherVue('candidature/confirmationCandidature.php', ["candidature" => (new CandidatureRepository())->findByTokenAccess($tokenAccess)]);
+        }catch (\Exception $e){
+            http_response_code(500);
+            echo $e->getMessage();
         }
     }
 
