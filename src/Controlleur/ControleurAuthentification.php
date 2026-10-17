@@ -10,6 +10,7 @@ use WebApp\Modele\Repository\AlumniRepository;
 use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Modele\Repository\UtilisateurRepository;
 use WebApp\Services\CookieService;
+use WebApp\Services\UrlService;
 use WebApp\Services\UtilisateurRepositoryService;
 
 class ControleurAuthentification extends ControleurGenerique
@@ -40,13 +41,13 @@ class ControleurAuthentification extends ControleurGenerique
             }
 
             try {
-                $utilisateur = UtilisateurRepository::findUtilisateurByEmail($login);
+                $auth = (new AuthRepository())->findAuthByEmail($login);
             } catch (Exception $e) {
                 self::enregistrerEchecConnexion();
                 throw new Exception("Identifiants incorrects.");
             }
 
-            if (!self::verifierMotDePasse($utilisateur, $password)) {
+            if (!self::verifierMotDePasse($auth, $password)) {
                 self::enregistrerEchecConnexion();
                 throw new Exception("Identifiants incorrects.");
             }
@@ -55,20 +56,25 @@ class ControleurAuthentification extends ControleurGenerique
 
             if(!self::verifierMotDePasse($auth, $password)){return;}
 
-            match ($auth->etat) {
+
+            $canAccess = null;
+
+            $canAccess = match ($auth->etat) {
                 EtatUtilisateur::ARCHIVE => self::gererArchivage($auth),
                 EtatUtilisateur::SUSPENDU => self::gererSuspension($auth),
                 default => null
             };
 
-            if ($utilisateur->getEtat() === EtatUtilisateur::INVITE) {
-                $_SESSION['utilisateur_en_attente'] = $utilisateur->getId();
+            if($canAccess !== null){exit();}
+
+            if ($auth->etat === EtatUtilisateur::INVITE) {
+                $_SESSION['utilisateur_en_attente'] = $auth->id;
                 header("Location: " . UrlService::generateUrl("connexion", "securite"));
                 exit();
             }
 
-            $utilisateur->updateSession();
-            self::creerCookieRGPD($utilisateur);
+            $auth->updateSession();
+            self::creerCookieRGPD($auth);
 
             if (!isset($_COOKIE["a2f_valide"])) {
                 header("Location: " . UrlService::generateUrl("connexion", "a2f"));
@@ -100,9 +106,9 @@ class ControleurAuthentification extends ControleurGenerique
         return $aMajuscule && $aMinuscule && $aChiffre && $aSpecial;
     }
 
-    private static function verifierMotDePasse(Utilisateur $utilisateur, string $password): bool
+    private static function verifierMotDePasse(AuthDto $utilisateur, string $password): bool
     {
-        return password_verify($password, $utilisateur->getMotDePasse());
+        return password_verify($password, $utilisateur->password);
     }
 
     private static function getDelaiBlocage(int $tentatives): int
@@ -154,17 +160,17 @@ class ControleurAuthentification extends ControleurGenerique
     {
     }
 
-    private static function gererArchivage(AuthDto $utilisateur)
+    private static function gererArchivage(AuthDto $utilisateur) : bool
     {
         throw new Exception("Ce compte est archivé et ne peut plus être utilisé.");
     }
 
-    private static function gererSuspension(Utilisateur $utilisateur): void
+    private static function gererSuspension(AuthDto $utilisateur): bool
     {
         throw new Exception("Ce compte a été suspendu ou désactivé.");
     }
 
-    private static function creerCookieRGPD(Utilisateur $utilisateur): void
+    private static function creerCookieRGPD(AuthDto $utilisateur): void
     {
         if (method_exists($utilisateur, 'getRGPD')) {
             CookieService::enregistrer("token_RGPD", $utilisateur->getRGPD());
