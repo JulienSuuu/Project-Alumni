@@ -5,15 +5,17 @@ namespace WebApp\Controlleur;
 use DateTime;
 use Exception;
 use WebApp\Lib\UuidGenerator;
+use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\CandidatureDTO;
 use WebApp\Modele\DataObject\Parcours;
+use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Modele\Repository\UtilisateurRepository;
 use WebApp\Services\UrlService;
 
 class ControleurCandidature extends Controleur
 {
-    protected static function getLayout(): string
+    protected function getLayout(): string
     {
         return 'layout.php';
     }
@@ -104,13 +106,6 @@ class ControleurCandidature extends Controleur
         }
 
         try {
-            UtilisateurRepository::findUtilisateurByEmail($email);
-            header("Location: " . UrlService::generateUrl("authentification", "recuperation"));
-            exit();
-        } catch (Exception $e) {
-        }
-
-        try {
             $tokenAccess = UuidGenerator::guidv4();
             $parcours = $_POST['parcours'];
             $diplome = $_POST['diplome'];
@@ -121,7 +116,7 @@ class ControleurCandidature extends Controleur
                 $prenom,
                 $email,
                 $dateNaissance,
-                $numEtudiantValide,
+                $numEtudiant,
                 $anneeObtention,
                 $dateDepot,
                 null,
@@ -136,12 +131,18 @@ class ControleurCandidature extends Controleur
             //TODO envoyer le mail avec le tokenAccess l'url est la suivante :
             //   __DIR__./index.php?controlleur=candidature&action=suivie&token=$candidature->tokenAccess
 
-            self::afficherVue('candidature/confirmationCandidature.php', ["candidature" => (new CandidatureRepository())->findByTokenAccess($tokenAccess)]);
+            self::afficherVue('candidature/confirmationCandidature.php', [
+                "titre" => "Candidature envoyée",
+                "candidature" => CandidatureRepository::findByTokenAccess($tokenAccess)
+            ]);
+
         }catch (\Exception $e){
-            http_response_code(500);
-            echo $e->getMessage();
+            $erreurs['global'] = "Une erreur interne est survenue lors de l'enregistrement de votre candidature.";
+            self::afficherFormulaire($erreurs, $anciennesValeurs);
         }
+
     }
+
 
     private static function validerDonneesCandidature(array $donnees): array
     {
