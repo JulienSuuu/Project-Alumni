@@ -11,24 +11,24 @@ class ControleurErreur extends Controleur
     {}
 
 
-    public function notFound(array $redirection = []): void
+    public function notFound(string $message = "La page que vous recherchez n'existe pas ou a été déplacée.", array $redirection = []): void
     {
         http_response_code(404);
 
         $this->afficherVue("erreur/404.php", [
             "titre" => "Page introuvable",
-            "message" => "La page que vous recherchez n'existe pas ou a été déplacée.",
+            "message" => $message,
             "redirection" => $redirection
         ]);
     }
 
-    public function forbidden(array $redirection = []): void
+    public function forbidden(string $message = "Vous n'avez pas les autorisations nécessaires pour accéder à cette ressource.", array $redirection = []): void
     {
         http_response_code(403);
 
         $this->afficherVue("erreur/403.php", [
             "titre" => "Accès refusé",
-            "message" => "Vous n'avez pas les autorisations nécessaires pour accéder à cette ressource.",
+            "message" => $message,
             "redirection" => $redirection
         ]);
     }
