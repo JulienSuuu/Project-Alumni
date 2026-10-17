@@ -193,11 +193,10 @@ abstract class Utilisateur implements Entity
         $this->photoprofil = $photoprofil;
     }
 
-
-
-    public function updateSession(){
-        if(session_status() === PHP_SESSION_NONE){
-            return;
+    public function updateSession(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
         }
 
         session_regenerate_id(true);
