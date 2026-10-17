@@ -1,10 +1,3 @@
-<head>
-    <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"
-    >
-</head>
-
 <h1 class="title has-text-centered mb-5">Gestion des comptes</h1>
 <div id="listeUtilisateur" class="content">
 
