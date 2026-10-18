@@ -5,6 +5,7 @@ namespace WebApp\Securite;
 use WebApp\Controlleur\ControleurAuthentification;
 use WebApp\Controlleur\ControleurCandidature;
 use WebApp\Controlleur\ControleurErreur;
+use WebApp\Controlleur\ControlleurHub;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
@@ -33,10 +34,14 @@ class Routeur
     {
         $this->get("/authentification/connexion", [ControleurAuthentification::class, 'afficherFormulaire']);
         $this->post("/authentification/authentifier", [ControleurAuthentification::class, 'authentifier']);
+        $this->get("/authentification/deconnexion", [ControleurAuthentification::class, 'deconnexion'], etats: [EtatUtilisateur::ACTIF]);
 
         $this->get("/candidature/formulaire", [ControleurCandidature::class, 'afficherFormulaire'], etats: [EtatUtilisateur::ATTENTE]);
         $this->post("/candidature/confirmer", [ControleurCandidature::class, 'envoyerCandidature'], etats: [EtatUtilisateur::ATTENTE]);
         $this->get("/candidature/traiter", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
+
+
+        $this->get("/hub/index", [ControlleurHub::class, 'afficherIndex'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
         return $this;
     }
 
@@ -48,19 +53,17 @@ class Routeur
 
     function traiter(string $url, string $method) {
         $canAccessWithUri = UrlService::canAccessWithUri();
+        $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
 
         if($canAccessWithUri){
             $path = parse_url($url, PHP_URL_PATH );
             if (empty($path) || $path === '/') {
-                $path = '/authentification/connexion';
+                $path = $estConnecte ? "/hub/index" : "/authentification/connexion";
             }
         }
         else {
-            $path = "/" . ($_REQUEST["controlleur"] ?? "authentification") . "/" . ($_REQUEST["action"] ?? "connexion");
-        }
-
-
-        $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
+            $path = "/" . ($_REQUEST["controlleur"] ?? ($estConnecte ? "hub" : "authentification"))
+                . "/" . ($_REQUEST["action"] ?? ($estConnecte ? "index" : "connexion"));        }
 
         $redirectionSecours = [
             "controleur" => $estConnecte ? 'hub' : 'authentification',
@@ -68,9 +71,9 @@ class Routeur
         ];
 
         if(!isset($this->routes[$method][$path])){
-        http_response_code(404);
-        $this->controleurErreur->notFound(redirection: $redirectionSecours);
-        exit();
+            http_response_code(404);
+            $this->controleurErreur->notFound(redirection: $redirectionSecours);
+            exit();
         }
 
 
@@ -107,32 +110,26 @@ class Routeur
             try {
                 $utilisateur = $_SESSION['utilisateur'] ?? null;
 
-                if (!$utilisateur || !isset($utilisateur['roles'])) {
+                if (!$utilisateur || !isset($utilisateur['role'])) {
                     http_response_code(403);
                     $this->controleurErreur->forbidden(redirection: $redirection);
                     return false;
                 }
 
-                $utilisateurRoles = Role::fromArray($utilisateur['roles']);
+                $utilisateurRole = Role::tryFrom($utilisateur['role']->value) ?? $utilisateur['role'];
 
-                $aLeRole = false;
-
-                foreach ($utilisateurRoles as $userRole) {
-                    if (in_array($userRole, $route->roles, true)) {
-                        $aLeRole = true;
-                        break;
-                    }
-                }
+                $aLeRole = in_array($utilisateurRole, $route->roles);
 
                 if(!$aLeRole){
+
                     http_response_code(403);
-                    $this->controleurErreur->forbidden(redirection: $redirection);
+                    $this->controleurErreur->forbidden( redirection: $redirection);
                     return false;
                 }
 
             } catch (\Exception $e) {
                 http_response_code(403);
-                $this->controleurErreur->forbidden(redirection: $redirection);
+                $this->controleurErreur->forbidden( redirection: $redirection);
                 return false;
             }
         }
@@ -153,7 +150,7 @@ class Routeur
                 $utilisateurEtat = $utilisateur['etat'];
                 if(!in_array($utilisateurEtat, $route->etats, true)){
                     http_response_code(403);
-                    $this->controleurErreur->forbidden(redirection: $redirection);
+                    $this->controleurErreur->forbidden( redirection: $redirection);
                     return false;
                 }
             }catch (\Exception $e){
