@@ -2,7 +2,10 @@
 
 namespace WebApp\Securite;
 
+use WebApp\Controlleur\ControleurAuthentification;
 use WebApp\Controlleur\ControleurCandidature;
+use WebApp\Controlleur\ControleurErreur;
+use WebApp\Controlleur\ControleurHub;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
@@ -10,92 +13,144 @@ use WebApp\Services\UrlService;
 
 class Routeur
 {
-    /**
-     * @var RouteurDTO[]
-     */
     private array $routes = [];
-
-    /**
-     * @param string $type
-     * @param string $path
-     * @param array $actions
-     * @param Role[] $roles
-     * @param EtatUtilisateur[] $etats
-     * @return void
-     */
-    private function addRoute(string $type, string $path, array $actions, array $roles, array $etats){
+    private ControleurErreur $controleurErreur;
+    private function addRoute(string $type, string $path, array $actions, array $roles, array $etats): void
+    {
         $this->routes[$type][$path] = new RouteurDTO($path, $actions, $roles, $etats);
     }
 
-    /**
-     * @param string $path
-     * @param array $actions
-     * @param Role[] $roles
-     * @param EtatUtilisateur[] $etats
-     * @return void
-     */
-    function get(string $path, array $actions, array $roles = [], array $etats = []) {
+    function get(string $path, array $actions, array $roles = [], array $etats = []): void
+    {
         $this->addRoute("GET", $path, $actions, $roles, $etats);
     }
 
-    /**
-     * @param string $path
-     * @param array $actions
-     * @param Role[] $roles
-     * @param EtatUtilisateur[] $etats
-     * @return void
-     */
-    function post(string $path, array $actions, array $roles = [], array $etats = [])
+    function post(string $path, array $actions, array $roles = [], array $etats = []): void
     {
         $this->addRoute("POST", $path, $actions, $roles, $etats);
     }
 
+    function init(): Routeur
+    {
+        $this->get("/authentification/connexion", [ControleurAuthentification::class, 'afficherFormulaire']);
+        $this->post("/authentification/authentifier", [ControleurAuthentification::class, 'authentifier']);
+        $this->get("/authentification/deconnexion", [ControleurAuthentification::class, 'deconnexion'], etats: [EtatUtilisateur::ACTIF]);
 
-    function init() : Routeur{
-        $this->get("/candidature/formulaire", array(ControleurCandidature::class, 'afficherFormulaire'), etats: [EtatUtilisateur::ATTENTE]);
-        $this->post("/candidature/confirmer", array(ControleurCandidature::class, 'envoyerCandidature'), etats: [EtatUtilisateur::ATTENTE]);
-        $this->post("/candidature/traitement", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
+        $this->get("/candidature/formulaire", [ControleurCandidature::class, 'afficherFormulaire'], etats: [EtatUtilisateur::ATTENTE]);
+        $this->post("/candidature/confirmer", [ControleurCandidature::class, 'envoyerCandidature'], etats: [EtatUtilisateur::ATTENTE]);
+        $this->get("/candidature/traiter", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 
+
+        $this->get("/hub/index", [ControleurHub::class, 'afficherIndex'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
         return $this;
     }
 
 
+    function __construct()
+    {
+        $this->controleurErreur = new ControleurErreur("layout.php");
+    }
 
 
-    function traiter(string $url, string $method) {
+    function traiterWithoutSecurity(string $url){
+        $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
+        $redirectionSecours = [
+            "controleur" => $estConnecte ? 'hub' : 'authentification',
+            "action" => $estConnecte ? 'afficherIndex' : 'afficherFormulaire',
+        ];
+
+        $path = $this->parseRouteUrl($url, $estConnecte);
+
+        $section = explode("/", $path);
+
+        print_r($section);
+
+        $controlleurClass = 'WebApp\Controlleur\\'."Controleur".ucfirst($section[1]);
+        $method = $section[2];
+        if(!class_exists($controlleurClass)){
+            http_response_code(404);
+            $this->controleurErreur->notFound(message: "Le controleur $controlleurClass est introuvable" , redirection: $redirectionSecours);
+            exit();
+        }
+
+        if(!method_exists($controlleurClass, $method)){
+            http_response_code(404);
+            $this->controleurErreur->notFound("Méthode introuvable ($method)" , redirection: $redirectionSecours);
+            exit();
+        }
+
+
+        $controlleur = new $controlleurClass();
+        $controlleur->$method();
+    }
+
+
+    function parseRouteUrl(string $url, bool $estConnecte) : string{
         $canAccessWithUri = UrlService::canAccessWithUri();
+        $security = !UrlService::hasRouteSecurity();
 
         if($canAccessWithUri){
             $path = parse_url($url, PHP_URL_PATH );
+            if (empty($path) || $path === '/') {
+                $hub = $security ? "/hub/afficherIndex" : "/hub/index";
+                $auth = $security ? "/authentification/afficherFormulaire" : "/authentification/connexion";
+                $path = $estConnecte ? $hub : $auth;
+            }
         }
         else {
-            $path = "/" . ($_REQUEST["controlleur"] ?? "authentification") . "/" . ($_REQUEST["action"] ?? "connexion");
+            $hub = $security ? "afficherIndex" : "index";
+            $auth = $security ? "afficherFormulaire" : "connexion";
+
+            $path = "/" . ($_REQUEST["controlleur"] ?? ($estConnecte ? "hub" : "authentification"))
+                . "/" . ($_REQUEST["action"] ?? ($estConnecte ? $hub : $auth));
         }
+
+        return $path;
+    }
+
+
+
+    function traiter(string $url, string $method) {
+        $security = UrlService::hasRouteSecurity();
+
+        if(!$security){
+            $this->traiterWithoutSecurity($url);
+            exit();
+        }
+
+        $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
+
+        $path = $this->parseRouteUrl($url, $estConnecte);
+
+        $redirectionSecours = [
+            "controleur" => $estConnecte ? 'hub' : 'authentification',
+            "action" => $estConnecte ? 'index' : 'connexion'
+        ];
 
         if(!isset($this->routes[$method][$path])){
             http_response_code(404);
-            echo "Erreur 404 : La route $path n'existe pas";
-            return;
+            $this->controleurErreur->notFound(redirection: $redirectionSecours);
+            exit();
         }
 
 
         /** @var RouteurDTO $route */
         $route = $this->routes[$method][$path];
 
-        if(!$this->verifierRole($route)) exit();
-        if(!$this->verifierEtat($route)) exit();
+        if(!$this->verifierRole($route, $redirectionSecours)) exit();
+        if(!$this->verifierEtat($route, $redirectionSecours)) exit();
 
         [$controllerClass, $action] = $route->action;
 
         if(!class_exists($controllerClass)){
             http_response_code(404);
-            echo "Erreur 404 : Contrôleur introuvable ($controllerClass)";
-            return;
+            $this->controleurErreur->notFound(message: "Le controleur $controllerClass est introuvable" , redirection: $redirectionSecours);
+            exit();
         }
 
         if(!method_exists($controllerClass, $action)){
             http_response_code(404);
-            echo "Erreur 404 : Méthode introuvable ($action)";
+            $this->controleurErreur->notFound("Méthode introuvable ($action)" , redirection: $redirectionSecours);
             return;
         }
 
@@ -107,37 +162,31 @@ class Routeur
      * @param RouteurDTO $route
      * @return bool
      */
-    private function verifierRole(RouteurDTO $route) : bool{
+    private function verifierRole(RouteurDTO $route, array $redirection) : bool{
         if(!empty($route->roles)){
             try {
                 $utilisateur = $_SESSION['utilisateur'] ?? null;
 
-                if (!$utilisateur || !isset($utilisateur['roles'])) {
+                if (!$utilisateur || !isset($utilisateur['role'])) {
                     http_response_code(403);
-                    echo "Erreur 403 : Accès refusé";
-                    exit();
+                    $this->controleurErreur->forbidden(redirection: $redirection);
+                    return false;
                 }
 
-                $utilisateurRoles = Role::fromArray($utilisateur['roles']);
+                $utilisateurRole = Role::tryFrom($utilisateur['role']->value) ?? $utilisateur['role'];
 
-                $aLeRole = false;
-
-                foreach ($utilisateurRoles as $userRole) {
-                    if (in_array($userRole, $route->roles, true)) {
-                        $aLeRole = true;
-                        break;
-                    }
-                }
+                $aLeRole = in_array($utilisateurRole, $route->roles);
 
                 if(!$aLeRole){
+
                     http_response_code(403);
-                    echo "Erreur 403 : Accès refusé";
+                    $this->controleurErreur->forbidden( redirection: $redirection);
                     return false;
                 }
 
             } catch (\Exception $e) {
                 http_response_code(403);
-                echo "Erreur 403 : Accès refusé";
+                $this->controleurErreur->forbidden( redirection: $redirection);
                 return false;
             }
         }
@@ -145,25 +194,25 @@ class Routeur
         return true;
     }
 
-    private function verifierEtat(RouteurDTO $route) : bool {
+    private function verifierEtat(RouteurDTO $route, array $redirection) : bool {
         if(!empty($route->etats)){
             try {
                 $utilisateur = $_SESSION['utilisateur'] ?? null;
                 if (!$utilisateur || !isset($utilisateur['etat'])) {
                     http_response_code(403);
-                    echo "Erreur 403 : vous n'avez pas d'état associé, veuillez réouvrir une nouvelle page";
+                    $this->controleurErreur->forbidden(message: "vous n'avez pas d'état associé" ,redirection: $redirection);
                     return false;
                 }
 
                 $utilisateurEtat = $utilisateur['etat'];
                 if(!in_array($utilisateurEtat, $route->etats, true)){
                     http_response_code(403);
-                    echo "Erreur 430 : vous n'avez plus l'autorisation d'entrer sur cette page";
+                    $this->controleurErreur->forbidden( redirection: $redirection);
                     return false;
                 }
             }catch (\Exception $e){
                 http_response_code(403);
-                echo "Erreur 403 : Accès refusé";
+                $this->controleurErreur->forbidden(redirection: $redirection);
                 return false;
             }
         }

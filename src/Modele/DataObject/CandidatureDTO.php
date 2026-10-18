@@ -2,31 +2,35 @@
 
 namespace WebApp\Modele\DataObject;
 
-use Cassandra\Date;
 use DateTime;
 use WebApp\Modele\Repository\CandidatureRepository;
+use WebApp\Modele\Repository\ParcoursRepository;
 
-readonly class CandidatureDTO
+class CandidatureDTO implements Entity
 {
-    public DateTime $dateNaissance;
-    public DateTime $anneeObtention;
-    public DateTime $dateDepot;
-    public ?DateTime $dateCloturation;
+    readonly public DateTime $dateNaissance;
+    readonly public DateTime $anneeObtention;
+    readonly public DateTime $dateDepot;
+    private ?DateTime $dateCloturation;
+
+
+
+    private ?Parcours $parcours = null;
 
     public function __construct(
-        public string $nomCandidat,
-        public string $prenomCandidat,
-        public string $email,
-        string $dateNaissance,
-        public int $numEtudiant,
-        string $anneeObtention,
-        string $dateDepot,
-        ?string $dateCloturation,
-        public string $tokenAccess,
-        public string $diplome,
-        public Parcours $parcours,
-        public EtatCandidature $etat = EtatCandidature::ATTENTE,
-        public ?int $id = null
+        readonly public string  $nomCandidat,
+        readonly public string  $prenomCandidat,
+        readonly string         $email,
+        string                  $dateNaissance,
+        readonly public int     $numEtudiant,
+        string                  $anneeObtention,
+        string                  $dateDepot,
+        ?string                 $dateCloturation,
+        readonly public string  $tokenAccess,
+        readonly public string  $diplome,
+        public readonly string $nomparcours,
+        private EtatCandidature $etat = EtatCandidature::ATTENTE,
+        readonly public ?int    $id = null
     )
     {
         $this->dateNaissance = DateTime::createFromFormat('Y-m-d', $dateNaissance);
@@ -34,8 +38,38 @@ readonly class CandidatureDTO
         $this->dateDepot = DateTime::createFromFormat('Y-m-d', $dateDepot);
 
         $dateCloturation != null ? $this->dateCloturation = DateTime::createFromFormat('Y-m-d', $dateCloturation) : $this->dateCloturation = null;
+    }
 
+    function getParcours(): Parcours
+    {
+        if($this->parcours == null){
+            $this->parcours = (new ParcoursRepository())->findByPrimaryKey($this->nomparcours);
+        }
+        return $this->parcours;
+    }
 
+    function getEtat(): EtatCandidature
+    {return $this->etat;}
+
+    function setEtat(EtatCandidature $etat): void
+    {
+        $this->etat = $etat;
+    }
+
+    function getDateCloturation(): ?DateTime{return $this->dateCloturation;}
+
+    function setDateCloturation(DateTime $dateCloturation): void{$this->dateCloturation = $dateCloturation;}
+
+    function formatDateDepot(string $format ): string
+    {
+        return $this->dateDepot->format($format);
+    }
+
+    function formatDateCloturation(string $format ): ?string{
+        return $this->dateCloturation?->format($format) ?? null;
+    }
+
+    function formatDateNaissance(string $format ): string{
+        return $this->dateNaissance->format($format);
     }
 }
-
