@@ -2,7 +2,7 @@
 
 namespace WebApp\Controlleur;
 
-class ControlleurHub extends Controleur
+class ControleurHub extends Controleur
 {
 
     protected function getLayout(): string

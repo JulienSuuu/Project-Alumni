@@ -5,7 +5,7 @@ namespace WebApp\Securite;
 use WebApp\Controlleur\ControleurAuthentification;
 use WebApp\Controlleur\ControleurCandidature;
 use WebApp\Controlleur\ControleurErreur;
-use WebApp\Controlleur\ControlleurHub;
+use WebApp\Controlleur\ControleurHub;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\RouteurDTO;
@@ -41,7 +41,7 @@ class Routeur
         $this->get("/candidature/traiter", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 
 
-        $this->get("/hub/index", [ControlleurHub::class, 'afficherIndex'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
+        $this->get("/hub/index", [ControleurHub::class, 'afficherIndex'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
         return $this;
     }
 
@@ -51,19 +51,76 @@ class Routeur
         $this->controleurErreur = new ControleurErreur("layout.php");
     }
 
-    function traiter(string $url, string $method) {
-        $canAccessWithUri = UrlService::canAccessWithUri();
+
+    function traiterWithoutSecurity(string $url){
         $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
+        $redirectionSecours = [
+            "controleur" => $estConnecte ? 'hub' : 'authentification',
+            "action" => $estConnecte ? 'afficherIndex' : 'afficherFormulaire',
+        ];
+
+        $path = $this->parseRouteUrl($url, $estConnecte);
+
+        $section = explode("/", $path);
+
+        print_r($section);
+
+        $controlleurClass = 'WebApp\Controlleur\\'."Controleur".ucfirst($section[1]);
+        $method = $section[2];
+        if(!class_exists($controlleurClass)){
+            http_response_code(404);
+            $this->controleurErreur->notFound(message: "Le controleur $controlleurClass est introuvable" , redirection: $redirectionSecours);
+            exit();
+        }
+
+        if(!method_exists($controlleurClass, $method)){
+            http_response_code(404);
+            $this->controleurErreur->notFound("Méthode introuvable ($method)" , redirection: $redirectionSecours);
+            exit();
+        }
+
+
+        $controlleur = new $controlleurClass();
+        $controlleur->$method();
+    }
+
+
+    function parseRouteUrl(string $url, bool $estConnecte) : string{
+        $canAccessWithUri = UrlService::canAccessWithUri();
+        $security = !UrlService::hasRouteSecurity();
 
         if($canAccessWithUri){
             $path = parse_url($url, PHP_URL_PATH );
             if (empty($path) || $path === '/') {
-                $path = $estConnecte ? "/hub/index" : "/authentification/connexion";
+                $hub = $security ? "/hub/afficherIndex" : "/hub/index";
+                $auth = $security ? "/authentification/afficherFormulaire" : "/authentification/connexion";
+                $path = $estConnecte ? $hub : $auth;
             }
         }
         else {
+            $hub = $security ? "afficherIndex" : "index";
+            $auth = $security ? "afficherFormulaire" : "connexion";
+
             $path = "/" . ($_REQUEST["controlleur"] ?? ($estConnecte ? "hub" : "authentification"))
-                . "/" . ($_REQUEST["action"] ?? ($estConnecte ? "index" : "connexion"));        }
+                . "/" . ($_REQUEST["action"] ?? ($estConnecte ? $hub : $auth));
+        }
+
+        return $path;
+    }
+
+
+
+    function traiter(string $url, string $method) {
+        $security = UrlService::hasRouteSecurity();
+
+        if(!$security){
+            $this->traiterWithoutSecurity($url);
+            exit();
+        }
+
+        $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
+
+        $path = $this->parseRouteUrl($url, $estConnecte);
 
         $redirectionSecours = [
             "controleur" => $estConnecte ? 'hub' : 'authentification',
