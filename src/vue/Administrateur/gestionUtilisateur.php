@@ -1,8 +1,8 @@
 <h1 class="title has-text-centered mb-5">Gestion des comptes</h1>
 <body class="is-flex">
-    <div id="listeUtilisateur" class="column is-fullheight">
+    <ul id="listeUtilisateur" class="column is-fullheight">
 
-    </div>
+    </ul>
     <div id="buttonContainer" class="columns is-fixed-bottom">
         <div id="leftButton" class="column is-left">
         </div>
@@ -10,8 +10,9 @@
         </div>
     </div>
 </body>
+
 <script>
-let listeUtilisateur = ['mec1','mec2','moi','ta famille','Petru','Mathis','Matys','rdm','kdkdk','legars','ish','autre','mec1','mec2','moi','ta famille','Petru','Mathis','Matys','rdm','kdkdk','legars','ish','autre'];
+let listeUtilisateur = ['mec1','mec2','moi','ta famille','Petru','Mathis','Matys','rdm','kdkdk','legars','ish','autre','mec12','mec22','moi2','ta famille2','Petru2','Mathis2','Matys2','rdm2','kdkdk2','legars2','ish2','autre2'];
 let userBalise = document.getElementById("listeUtilisateur");
 let leftButtonContainer = document.getElementById("leftButton");
 let rightButtonContainer = document.getElementById("rightButton");
@@ -27,12 +28,13 @@ function afficherUser(page){
     userBalise.replaceChildren();
     leftButtonContainer.replaceChildren();
     rightButtonContainer.replaceChildren();
-    for(let i = page;i<page+10 && 10*page+i<tailleListeUtilisateur;i++){
-        let user = listeUtilisateur[page*10+i];
+    for(let i = page*10;i<page*10+10 && i<tailleListeUtilisateur;i++){
+        let user = listeUtilisateur[i];
         let nouvelUtilisateur = document.createElement("li");
         let button = document.createElement("button");
-        button.classList.add("button");
-        button.classList.add("is-size-4");
+        nouvelUtilisateur.textContent = i+1;
+        nouvelUtilisateur.classList.add("columns","has-text-weight-bold","is-align-items-center","is-vcentered","is-size-5","mt-3");
+        button.classList.add("button","is-size-4","ml-3");
         button.textContent=user;
         button.onclick = function(){window.location.href = `controleurFrontal.php?action=afficherCompteUtilisateur&controleur=administrateur&login=${user}`}
         nouvelUtilisateur.appendChild(button);
@@ -60,12 +62,3 @@ function afficherUser(page){
 afficherUser(pageActuel);
 
 </script>
-
-<style>
-    button {
-        padding: 8px 16px;
-        background: #f0f0f0;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-    }
-</style>
