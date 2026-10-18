@@ -7,10 +7,12 @@ readonly class AuthDto
     public EtatUtilisateur $etat;
     public Role $role;
 
-    function __construct(public string $id, public string $email, public string $password,string $role, string $etat )
+    function __construct(public string $id, public string $email, public string $password, string|Role $role, string|EtatUtilisateur $etat )
     {
-        $this->etat = EtatUtilisateur::tryFrom($etat);
-        $this->role = Role::tryFrom($role);
+
+
+        $this->etat = EtatUtilisateur::tryFrom($etat) ?? $etat;
+        $this->role = Role::tryFrom($role) ?? $role;
     }
 
     public function updateSession(): void

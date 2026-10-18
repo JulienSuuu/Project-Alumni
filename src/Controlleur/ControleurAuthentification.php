@@ -6,9 +6,11 @@ use Exception;
 use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
+use WebApp\Modele\DataObject\Utilisateur;
 use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
+use WebApp\Services\UtilisateurRepositoryService;
 
 class ControleurAuthentification extends Controleur
 {
@@ -62,9 +64,6 @@ class ControleurAuthentification extends Controleur
 
             $this->reinitialiserTentatives();
 
-            if(!$this->verifierMotDePasse($auth, $password)){return;}
-
-
             $canAccess = match ($auth->etat) {
                 EtatUtilisateur::ARCHIVE => $this->gererArchivage($auth),
                 EtatUtilisateur::SUSPENDU => $this->gererSuspension($auth),
@@ -79,14 +78,19 @@ class ControleurAuthentification extends Controleur
                 exit();
             }
 
-            $auth->updateSession();
-            self::creerCookieRGPD($auth);
 
-            if (!isset($_COOKIE["a2f_valide"])) {
-                header("Location: " . UrlService::generateUrl("connexion", "a2f"));
-                exit();
-            }
 
+            $connected = new AuthDto($auth->id, $auth->email, $auth->password, $auth->role->value, EtatUtilisateur::ACTIF->value);
+
+            $connected->updateSession();
+            $this->authRepository->updateState($_SESSION["utilisateur"]["id"], EtatUtilisateur::ACTIF);
+//
+//            $this->creerCookieRGPD($auth);
+
+//            if (!isset($_COOKIE["a2f_valide"])) {
+//                header("Location: " . UrlService::generateUrl("authentification", "a2f"));
+//                exit();
+//            }
             header("Location: " . UrlService::generateUrl("hub", "index"));
             exit();
 
@@ -96,6 +100,15 @@ class ControleurAuthentification extends Controleur
                 'erreur' => $e->getMessage(),
                 'loginSaisi' => $login
             ]);
+        }
+    }
+
+    function deconnexion(): void{
+        try {
+            $this->authRepository->updateState($_SESSION["utilisateur"]["id"], EtatUtilisateur::INACTIF);
+            unset($_SESSION['utilisateur']);
+            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
+        }catch (Exception $e){
         }
     }
 
@@ -182,10 +195,12 @@ class ControleurAuthentification extends Controleur
     public function afficherFormulaire(): void
     {
 
-        $_SESSION['utilisateur'] = [
-            'role' => Role::GUEST,
-            'etat' => EtatUtilisateur::ATTENTE
-        ];
+        if (!isset($_SESSION['utilisateur']) || $_SESSION['utilisateur']['role'] === Role::GUEST) {
+            $_SESSION['utilisateur'] = [
+                'role' => Role::GUEST,
+                'etat' => EtatUtilisateur::ATTENTE
+            ];
+        }
 
 
         $this->afficherVue('connexion/connexion.php', [

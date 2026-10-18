@@ -3,6 +3,7 @@
 namespace WebApp\Modele\Repository;
 
 use WebApp\Modele\DataObject\AuthDto;
+use WebApp\Modele\DataObject\EtatUtilisateur;
 
 class AuthRepository
 {
@@ -22,6 +23,14 @@ class AuthRepository
         }
 
         return $this->create($row);
+    }
+
+
+    function updateState(string|int $id, EtatUtilisateur $new) {
+        $sql = 'UPDATE utilisateur SET etatu = :etat WHERE id = :id';
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $statement = $pdo->prepare($sql);
+        $statement->execute(["etat" => $new->value, "id" => $id]);
     }
 
 
