@@ -11,6 +11,4 @@ use WebApp\Securite\Routeur;
 use WebApp\Services\UrlService;
 
 $routeur = (new Routeur())->init();
-
-
 $routeur->traiter(UrlService::canAccessWithUri()? $_SERVER["REQUEST_URI"] : $_SERVER["QUERY_STRING"], $_SERVER["REQUEST_METHOD"]);

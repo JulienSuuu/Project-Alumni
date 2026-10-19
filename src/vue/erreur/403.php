@@ -24,7 +24,7 @@ $urlRetour = \WebApp\Services\UrlService::generateUrl($controleurRedirection, $a
                     </span>
                     <span>Retour</span>
                 </a>
-                <a href="<?=\WebApp\Services\UrlService::generateUrl("authentification", "connexion") ?>" class="button is-light is-medium">
+                <a href="<?=\WebApp\Services\UrlService::generateUrl("authentification", "deconnexion") ?>" class="button is-light is-medium">
                     <span class="icon">
                         <i class="fas fa-sign-in-alt"></i>
                     </span>
