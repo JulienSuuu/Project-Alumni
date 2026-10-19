@@ -19,7 +19,7 @@ class AdminRepository extends UtilisateurRepository
 
     protected function getChildColumns(): array
     {
-        return [];
+        return ["idadministrateur"];
     }
 
     protected function getChildMutableColumns(): array
@@ -29,7 +29,7 @@ class AdminRepository extends UtilisateurRepository
 
     protected function getJoinCondition(): string
     {
-        return "p.id = c.id";
+        return "p.id = c.idadministrateur";
     }
 
     protected function formatChildData(Entity $entity): array
