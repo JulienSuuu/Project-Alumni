@@ -32,6 +32,9 @@ use WebApp\Services\UrlService;
                             <i class="fas fa-lock"></i>
                         </span>
                     </div>
+                    <p class="help has-text-right mt-2">
+                        <a href="#" class="has-text-grey">Mot de passe oublié ?</a>
+                    </p>
                 </div>
 
                 <div class="field mt-5">
@@ -42,6 +45,15 @@ use WebApp\Services\UrlService;
                     </div>
                 </div>
             </form>
+
+            <hr>
+
+            <div class="has-text-centered">
+                <p class="is-size-7 has-text-grey mb-3">Pas encore de compte Alumni ?</p>
+                <a href="<?= UrlService::generateUrl("candidature", "formulaire") ?>" class="button is-link is-light is-fullwidth">
+                    Soumettre une candidature
+                </a>
+            </div>
         </div>
     </div>
 </div>
