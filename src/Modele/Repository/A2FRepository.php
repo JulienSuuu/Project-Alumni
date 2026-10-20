@@ -57,7 +57,7 @@ class A2FRepository extends Repository
 
     protected function getColumns(): array
     {
-        return ['id', 'utilisateurid', 'appareilinfo', 'expiresat'];
+        return ['id', 'utilisateurid', 'appareilinfo', 'expireat'];
     }
 
     protected function getMutableColumns(): array
