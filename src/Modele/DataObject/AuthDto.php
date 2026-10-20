@@ -7,7 +7,7 @@ readonly class AuthDto
     public EtatUtilisateur $etat;
     public Role $role;
 
-    function __construct(public string $id, public string $email, public string $password, string|Role $role, string|EtatUtilisateur $etat )
+    function __construct(public string $id, public string $email, public ?string $password, string|Role $role, string|EtatUtilisateur $etat )
     {
 
 

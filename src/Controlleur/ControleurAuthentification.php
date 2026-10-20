@@ -12,68 +12,26 @@ use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Services\A2FService;
+use WebApp\Services\AuthService;
+use WebApp\Services\ConnexionService;
 use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
 
 class ControleurAuthentification extends Controleur
 {
-
-    private AuthRepository $authRepository;
-
-
-
-    function __construct()
-    {
-        $this->authRepository = new AuthRepository();
-    }
-
-
     public function authentifier(): void
     {
         $login = trim($_POST['login'] ?? '');
         $password = $_POST['password'] ?? '';
 
         try {
-            $tempsRestant = $this->getTempsAttenteRestant();
-            if ($tempsRestant > 0) {
-                $minutes = ceil($tempsRestant / 60);
-                throw new Exception("Trop de tentatives échouées. Veuillez patienter encore {$minutes} minute(s).");
-            }
+            $auth = AuthService::verifier($login, $password);
 
-            if (empty($login) || empty($password)) {
-                throw new Exception("Veuillez renseigner votre adresse email et votre mot de passe.");
-            }
-
-            if (!filter_var($login, FILTER_VALIDATE_EMAIL)) {
-                throw new Exception("Le format de l'adresse email est invalide.");
-            }
-
-            if (!$this->estFormatMotDePasseValide($password)) {
-                $this->enregistrerEchecConnexion();
-                throw new Exception("Le mot de passe ne respecte pas les critères de sécurité (12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial).");
-            }
-
-            try {
-                $auth = $this->authRepository->findAuthByEmail($login);
-            } catch (Exception $e) {
-                $this->enregistrerEchecConnexion();
-                throw new Exception("Identifiants incorrects.");
-            }
-
-            if (!$this->verifierMotDePasse($auth, $password)) {
-                $this->enregistrerEchecConnexion();
-                throw new Exception("Identifiants incorrects.");
-            }
-
-            $this->reinitialiserTentatives();
-
-            $canAccess = match ($auth->etat) {
+            match ($auth->etat) {
                 EtatUtilisateur::ARCHIVE => $this->gererArchivage($auth),
                 EtatUtilisateur::SUSPENDU => $this->gererSuspension($auth),
                 default => null
             };
-
-            if($canAccess !== null){exit();}
 
             if ($auth->etat === EtatUtilisateur::INVITE) {
                 $_SESSION['utilisateur_en_attente'] = $auth->id;
@@ -81,20 +39,20 @@ class ControleurAuthentification extends Controleur
                 exit();
             }
 
-
-
-            $connected = new AuthDto($auth->id, $auth->email, $auth->password, $auth->role->value, EtatUtilisateur::ACTIF->value);
-
-            $connected->updateSession();
-            $this->authRepository->updateState($_SESSION["utilisateur"]["id"], EtatUtilisateur::ACTIF);
-//
-//            $this->creerCookieRGPD($auth);
-
             if (!A2FService::verifierValidite($auth->id)) {
+                $_SESSION['utilisateur_a2f'] = [
+                    'id' => $auth->id,
+                    'mail' => $auth->email,
+                    'role' => $auth->role->value
+                ];
+                A2FService::envoyerCodeA2F();
+
                 header("Location: " . UrlService::generateUrl("authentification", "a2f"));
                 exit();
             }
 
+            $connected = new AuthDto($auth->id, $auth->email, $auth->password, $auth->role->value, EtatUtilisateur::ACTIF->value);
+            ConnexionService::connect($connected);
 
             header("Location: " . UrlService::generateUrl("hub", "index"));
             exit();
@@ -112,6 +70,13 @@ class ControleurAuthentification extends Controleur
         try {
             A2FService::verifierA2F();
 
+            $infos = $_SESSION['utilisateur_a2f'];
+
+            $connected = new AuthDto($infos['id'], $infos['mail'], null ,$infos['role'], EtatUtilisateur::ACTIF->value);
+            ConnexionService::connect($connected);
+
+            unset($_SESSION['utilisateur_a2f']);
+
             header("Location: " . UrlService::generateUrl("hub", "index"));
             exit();
         }catch (SessionExpireeException $e){
@@ -125,22 +90,13 @@ class ControleurAuthentification extends Controleur
         }catch (Exception $e){
             $this->afficherVue('connexion/a2f.php', [
                 'titre' => 'Double Authentification - Alumni IUT',
-                'erreur' => "Une erreur technique est survenue."
+                'erreur' => "Une erreur technique est survenue. {$e->getMessage()}"
             ]);
         }
     }
 
     public function afficherA2F(): void
     {
-        try {
-            A2FService::envoyerCodeA2F();
-        }catch (SessionExpireeException $e){
-            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
-            exit();
-        }catch (Exception $e){
-            $_SESSION['flash_erreur'] = "Impossible de renvoyer le code pour le moment.";
-        }
-
         $this->afficherVue('connexion/a2f.php', [
             'titre' => 'Double Authentification - Alumni IUT'
         ]);
@@ -157,75 +113,16 @@ class ControleurAuthentification extends Controleur
             $_SESSION['flash_erreur'] = "Impossible de renvoyer le code pour le moment.";
         }
 
-        header("Location: " . UrlService::generateUrl("authentification", "afficherA2F")); // Adapte selon le nom de ta route d'affichage
+        header("Location: " . UrlService::generateUrl("authentification", "a2f"));
         exit();
     }
 
     function deconnexion(): void{
         try {
-            $this->authRepository->updateState($_SESSION["utilisateur"]["id"], EtatUtilisateur::INACTIF);
-            unset($_SESSION['utilisateur']);
+            ConnexionService::disconnect();
             header("Location: " . UrlService::generateUrl("authentification", "connexion"));
         }catch (Exception $e){
         }
-    }
-
-    private function estFormatMotDePasseValide(string $password): bool
-    {
-        if (mb_strlen($password) < 12) {
-            return false;
-        }
-        $aMajuscule = preg_match('/[A-Z]/', $password);
-        $aMinuscule = preg_match('/[a-z]/', $password);
-        $aChiffre = preg_match('/[0-9]/', $password);
-        $aSpecial = preg_match('/[^a-zA-Z0-9]/', $password);
-
-        return $aMajuscule && $aMinuscule && $aChiffre && $aSpecial;
-    }
-
-    private function verifierMotDePasse(AuthDto $utilisateur, string $password): bool
-    {
-        return password_verify($password, $utilisateur->password);
-    }
-
-    private function getDelaiBlocage(int $tentatives): int
-    {
-        return match (true) {
-            $tentatives < 3 => 0,
-            $tentatives === 3 => 300,
-            $tentatives === 4 => 900,
-            $tentatives === 5 => 3600,
-            default => 86400
-        };
-    }
-
-    private function getTempsAttenteRestant(): int
-    {
-        $tentatives = $_SESSION['auth_tentatives'] ?? 0;
-        $dernierEchec = $_SESSION['auth_dernier_echec'] ?? 0;
-
-        $delaiRequis = $this->getDelaiBlocage($tentatives);
-        if ($delaiRequis === 0) {
-            return 0;
-        }
-
-        $tempsEcoule = time() - $dernierEchec;
-        if ($tempsEcoule < $delaiRequis) {
-            return $delaiRequis - $tempsEcoule;
-        }
-
-        return 0;
-    }
-
-    private function enregistrerEchecConnexion(): void
-    {
-        $_SESSION['auth_tentatives'] = ($_SESSION['auth_tentatives'] ?? 0) + 1;
-        $_SESSION['auth_dernier_echec'] = time();
-    }
-
-    private function reinitialiserTentatives(): void
-    {
-        unset($_SESSION['auth_tentatives'], $_SESSION['auth_dernier_echec']);
     }
 
     protected function getLayout(): string
