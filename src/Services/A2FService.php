@@ -28,10 +28,20 @@ class A2FService
      */
     static function valider(string $utilisateurId)
     {
+        $appareil = UuidGenerator::guidv4();
+
+        setcookie('a2f_device_token', $appareil, [
+            'expires' => time() + (7 * 24 * 60 * 60),
+            'path' => '/',
+            'secure' => false,
+            'httponly' => true,
+            'samesite' => 'Strict'
+        ]);
+
         $a2f = new A2FDto(
             UuidGenerator::guidv4(),
             $utilisateurId,
-            $_SERVER['HTTP_USER_AGENT'] ?? 'INCONNU',
+            $appareil,
             expiresAt: date('Y-m-d H:i:s', strtotime('+7 days'))
         );
 
@@ -42,7 +52,12 @@ class A2FService
      * @throws Exception
      */
     static function verifierValidite(string $utilisateurId) : bool{
-        $appareil = $_SERVER['HTTP_USER_AGENT'] ?? 'INCONNU';
+        $appareil = $_COOKIE['a2f_device_token'] ?? null;
+
+        if (!$appareil) {
+            return false;
+        }
+
         try {
             $a2f = self::getInstance()->repository->findByUserIdAndDevice($utilisateurId, $appareil);
             $expireAt = $a2f->expireAt;
@@ -66,7 +81,7 @@ class A2FService
             throw new InputException("Veuillez renseigner le code de validation reçu par mail.");
         }
 
-        $utilisateur = $_SESSION['utilisateur'] ?? null;
+        $utilisateur = $_SESSION['utilisateur_a2f'] ?? null;
         if (!$utilisateur) {
             throw new SessionExpireeException("Session expirée. Veuillez vous reconnecter.");
         }
@@ -95,7 +110,7 @@ class A2FService
      * @throws Exception
      */
     public static function envoyerCodeA2F(): void {
-        $utilisateur = $_SESSION['utilisateur'] ?? null;
+        $utilisateur = $_SESSION['utilisateur_a2f'] ?? null;
         if (!$utilisateur) {
             throw new SessionExpireeException("Session expirée. Veuillez vous reconnecter.");
         }
