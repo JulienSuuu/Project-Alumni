@@ -111,7 +111,7 @@ class A2FService
             "expireAt" => $expireAt
         ];
 
-        MailService::envoyerMailA2F($mail, $id, $code, $expireAt);
+        MailService::envoyerMailA2F($mail, $code, $expireAt);
     }
 
     private static function getInstance(): A2FService

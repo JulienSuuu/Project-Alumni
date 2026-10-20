@@ -30,7 +30,7 @@ class MailService
     }
 
 
-    public static function envoyerMailA2F(string $destinataire, int $utilisateurId, $code, $expireAt): bool
+    public static function envoyerMailA2F(string $destinataire, $code, $expireAt): bool
     {
         $sujet = "Votre code de double authentification (A2F)";
         $message = "
