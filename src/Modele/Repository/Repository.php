@@ -83,7 +83,7 @@ abstract class Repository
      * @throws \Exception
      */
     function findByPrimaryKey(int|string $id) : Entity{
-        return $this->findByKey($this->getPrimaryKeyName(), $id);
+        return $this->findByKey($this->getPrimaryKeyName(), $id, "p");
     }
 
     /**

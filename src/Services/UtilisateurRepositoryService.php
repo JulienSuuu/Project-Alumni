@@ -9,7 +9,7 @@ use WebApp\Modele\Repository\UtilisateurRepository;
 
 class UtilisateurRepositoryService
 {
-    static function getRepositoryByRole($role) : ?UtilisateurRepository
+    static function getRepositoryByRole(Role $role) : ?UtilisateurRepository
     {
         return match ($role) {
             Role::AdminSystem => new AdminRepository(),
