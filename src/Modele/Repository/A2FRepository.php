@@ -22,14 +22,12 @@ class A2FRepository extends Repository
         $req->execute(array('utilisateurId' => $utilisateurId, 'appareil' => $appareil));
 
         $resultat = $req->fetch(\PDO::FETCH_ASSOC);
-        if(empty($resultat)){
+        if($resultat === false){
             throw new \Exception("aucune a2f n'a été enregistré à cette appareil");
         }
 
         return $this->create($resultat);
     }
-
-
 
     /**
      * @param array $data
