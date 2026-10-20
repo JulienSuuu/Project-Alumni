@@ -3,14 +3,17 @@
 namespace WebApp\Controlleur;
 
 use Exception;
+use WebApp\Exceptions\CodeExpireException;
+use WebApp\Exceptions\CodeInvalideException;
+use WebApp\Exceptions\InputException;
+use WebApp\Exceptions\SessionExpireeException;
 use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
-use WebApp\Modele\DataObject\Utilisateur;
 use WebApp\Modele\Repository\AuthRepository;
+use WebApp\Services\A2FService;
 use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
-use WebApp\Services\UtilisateurRepositoryService;
 
 class ControleurAuthentification extends Controleur
 {
@@ -87,10 +90,12 @@ class ControleurAuthentification extends Controleur
 //
 //            $this->creerCookieRGPD($auth);
 
-//            if (!isset($_COOKIE["a2f_valide"])) {
-//                header("Location: " . UrlService::generateUrl("authentification", "a2f"));
-//                exit();
-//            }
+            if (!A2FService::verifierValidite($auth->id)) {
+                header("Location: " . UrlService::generateUrl("authentification", "a2f"));
+                exit();
+            }
+
+
             header("Location: " . UrlService::generateUrl("hub", "index"));
             exit();
 
@@ -101,6 +106,59 @@ class ControleurAuthentification extends Controleur
                 'loginSaisi' => $login
             ]);
         }
+    }
+
+    function verifierA2F(): void {
+        try {
+            A2FService::verifierA2F();
+
+            header("Location: " . UrlService::generateUrl("hub", "index"));
+            exit();
+        }catch (SessionExpireeException $e){
+            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
+            exit();
+        } catch (InputException | CodeInvalideException | CodeExpireException $e){
+            $this->afficherVue('connexion/a2f.php', [
+                'titre' => 'Double Authentification - Alumni IUT',
+                'erreur' => $e->getMessage()
+            ]);
+        }catch (Exception $e){
+            $this->afficherVue('connexion/a2f.php', [
+                'titre' => 'Double Authentification - Alumni IUT',
+                'erreur' => "Une erreur technique est survenue."
+            ]);
+        }
+    }
+
+    public function afficherA2F(): void
+    {
+        try {
+            A2FService::envoyerCodeA2F();
+        }catch (SessionExpireeException $e){
+            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
+            exit();
+        }catch (Exception $e){
+            $_SESSION['flash_erreur'] = "Impossible de renvoyer le code pour le moment.";
+        }
+
+        $this->afficherVue('connexion/a2f.php', [
+            'titre' => 'Double Authentification - Alumni IUT'
+        ]);
+    }
+
+    function renvoyerA2F(): void {
+        try {
+            A2FService::envoyerCodeA2F();
+            $_SESSION['flash_succes'] = "Un nouveau code a été envoyé à votre adresse email.";
+        }catch (SessionExpireeException $e){
+            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
+            exit();
+        } catch (Exception $e) {
+            $_SESSION['flash_erreur'] = "Impossible de renvoyer le code pour le moment.";
+        }
+
+        header("Location: " . UrlService::generateUrl("authentification", "afficherA2F")); // Adapte selon le nom de ta route d'affichage
+        exit();
     }
 
     function deconnexion(): void{

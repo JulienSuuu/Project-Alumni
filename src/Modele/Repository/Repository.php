@@ -45,6 +45,8 @@ abstract class Repository
 
         $rawColumns = $this->getMutableColumns();
 
+        if(empty($rawColumns)) return;
+
         $setClauses = array_map(function($col) {
             return "{$col} = :{$col}";
         }, $rawColumns);
