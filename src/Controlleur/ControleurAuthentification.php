@@ -132,9 +132,13 @@ class ControleurAuthentification extends Controleur
 
     public function afficherA2F(): void
     {
-        if (!isset($_SESSION['utilisateur'])) {
+        try {
+            A2FService::envoyerCodeA2F();
+        }catch (SessionExpireeException $e){
             header("Location: " . UrlService::generateUrl("authentification", "connexion"));
             exit();
+        }catch (Exception $e){
+            $_SESSION['flash_erreur'] = "Impossible de renvoyer le code pour le moment.";
         }
 
         $this->afficherVue('connexion/a2f.php', [

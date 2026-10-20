@@ -40,7 +40,7 @@ class MailService
             <h2>Authentification à deux facteurs</h2>
             <p>Voici votre code de validation à usage unique :</p>
             <h1 style='color: #007bff; letter-spacing: 2px;'>$code</h1>
-            <p>Ce code expirera dans 5 minutes.</p>
+            <p>Ce code expirera dans 2 minutes.</p>
         </body>
         </html>
     ";
