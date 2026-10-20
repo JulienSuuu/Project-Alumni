@@ -32,7 +32,8 @@ abstract class JoinableRepository extends Repository
             $columns = implode(',', $childColumns);
             $placeholders = implode(", ", array_map(fn($col) => ":$col", $childColumns));
 
-            $sql = "INSERT INTO {$this->getChildEntityName()} ($columns) VALUES ($placeholders)";            $stmt = $pdo->prepare($sql);
+            $sql = "INSERT INTO {$this->getChildEntityName()} ($columns) VALUES ($placeholders)";
+            $stmt = $pdo->prepare($sql);
             $stmt->execute($this->formatChildData($entity));
 
             $pdo->commit();
