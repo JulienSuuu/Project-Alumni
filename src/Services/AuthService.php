@@ -3,7 +3,9 @@
 namespace WebApp\Services;
 
 use Exception;
+use WebApp\Exceptions\InactiviteException;
 use WebApp\Modele\DataObject\AuthDto;
+use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Utilisateur;
 use WebApp\Modele\Repository\AuthRepository;
 
@@ -61,6 +63,25 @@ class AuthService
         }
 
         return $auth;
+    }
+
+    /**
+     * @throws InactiviteException
+     */
+    public static function verifierDerniereConnexion(AuthDto $auth) {
+
+        if ($auth->etat === EtatUtilisateur::ACTIF) {
+            $tempsEcoule = time() - strtotime($auth->derniereConnexion);
+            $an = 31536000;
+
+            if ($tempsEcoule > $an) {
+                self::getInstance()->repository->updateState($auth->id, EtatUtilisateur::INACTIF);
+
+                $auth->etat = EtatUtilisateur::INACTIF;
+
+                throw new InactiviteException("Votre compte a été désactivé pour inactivité.");
+            }
+        }
     }
 
 
