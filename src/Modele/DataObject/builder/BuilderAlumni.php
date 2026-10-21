@@ -11,7 +11,7 @@ use WebApp\Modele\DataObject\Utilisateur;
  */
 class BuilderAlumni extends BuilderUtilisateur
 {
-    private int $numEtudiant;
+    private ?int $numEtudiant;
     private ?string $lienLinkedin = null;
     private ?string $statutActuel = null;
     private bool $dispoMentorat = false;
@@ -23,12 +23,12 @@ class BuilderAlumni extends BuilderUtilisateur
     private ?string $nomUsage;
     private ?string $emailSecondaire;
 
-    public function getNumEtudiant(): int
+    public function getNumEtudiant(): ?int
     {
         return $this->numEtudiant;
     }
 
-    public function setNumEtudiant(int $numEtudiant): void
+    public function setNumEtudiant(?int $numEtudiant): void
     {
         $this->numEtudiant = $numEtudiant;
     }

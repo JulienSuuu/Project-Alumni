@@ -8,7 +8,7 @@ use WebApp\Modele\DataObject\builder\BuilderAlumni;
 class Alumni extends Utilisateur
 {
 
-    private int $numEtudiant;
+    private ?int $numEtudiant;
     private ?string $lienLinkedin;
     private ?string $statutActuel;
     private bool $dispoMentorat;
