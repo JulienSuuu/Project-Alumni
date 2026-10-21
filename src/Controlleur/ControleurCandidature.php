@@ -4,6 +4,7 @@ namespace WebApp\Controlleur;
 
 use DateTime;
 use WebApp\Exceptions\CandidatureException;
+use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\CandidatureDTO;
 use WebApp\Modele\Repository\CandidatureRepository;
@@ -82,6 +83,11 @@ class ControleurCandidature extends Controleur
             CandidatureService::verifier($anciennesValeurs);
             $_SESSION['candidature_soumise'] = true;
             header('Location: '. UrlService::generateUrl("candidature", "confirmation"));
+        }
+        catch (DoubleInscriptionException $e) {
+            $_SESSION['flash_erreur'] = $e->getMessage();
+            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
+            exit();
         }
         catch (CandidatureException $e){
             $erreurs = $e->erreurs;

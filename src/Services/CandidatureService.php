@@ -3,11 +3,14 @@
 namespace WebApp\Services;
 
 use DateTime;
+use Exception;
 use Random\RandomException;
 use WebApp\Exceptions\CandidatureException;
+use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\CandidatureDTO;
-use WebApp\Modele\DataObject\Parcours;
+use WebApp\Modele\DataObject\Role;
+use WebApp\Modele\Repository\AlumniRepository;
 use WebApp\Modele\Repository\CandidatureRepository;
 
 class CandidatureService
@@ -24,11 +27,15 @@ class CandidatureService
     /**
      * @throws \DateMalformedStringException
      * @throws CandidatureException|RandomException
+     * @throws DoubleInscriptionException
+     * @throws Exception
      */
     public static function verifier(array $data) : CandidatureDTO {
         CandidatureService::validerDonneesCandidature($data);
 
         $candidature = self::creerCandidature($data);
+
+        self::verifierDoublon($candidature);
 
         self::getInstance()->repository->save($candidature);
 
@@ -37,8 +44,28 @@ class CandidatureService
         return $candidature;
     }
 
+    /**
+     * @throws DoubleInscriptionException
+     */
+    public static function verifierDoublon(CandidatureDTO $candidature) {
+        $email = (new AlumniRepository())
+            ->findByNomPrenomDateNaissance($candidature->nomCandidat, $candidature->prenomCandidat, $candidature->dateNaissance);
+
+        if($email === null){
+            return;
+        }
+
+        if ($email === $candidature->email) {
+            throw new DoubleInscriptionException("Un compte existe déjà avec cet email. Veuillez utiliser la récupération de compte.");
+        }
+    }
+
     public static function envoyerMailCandidature(CandidatureDTO $candidature) : void {
         MailService::envoyerMailSuivieCandidature($candidature , $candidature->getParcours()->nomDepartement);
+    }
+
+    public static function envoyerMailRecuperation(CandidatureDTO $candidature) : void {
+
     }
 
     /**
@@ -66,12 +93,20 @@ class CandidatureService
     }
 
 
+
+
+
     /**
      * @throws \Exception
      */
     public static function suivre(string $token) : CandidatureDTO {
         return self::getInstance()->repository->findByTokenAccess($token);
     }
+
+
+
+
+
 
     /**
      * @throws \DateMalformedStringException
