@@ -71,7 +71,7 @@ class AuthService
     public static function verifierDerniereConnexion(AuthDto $auth) {
 
         if ($auth->etat === EtatUtilisateur::ACTIF) {
-            $tempsEcoule = time() - strtotime($auth->derniereConnexion);
+            $tempsEcoule = time() - strtotime($auth->derniereConnexion->format('Y-m-d H:i:s'));
             $an = 31536000;
 
             if ($tempsEcoule > $an) {
