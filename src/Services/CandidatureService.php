@@ -5,10 +5,14 @@ namespace WebApp\Services;
 use DateTime;
 use Exception;
 use Random\RandomException;
+use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
+use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\CandidatureDTO;
+use WebApp\Modele\DataObject\EtatCandidature;
+use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\Repository\AlumniRepository;
 use WebApp\Modele\Repository\CandidatureRepository;
@@ -27,6 +31,7 @@ class CandidatureService
     /**
      * @throws \DateMalformedStringException
      * @throws CandidatureException|RandomException
+     * @throws SuspensionException|ArchiveException
      * @throws DoubleInscriptionException
      * @throws Exception
      */
@@ -46,18 +51,34 @@ class CandidatureService
 
     /**
      * @throws DoubleInscriptionException
+     * @throws SuspensionException
+     * @throws ArchiveException
      */
-    public static function verifierDoublon(CandidatureDTO $candidature) {
-        $email = (new AlumniRepository())
-            ->findByNomPrenomDateNaissance($candidature->nomCandidat, $candidature->prenomCandidat, $candidature->dateNaissance);
+    public static function verifierDoublon(CandidatureDTO $candidature): void {
+        $existant = (new AlumniRepository())
+            ->findByNomPrenomDateNaissance(
+                $candidature->nomCandidat,
+                $candidature->prenomCandidat,
+                $candidature->dateNaissance->format("Y-m-d")
+            );
 
-        if($email === null){
+        if ($existant === null) {
             return;
         }
 
-        if ($email === $candidature->email) {
+        $etat = $existant["etatu"];
+
+        match ($etat) {
+            EtatUtilisateur::SUSPENDU->value => throw new SuspensionException("Votre compte est suspendu, vous ne pouvez pas créer de candidature"),
+            EtatUtilisateur::ARCHIVE->value => throw new ArchiveException("Votre compte est archivé, veuillez à faire une demande de récupération de compte"),
+            default=> null
+        };
+
+        if (strcasecmp($existant["email"], $candidature->email) === 0) {
             throw new DoubleInscriptionException("Un compte existe déjà avec cet email. Veuillez utiliser la récupération de compte.");
         }
+
+        $candidature->setEtat(EtatCandidature::Doublon);
     }
 
     public static function envoyerMailCandidature(CandidatureDTO $candidature) : void {
