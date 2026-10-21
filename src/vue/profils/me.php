@@ -50,7 +50,6 @@ use WebApp\Modele\DataObject\Utilisateur;
                         <li><strong>Email :</strong> <?= htmlspecialchars($profil->getEmail()) ?></li>
                         <li><strong>Nom :</strong> <?= htmlspecialchars($profil->getNom()) ?></li>
                         <li><strong>Prénom :</strong> <?= htmlspecialchars($profil->getPrenom()) ?></li>
-                        <li><strong>Date de naissance :</strong> <?= htmlspecialchars($profil->getDateNaissance()->format("Y-m-d")) ?></li>
                     </ul>
                 </div>
 
