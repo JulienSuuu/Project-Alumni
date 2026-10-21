@@ -35,7 +35,7 @@ abstract class UtilisateurRepository extends JoinableRepository
 	}
 
     /**
-     * @return Utilisateur
+     * @return E
      * @throws Exception
      */
     function findUtilisateurByEmail(string $email): Entity{
@@ -58,12 +58,9 @@ abstract class UtilisateurRepository extends JoinableRepository
             "id",
             "nom",
             "prenom",
-            "datenaissance",
             "email",
             "motdepasse",
-            "nomusage",
             "numtelephone",
-            "emailsecondaire",
             "photoprofil",
             "roleutilisateur",
             "etatu"
@@ -103,12 +100,9 @@ abstract class UtilisateurRepository extends JoinableRepository
             "id" => $entity->id,
             "nom" => $entity->getNom(),
             "prenom" => $entity->getPrenom(),
-            "datenaissance" => $entity->getDatenaissance()->format('Y-m-d'),
             "email" => $entity->getEmail(),
             "motdepasse" => $entity->getMotdepasse(),
-            "nomusage" => $entity->getNomusage(),
             "numtelephone"=> $entity->getNumeroTelephone(),
-            "emailsecondaire"=> $entity->getEmailSecondaire(),
             "photoprofil"=> $entity->getPhotoProfil(),
             "roleutilisateur"=>$entity->getRole()->value,
             "etatu"=> $entity->getEtat()->value,
@@ -122,15 +116,11 @@ abstract class UtilisateurRepository extends JoinableRepository
     protected function formatMutableData(Entity $entity): array
     {
         return [
-            "id" => $entity->id,
             "nom" => $entity->getNom(),
             "prenom" => $entity->getPrenom(),
-            "datenaissance" => $entity->getDatenaissance()->format('Y-m-d'),
             "email" => $entity->getEmail(),
             "motdepasse" => $entity->getMotdepasse(),
-            "nomusage" => $entity->getNomusage(),
             "numtelephone"=> $entity->getNumeroTelephone(),
-            "emailsecondaire"=> $entity->getEmailSecondaire(),
             "photoprofil"=> $entity->getPhotoProfil(),
         ];
     }

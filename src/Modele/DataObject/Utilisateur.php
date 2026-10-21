@@ -3,6 +3,7 @@
 namespace WebApp\Modele\DataObject;
 
 use DateTime;
+use WebApp\Modele\DataObject\builder\BuilderUtilisateur;
 
 abstract class Utilisateur implements Entity
 {
@@ -10,7 +11,6 @@ abstract class Utilisateur implements Entity
 
 	private string $nom;
 	private string $prenom;
-	private DateTime $dateNaissance;
 
     private string $motDePasse;
 
@@ -20,11 +20,7 @@ abstract class Utilisateur implements Entity
 
     private Role $role;
 
-    private ?string $nomUsage;
-
     private ?string $numeroTelephone;
-
-    private ?string $emailSecondaire;
 
     private ?string $photoprofil;
 
@@ -37,47 +33,22 @@ abstract class Utilisateur implements Entity
 
 
     /**
-     * @param int $id
-     * @param string $nom
-     * @param string $prenom
-     * @param string $dateNaissance
-     * @param string $mail
-     * @param string $motDePasse
-     * @param string $role
-     * @param string $etat
-     * @param string|null $nomUsage
-     * @param string|null $numeroTelephone
-     * @param string|null $emailSecondaire
-     * @param string|null $photoprofil
+     * @param BuilderUtilisateur $builder
      */
 	public function __construct(
-        string $id,
-        string $nom,
-        string $prenom,
-        string $dateNaissance,
-        string $mail,
-        string $motDePasse,
-        string $role,
-        string $etat,
-        ?string $nomUsage,
-        ?string $numeroTelephone,
-        ?string $emailSecondaire,
-        ?string $photoprofil
+        BuilderUtilisateur $builder
     )
 	{
-		$this->id = $id;
-		$this->nom = $nom;
-		$this->prenom = $prenom;
-		$this->dateNaissance = DateTime::createFromFormat('Y-m-d', $dateNaissance);
-		$this->email = $mail;
-        $this->role = Role::tryFrom($role);
-        $this->etat = EtatUtilisateur::tryFrom($etat);
-		$this->motDePasse = $motDePasse;
+		$this->id = $builder->getId();
+		$this->nom = $builder->getNom();
+		$this->prenom = $builder->getPrenom();
+		$this->email = $builder->getEmail();
+        $this->role = $builder->getRole();
+        $this->etat = $builder->getEtatUtilisateur();
+		$this->motDePasse = $builder->getMotDePasse();
 
-        $this->nomUsage = $nomUsage;
-        $this->numeroTelephone = $numeroTelephone;
-        $this->emailSecondaire = $emailSecondaire;
-        $this->photoprofil = $photoprofil;
+        $this->numeroTelephone = $builder->getTelephone();
+        $this->photoprofil = $builder->getPhotoprofil();
 	}
 
     public function getNom(): string
@@ -98,16 +69,6 @@ abstract class Utilisateur implements Entity
     public function setPrenom(string $prenom): void
     {
         $this->prenom = $prenom;
-    }
-
-    public function getDateNaissance(): DateTime
-    {
-        return $this->dateNaissance;
-    }
-
-    public function setDateNaissance(DateTime $dateNaissance): void
-    {
-        $this->dateNaissance = $dateNaissance;
     }
 
     public function getMotDePasse(): string
@@ -153,15 +114,6 @@ abstract class Utilisateur implements Entity
         $this->updateSession();
     }
 
-    public function getNomUsage(): ?string
-    {
-        return $this->nomUsage;
-    }
-
-    public function setNomUsage(?string $nomUsage): void
-    {
-        $this->nomUsage = $nomUsage;
-    }
 
     public function getNumeroTelephone(): ?string
     {
@@ -171,16 +123,6 @@ abstract class Utilisateur implements Entity
     public function setNumeroTelephone(?string $numeroTelephone): void
     {
         $this->numeroTelephone = $numeroTelephone;
-    }
-
-    public function getEmailSecondaire(): ?string
-    {
-        return $this->emailSecondaire;
-    }
-
-    public function setEmailSecondaire(?string $emailSecondaire): void
-    {
-        $this->emailSecondaire = $emailSecondaire;
     }
 
     public function getPhotoprofil(): ?string

@@ -2,43 +2,102 @@
 
 namespace WebApp\Modele\Repository;
 
+use WebApp\Modele\DataObject\Alumni;
+use WebApp\Modele\DataObject\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\Entity;
 
 class AlumniRepository extends UtilisateurRepository
 {
 
+    /**
+     * @param string $nom
+     * @param string $prenom
+     * @param string $dateNaissance
+     * @return ?Alumni
+     */
+    public function findByNomPrenomDateNaissance(string $nom, string $prenom, string $dateNaissance): ?string
+    {
+        $sql = "SELECT email FROM utilisateur p JOIN alumni c ON {$this->getJoinCondition()} WHERE nom = :nom AND prenom = :prenom AND c.datenaissance = :datenaissance";
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $statement = $pdo->prepare($sql);
+        $statement->execute([
+            ':nom' => $nom,
+            ':prenom' => $prenom,
+            ':datenaissance' => $dateNaissance
+        ]);
+
+        $row = $statement->fetch();
+        if($row === false){
+            return null;
+        }
+
+        return $row['email'];
+    }
+
+
     protected function getChildEntityName(): string
     {
-        // TODO: Implement getChildEntityName() method.
+        return "alumni";
     }
 
     protected function getChildColumns(): array
     {
-        // TODO: Implement getChildColumns() method.
+        return ["idalumni", "numetudiant", "lienlinkedin", "statutactuel", "dispomentorat", "dispotemoignage", "dispojury", "disporecrutement", "datenaissance", "nomusage", "emailsecondaire"];
     }
 
     protected function getChildMutableColumns(): array
     {
-        // TODO: Implement getChildMutableColumns() method.
+        return ["numetudiant", "lienlinkedin", "statutactuel", "dispomentorat", "dispotemoignage", "dispojury", "disporecrutement", "datenaissance", "nomusage", "emailsecondaire"];
     }
 
     protected function getJoinCondition(): string
     {
-        // TODO: Implement getJoinCondition() method.
+        return "p.id = c.idalumni";
     }
 
+    /**
+     * @param Alumni $entity
+     * @return array
+     */
     protected function formatChildData(Entity $entity): array
     {
-        // TODO: Implement formatChildData() method.
+        return [
+            "idalumni" => $entity->id,
+            "numetudiant" => $entity->getNumetudiant(),
+            "lienlinkedin" => $entity->getLienlinkedin(),
+            "statutactuel" => $entity->getStatutActuel(),
+            "dispomentorat"=> $entity->isDispomentorat(),
+            "dispotemoignage"=> $entity->isDispomentorat(),
+            "dispojury"=> $entity->isDispojury(),
+            "disporecrutement"=> $entity->isDisporecrutement(),
+            "datenaissance"=> $entity->getDatenaissance(),
+            "nomusage"=> $entity->getNomusage(),
+            "emailsecondaire"=> $entity->getEmailSecondaire()
+        ];
     }
 
+    /**
+     * @param Alumni $entity
+     * @return array
+     */
     protected function formatMutableChildData(Entity $entity): array
     {
-        // TODO: Implement formatMutableChildData() method.
+        return [
+            "numetudiant" => $entity->getNumetudiant(),
+            "lienlinkedin" => $entity->getLienlinkedin(),
+            "statutactuel" => $entity->getStatutActuel(),
+            "dispomentorat"=> $entity->isDispomentorat(),
+            "dispotemoignage"=> $entity->isDispomentorat(),
+            "dispojury"=> $entity->isDispojury(),
+            "disporecrutement"=> $entity->isDisporecrutement(),
+            "datenaissance"=> $entity->getDatenaissance(),
+            "nomusage"=> $entity->getNomusage(),
+            "emailsecondaire"=> $entity->getEmailSecondaire()
+        ];
     }
 
     protected function create(array $data): Entity
     {
-        // TODO: Implement create() method.
+        return new BuilderAlumni()->setData($data)->build();
     }
 }
