@@ -109,7 +109,7 @@ class ControleurAuthentification extends Controleur
         ]);
     }
 
-		function renvoyerA2F(): void {
+    function renvoyerA2F(): void {
         try {
             A2FService::envoyerCodeA2F();
             $_SESSION['flash_succes'] = "Un nouveau code a été envoyé à votre adresse email.";

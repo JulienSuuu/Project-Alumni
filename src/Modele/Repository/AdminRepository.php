@@ -49,7 +49,7 @@ class AdminRepository extends UtilisateurRepository
      */
     protected function create(array $data): Entity
     {
-        return new BuilderAdmin()
+        return (new BuilderAdmin())
             ->setData($data)
             ->build();
 
