@@ -3,9 +3,13 @@
 namespace WebApp\Services;
 
 use Exception;
+use WebApp\Exceptions\CodeInvalideException;
+use WebApp\Exceptions\InputException;
+use WebApp\Lib\MotDePasse;
 use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\Utilisateur;
 use WebApp\Modele\Repository\AuthRepository;
+use WebApp\Modele\Repository\ConnexionBaseDeDonnees;
 
 class AuthService
 {
@@ -143,4 +147,23 @@ class AuthService
         }
         return self::$instance;
     }
+
+    public static function changerMdp(String $nouveau): void{
+        $utilisateur=$_SESSION['utilisateur_en_attente'];
+        if(empty($nouveau)){
+            throw new InputException("Renseignez le nouveau mot de passe.");
+        }
+
+        if(AuthService::getInstance()->estFormatMotDePasseValide($nouveau)){
+
+            $nouveauMDPHache=MotDePasse::genereMDP($nouveau);
+
+            (new AuthRepository())->mettreAJourMDP($utilisateur, $nouveauMDPHache);
+        }
+        else {
+            throw new CodeInvalideException("Le mot de passe n'est pas au bon format");
+        }
+    }
+
+
 }

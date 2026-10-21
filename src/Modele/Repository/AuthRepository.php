@@ -44,4 +44,14 @@ class AuthRepository
             $data['etatu']
         );
     }
+
+    public function mettreAJourMDP(String $id, string $newMDP){
+        $sql="UPDATE utilisateur SET motdepasse = :mdp WHERE id = :id";
+        $pdoStatement=ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $values = array(
+            ':mdp'=>$newMDP,
+            "id" => $id
+            );
+        $pdoStatement->execute($values);
+    }
 }

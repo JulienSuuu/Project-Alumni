@@ -165,23 +165,16 @@ class ControleurAuthentification extends Controleur
         ]);
     }
 
-    public function afficherFormulaireChangementMDP() : void{
-        $id=null;
-        if(!isset($_SESSION['utilisateur'])){
-            $id=$_SESSION['utilisateur']['id'];
+    public function changerMdp() : void{
+
+        $nouveauMdp=htmlspecialchars($_POST['nouveau']);
+        try {
+            AuthService::changerMdp($nouveauMdp);
+        }catch (CodeInvalideException $e){
+            $_SESSION['flash_erreur'] = $e->getMessage();
+        }catch(InputException $i){
+            $_SESSION['flash_erreur'] = $i->getMessage();
         }
-        $_SESSION['utilisateur_en_attente']=$id;
-        $this->afficherVue('profils/FormulairechangementMDP.php', ['titre' => 'Changement de Mot De Passe', ]);
     }
 
-    public function changerMdp(): void{
-        $nouveau=htmlspecialchars($_POST['nouveau']);
-
-        $utilisateur=$_SESSION['utilisateur'];
-        if(password_verify($ancien, $utilisateur->getMotDePasse())){
-
-        }
-
-        (new AuthService())->mettreAJourMDP($_SESSION['utilisateur'], $_POST['confirmation']);
-    }
 }
