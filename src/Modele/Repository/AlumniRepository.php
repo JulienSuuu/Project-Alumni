@@ -98,6 +98,18 @@ class AlumniRepository extends UtilisateurRepository
 
     protected function create(array $data): Entity
     {
-        return new BuilderAlumni()->setData($data)->build();
+        return new BuilderAlumni()
+            ->setData($data)
+            ->setNumEtudiant($data["numetudiant"])
+            ->setLienlinkedin($data["lienlinkedin"])
+            ->setStatutActuel($data["statutactuel"])
+            ->setDispomentorat($data["dispomentorat"] ?? false)
+            ->setDispoJury($data["dispojury"] ?? false)
+            ->setDisporecrutement($data["disporecrutement"] ?? false)
+            ->setDispoTemoignage($data["dispotemoignage"] ?? false)
+            ->setDatenaissance($data["datenaissance"] )
+            ->setNomusage($data["nomusage"])
+            ->setEmailSecondaire($data["emailsecondaire"])
+            ->build();
     }
 }

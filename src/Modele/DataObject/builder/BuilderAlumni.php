@@ -28,29 +28,49 @@ class BuilderAlumni extends BuilderUtilisateur
         return $this->numEtudiant;
     }
 
-    public function setNumEtudiant(?int $numEtudiant): void
+
+    /**
+     * @param int|null $numEtudiant
+     * @return BuilderAlumni
+     */
+    public function setNumEtudiant(?int $numEtudiant): BuilderUtilisateur
     {
         $this->numEtudiant = $numEtudiant;
+        return $this->self();
     }
+
 
     public function getLienLinkedin(): ?string
     {
         return $this->lienLinkedin;
     }
 
-    public function setLienLinkedin(?string $lienLinkedin): void
+    /**
+     * @param string|null $lienLinkedin
+     * @return BuilderAlumni
+     */
+    public function setLienLinkedin(?string $lienLinkedin): BuilderUtilisateur
     {
         $this->lienLinkedin = $lienLinkedin;
+        return $this->self();
+
     }
 
     public function getStatutActuel(): ?string
     {
         return $this->statutActuel;
+
     }
 
-    public function setStatutActuel(?string $statutActuel): void
+    /**
+     * @param string|null $statutActuel
+     * @return BuilderAlumni
+     */
+    public function setStatutActuel(?string $statutActuel): BuilderUtilisateur
     {
         $this->statutActuel = $statutActuel;
+        return $this->self();
+
     }
 
     public function isDispoMentorat(): bool
@@ -58,19 +78,32 @@ class BuilderAlumni extends BuilderUtilisateur
         return $this->dispoMentorat;
     }
 
-    public function setDispoMentorat(bool $dispoMentorat): void
+    /**
+     * @param bool $dispoMentorat
+     * @return BuilderAlumni
+     */
+    public function setDispoMentorat(bool $dispoMentorat): BuilderUtilisateur
     {
         $this->dispoMentorat = $dispoMentorat;
+        return $this->self();
+
     }
+
 
     public function isDispoTemoignage(): bool
     {
         return $this->dispoTemoignage;
     }
 
-    public function setDispoTemoignage(bool $dispoTemoignage): void
+    /**
+     * @param bool $dispoTemoignage
+     * @return BuilderAlumni
+     */
+    public function setDispoTemoignage(bool $dispoTemoignage): BuilderUtilisateur
     {
         $this->dispoTemoignage = $dispoTemoignage;
+        return $this->self();
+
     }
 
     public function isDispoJury(): bool
@@ -78,9 +111,15 @@ class BuilderAlumni extends BuilderUtilisateur
         return $this->dispoJury;
     }
 
-    public function setDispoJury(bool $dispoJury): void
+    /**
+     * @param bool $dispoJury
+     * @return BuilderAlumni
+     */
+    public function setDispoJury(bool $dispoJury): BuilderUtilisateur
     {
         $this->dispoJury = $dispoJury;
+        return $this->self();
+
     }
 
     public function isDispoRecrutement(): bool
@@ -88,9 +127,15 @@ class BuilderAlumni extends BuilderUtilisateur
         return $this->dispoRecrutement;
     }
 
-    public function setDispoRecrutement(bool $dispoRecrutement): void
+    /**
+     * @param bool $dispoRecrutement
+     * @return BuilderAlumni
+     */
+    public function setDispoRecrutement(bool $dispoRecrutement): BuilderUtilisateur
     {
         $this->dispoRecrutement = $dispoRecrutement;
+        return $this->self();
+
     }
 
     public function getDateNaissance(): DateTime
@@ -98,9 +143,15 @@ class BuilderAlumni extends BuilderUtilisateur
         return $this->dateNaissance;
     }
 
-    public function setDateNaissance(string|DateTime $dateNaissance): void
+    /**
+     * @param string|DateTime $dateNaissance
+     * @return BuilderAlumni
+     */
+    public function setDateNaissance(string|DateTime $dateNaissance): BuilderUtilisateur
     {
         $this->dateNaissance = date_create($dateNaissance) ?? $dateNaissance;
+        return $this->self();
+
     }
 
     public function getNomUsage(): ?string
@@ -108,9 +159,15 @@ class BuilderAlumni extends BuilderUtilisateur
         return $this->nomUsage;
     }
 
-    public function setNomUsage(?string $nomUsage): void
+    /**
+     * @param string|null $nomUsage
+     * @return BuilderAlumni
+     */
+    public function setNomUsage(?string $nomUsage): BuilderUtilisateur
     {
         $this->nomUsage = $nomUsage;
+        return $this->self();
+
     }
 
     public function getEmailSecondaire(): ?string
@@ -118,9 +175,15 @@ class BuilderAlumni extends BuilderUtilisateur
         return $this->emailSecondaire;
     }
 
-    public function setEmailSecondaire(?string $emailSecondaire): void
+    /**
+     * @param string|null $emailSecondaire
+     * @return BuilderAlumni
+     */
+    public function setEmailSecondaire(?string $emailSecondaire): BuilderUtilisateur
     {
         $this->emailSecondaire = $emailSecondaire;
+        return $this->self();
+
     }
 
     function build(): Utilisateur
