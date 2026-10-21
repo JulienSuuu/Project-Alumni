@@ -2,6 +2,7 @@
 
 namespace WebApp\Services;
 
+use Exception;
 use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\Repository\AuthRepository;
@@ -21,14 +22,17 @@ class ConnexionService
         return self::$instance;
     }
 
+    /**
+     * @throws Exception
+     */
     public static function connect(AuthDto $auth) {
         $auth->updateSession();
-        self::getInstance()->repository->updateState($auth->id, EtatUtilisateur::ACTIF);
+        self::getInstance()->repository->updateDerniereConnexion($auth->id);
     }
 
     public static function disconnect() {
-            self::getInstance()->repository->updateState($_SESSION["utilisateur"]["id"], EtatUtilisateur::INACTIF);
             unset($_SESSION['utilisateur']);
+            session_destroy();
     }
 
 }
