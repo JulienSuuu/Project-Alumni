@@ -4,6 +4,7 @@ namespace WebApp\Modele\Repository;
 
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\AdminSysteme;
+use WebApp\Modele\DataObject\builder\BuilderAdmin;
 use WebApp\Modele\DataObject\Entity;
 
 /**
@@ -48,19 +49,9 @@ class AdminRepository extends UtilisateurRepository
      */
     protected function create(array $data): Entity
     {
-        return new AdminSysteme(
-            $data["parent_id"],
-            $data["nom"],
-            $data["prenom"],
-            $data["datenaissance"],
-            $data["email"],
-            $data["motdepasse"],
-            $data["roleutilisateur"],
-            $data['etatu'],
-            $data["nomusage"],
-            $data["numtelephone"],
-            $data["emailsecondaire"],
-            $data["photoprofil"]
-        );
+        return new BuilderAdmin()
+            ->setData($data)
+            ->build();
+
     }
 }

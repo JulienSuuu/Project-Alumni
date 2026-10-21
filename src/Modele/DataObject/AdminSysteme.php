@@ -2,10 +2,14 @@
 
 namespace WebApp\Modele\DataObject;
 
+use WebApp\Modele\DataObject\builder\BuilderAdmin;
+use WebApp\Modele\DataObject\builder\BuilderUtilisateur;
+
 class AdminSysteme extends Utilisateur
 {
-    public function __construct(string $id, string $nom, string $prenom, string $dateNaissance, string $mail, string $motDePasse, string $role, string $etat, ?string $nomUsage, ?string $numeroTelephone, ?string $emailSecondaire, ?string $photoprofil)
-    {parent::__construct($id, $nom, $prenom, $dateNaissance, $mail, $motDePasse, $role, $etat, $nomUsage, $numeroTelephone, $emailSecondaire, $photoprofil);}
+    public function __construct(BuilderAdmin $builder)
+    {parent::__construct($builder);}
+
 
 
     function getDetails(): array

@@ -12,6 +12,13 @@ use WebApp\Services\UrlService;
             </div>
         <?php endif; ?>
 
+        <?php if (!empty($_SESSION['flash_erreur'])): ?>
+            <div class="notification is-warning is-light">
+                <?= htmlspecialchars($_SESSION['flash_erreur'], ENT_QUOTES, 'UTF-8') ?>
+            </div>
+            <?php unset($_SESSION['flash_erreur']); ?>
+        <?php endif; ?>
+
         <div class="box">
             <form action="<?= UrlService::generateUrl("authentification", "authentifier") ?>" method="POST">
                 <div class="field">

@@ -1,0 +1,43 @@
+<?php
+
+namespace WebApp\Modele\DataObject;
+
+use WebApp\Modele\DataObject\builder\BuilderDepartement;
+use WebApp\Modele\DataObject\builder\BuilderUtilisateur;
+use WebApp\Modele\Repository\DepartementRepository;
+
+class AdminDepartement extends Utilisateur
+{
+
+    private ?Departement $departement = null;
+    readonly public string $nomDepartement;
+
+
+    public function __construct(BuilderDepartement $builder)
+    {
+        parent::__construct($builder);
+        $this->nomDepartement = $builder->getNomDepartement();
+    }
+
+    function getDetails(): array
+    {
+        try {
+            $departement = $this->getDepartement();
+        }catch (\Exception $e){
+            $departement = $this->nomDepartement;
+        }
+        return [
+            "departement" => $departement,
+        ];
+    }
+
+    /**
+     * @throws \Exception
+     */
+    public function getDepartement(): ?Departement {
+        if($this->departement == null){
+            $this->departement = (new DepartementRepository())->findByPrimaryKey($this->nomDepartement);
+        }
+        return $this->departement;
+    }
+}

@@ -70,7 +70,6 @@ class Routeur
 
         $section = explode("/", $path);
 
-
         $controlleurClass = 'WebApp\Controlleur\\'."Controleur".ucfirst($section[1]);
         $method = $section[2];
         if(!class_exists($controlleurClass)){
