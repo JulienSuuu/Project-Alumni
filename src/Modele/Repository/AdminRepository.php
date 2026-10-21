@@ -2,43 +2,65 @@
 
 namespace WebApp\Modele\Repository;
 
+use WebApp\Lib\UuidGenerator;
+use WebApp\Modele\DataObject\AdminSysteme;
 use WebApp\Modele\DataObject\Entity;
 
+/**
+ * @template-extends UtilisateurRepository<AdminSysteme>
+ */
 class AdminRepository extends UtilisateurRepository
 {
 
     protected function getChildEntityName(): string
     {
-        // TODO: Implement getChildEntityName() method.
+        return "administrateur";
     }
 
     protected function getChildColumns(): array
     {
-        // TODO: Implement getChildColumns() method.
+        return ["idadministrateur"];
     }
 
     protected function getChildMutableColumns(): array
     {
-        // TODO: Implement getChildMutableColumns() method.
+        return [];
     }
 
     protected function getJoinCondition(): string
     {
-        // TODO: Implement getJoinCondition() method.
+        return "p.id = c.idadministrateur";
     }
 
     protected function formatChildData(Entity $entity): array
     {
-        // TODO: Implement formatChildData() method.
+        return [];
     }
 
     protected function formatMutableChildData(Entity $entity): array
     {
-        // TODO: Implement formatMutableChildData() method.
+        return [];
     }
 
+    /**
+     * @param array $data
+     * @return AdminSysteme
+     */
     protected function create(array $data): Entity
     {
-        // TODO: Implement create() method.
+        return new AdminSysteme(
+            $data["parent_id"],
+            $data["nom"],
+            $data["prenom"],
+            $data["datenaissance"],
+            $data["email"],
+            $data["motdepasse"],
+            $data["roleutilisateur"],
+            $data['etatu'],
+            $data["nomusage"],
+            $data["numtelephone"],
+            $data["emailsecondaire"],
+            $data["photoprofil"]
+        );
     }
 }

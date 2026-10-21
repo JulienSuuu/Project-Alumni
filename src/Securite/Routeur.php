@@ -38,10 +38,14 @@ class Routeur
 
         $this->get("/candidature/formulaire", [ControleurCandidature::class, 'afficherFormulaire'], etats: [EtatUtilisateur::ATTENTE]);
         $this->post("/candidature/confirmer", [ControleurCandidature::class, 'envoyerCandidature'], etats: [EtatUtilisateur::ATTENTE]);
+        $this->get("/candidature/confirmation",  [ControleurCandidature::class, 'afficherConfirmation'], etats: [EtatUtilisateur::ATTENTE]);
+        $this->get("/candidature/suivie", [ControleurCandidature::class, 'suivre']);
         $this->get("/candidature/traiter", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 
 
         $this->get("/hub/index", [ControleurHub::class, 'afficherIndex'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
+        $this->get("/hub/me", [ControleurHub::class, 'me'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
+        $this->get("/hub/me/modifier", [ControleurHub::class, 'modifier'],roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF] );
         return $this;
     }
 

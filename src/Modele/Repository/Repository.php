@@ -45,6 +45,8 @@ abstract class Repository
 
         $rawColumns = $this->getMutableColumns();
 
+        if(empty($rawColumns)) return;
+
         $setClauses = array_map(function($col) {
             return "{$col} = :{$col}";
         }, $rawColumns);
@@ -83,7 +85,7 @@ abstract class Repository
      * @throws \Exception
      */
     function findByPrimaryKey(int|string $id) : Entity{
-        return $this->findByKey($this->getPrimaryKeyName(), $id);
+        return $this->findByKey($this->getPrimaryKeyName(), $id, "p");
     }
 
     /**

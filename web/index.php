@@ -5,7 +5,12 @@ $chargeurDeClasse = new \WebApp\Lib\Psr4AutoloaderClass(false);
 $chargeurDeClasse->register();
 $chargeurDeClasse->addNamespace('WebApp', __DIR__ . '/../src');
 
-session_start();
+session_start([
+    'cookie_lifetime' => 0,
+    'cookie_secure' => false,
+    'cookie_httponly' => true,
+    'cookie_samesite' => 'Lax',
+]);
 
 use WebApp\Securite\Routeur;
 use WebApp\Services\UrlService;

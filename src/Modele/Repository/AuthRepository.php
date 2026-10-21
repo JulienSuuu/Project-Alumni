@@ -11,7 +11,7 @@ class AuthRepository
      * @throws \Exception
      */
     function findAuthByEmail(string $email) : AuthDto {
-        $sql = 'SELECT id, email, motdepasse, roleutilisateur, etatu FROM utilisateur WHERE email = :email';
+        $sql = 'SELECT id, email, motdepasse, roleutilisateur, etatu, derniereconnexion FROM utilisateur WHERE email = :email';
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
         $statement->execute([':email' => $email]);
@@ -25,14 +25,24 @@ class AuthRepository
         return $this->create($row);
     }
 
-
-    function updateState(string|int $id, EtatUtilisateur $new) {
-        $sql = 'UPDATE utilisateur SET etatu = :etat WHERE id = :id';
+    /**
+     * @param int|string $id
+     * @throws \PDOException
+     * @return void
+     */
+    function updateDerniereConnexion(int|string $id){
+        $sql = 'UPDATE utilisateur SET derniereconnexion = :newDate WHERE id = :id';
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
-        $statement->execute(["etat" => $new->value, "id" => $id]);
+        $statement->execute([':newDate' => date('Y-m-d H:i:s'), ':id' => $id]);
     }
 
+    function updateState(int|string $id, EtatUtilisateur $state){
+        $sql = 'UPDATE utilisateur SET etatu = :statut WHERE id = :id';
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $statement = $pdo->prepare($sql);
+        $statement->execute([':statut' => $state->value, ':id' => $id]);
+    }
 
     function create(array $data) : AuthDto
     {
@@ -41,7 +51,8 @@ class AuthRepository
             $data['email'],
             $data['motdepasse'],
             $data['roleutilisateur'],
-            $data['etatu']
+            $data['etatu'],
+            $data['derniereconnexion']
         );
     }
 }

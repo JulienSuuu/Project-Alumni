@@ -51,7 +51,7 @@ abstract class Utilisateur implements Entity
      * @param string|null $photoprofil
      */
 	public function __construct(
-        int $id,
+        string $id,
         string $nom,
         string $prenom,
         string $dateNaissance,
@@ -185,12 +185,20 @@ abstract class Utilisateur implements Entity
 
     public function getPhotoprofil(): ?string
     {
-        return $this->photoprofil;
+        return $this->photoprofil ?? $this->getInitiales();
     }
 
     public function setPhotoprofil(?string $photoprofil): void
     {
         $this->photoprofil = $photoprofil;
+    }
+
+    public function getInitiales(): string
+    {
+        $nom = $this->getNom();
+        $prenom = $this->getPrenom();
+
+        return strtoupper(substr($prenom, 0, 1) . substr($nom, 0, 1));
     }
 
     public function updateSession(): void
@@ -208,4 +216,6 @@ abstract class Utilisateur implements Entity
             "etat" => $this->etat,
         ];
     }
+
+    abstract function getDetails() : array;
 }
