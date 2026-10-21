@@ -7,6 +7,7 @@ use Random\RandomException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\CandidatureDTO;
+use WebApp\Modele\DataObject\Parcours;
 use WebApp\Modele\Repository\CandidatureRepository;
 
 class CandidatureService
@@ -117,8 +118,8 @@ class CandidatureService
             $erreurs['numEtudiant'] = "Le numéro étudiant doit contenir exactement 8 chiffres.";
         }
 
-        $diplomesRef = self::getDiplomesParDepartement();
-        $parcoursRef = self::getParcoursParDiplome();
+        $diplomesRef = ParcoursService::getDiplomesParDepartement();
+        $parcoursRef = ParcoursService::getParcoursParDiplome();
 
         if (empty($donnees['departement']) || !isset($diplomesRef[$donnees['departement']])) {
             $erreurs['departement'] = "Veuillez sélectionner un département valide dans la liste.";
@@ -148,49 +149,11 @@ class CandidatureService
     }
 
 
-
     private static function getInstance() : CandidatureService {
         if(is_null(self::$instance)){
             self::$instance = new CandidatureService();
         }
         return self::$instance;
-    }
-
-
-    public static function getDiplomesParDepartement(): array
-    {
-        return [
-            'informatique' => [
-                'but_info' => 'BUT Informatique'
-            ],
-            'gea' => [
-                'but_gea' => 'BUT GEA'
-            ],
-            'tc' => [
-                'but_tc' => 'BUT Tech de Co'
-            ]
-        ];
-    }
-
-    public static function getParcoursParDiplome(): array
-    {
-        return [
-            'but_info' => [
-                'racdv' => "Réalisation d'applications : conception, développement, validation",
-                'agsor' => "Administration, gestion et sécurisation des réseaux",
-                'ismsi' => "Intégration de systèmes et management de la SI"
-            ],
-            'but_gea' => [
-                'gc2f' => "Gestion comptable, fiscale et financière",
-                'gema' => "Gestion, entrepreneuriat et management d'activité",
-                'gprh' => "Gestion et pilotage des ressources humaines"
-            ],
-            'but_tc' => [
-                'mdeb' => "Marketing digital, e-business et entrepreneuriat",
-                'biav' => "Business international : achat et vente",
-                'bdmrc' => "Business développement et relation client"
-            ]
-        ];
     }
 
 }

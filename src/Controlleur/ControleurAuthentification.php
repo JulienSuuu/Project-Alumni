@@ -97,7 +97,7 @@ class ControleurAuthentification extends Controleur
         }catch (Exception $e){
             $this->afficherVue('connexion/a2f.php', [
                 'titre' => 'Double Authentification - Alumni IUT',
-                'erreur' => "Une erreur technique est survenue. {$e->getMessage()}"
+                'erreur' => "Une erreur technique est survenue."
             ]);
         }
     }

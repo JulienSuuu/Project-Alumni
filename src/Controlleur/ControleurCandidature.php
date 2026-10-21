@@ -8,6 +8,7 @@ use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\CandidatureDTO;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Services\CandidatureService;
+use WebApp\Services\ParcoursService;
 use WebApp\Services\UrlService;
 
 class ControleurCandidature extends Controleur
@@ -31,8 +32,8 @@ class ControleurCandidature extends Controleur
     {
         $this->afficherVue('candidature/candidature.php', [
             'titre' => 'Candidature Spontanée',
-            'listeDiplomesJson' => json_encode(CandidatureService::getDiplomesParDepartement()),
-            'listeParcoursJson' => json_encode(CandidatureService::getParcoursParDiplome()),
+            'listeDiplomesJson' => json_encode(ParcoursService::getDiplomesParDepartement()),
+            'listeParcoursJson' => json_encode(ParcoursService::getParcoursParDiplome()),
             'erreurs' => $erreurs,
             'anciennesValeurs' => $anciennesValeurs
         ]);
