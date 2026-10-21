@@ -13,11 +13,12 @@ class AlumniRepository extends UtilisateurRepository
      * @param string $nom
      * @param string $prenom
      * @param string $dateNaissance
-     * @return ?Alumni
+     * @return ?array<string, string>
      */
-    public function findByNomPrenomDateNaissance(string $nom, string $prenom, string $dateNaissance): ?string
+    public function findByNomPrenomDateNaissance(string $nom, string $prenom, string $dateNaissance): ?array
     {
-        $sql = "SELECT email FROM utilisateur p JOIN alumni c ON {$this->getJoinCondition()} WHERE nom = :nom AND prenom = :prenom AND c.datenaissance = :datenaissance";
+        $sql = "SELECT p.email, p.etatu FROM utilisateur p JOIN alumni c ON {$this->getJoinCondition()} WHERE p.nom = :nom AND p.prenom = :prenom AND c.datenaissance = :datenaissance";
+
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
         $statement->execute([
@@ -27,11 +28,14 @@ class AlumniRepository extends UtilisateurRepository
         ]);
 
         $row = $statement->fetch();
-        if($row === false){
+        if ($row === false) {
             return null;
         }
 
-        return $row['email'];
+        /**
+         * @var array<string, string> $row
+         */
+        return $row;
     }
 
 
@@ -98,7 +102,7 @@ class AlumniRepository extends UtilisateurRepository
 
     protected function create(array $data): Entity
     {
-        return new BuilderAlumni()
+        return (new BuilderAlumni())
             ->setData($data)
             ->setNumEtudiant($data["numetudiant"])
             ->setLienlinkedin($data["lienlinkedin"])
