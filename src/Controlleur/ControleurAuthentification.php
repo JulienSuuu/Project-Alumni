@@ -10,12 +10,14 @@ use WebApp\Exceptions\SessionExpireeException;
 use WebApp\Modele\DataObject\AuthDto;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
+use WebApp\Modele\DataObject\Utilisateur;
 use WebApp\Modele\Repository\AuthRepository;
 use WebApp\Services\A2FService;
 use WebApp\Services\AuthService;
 use WebApp\Services\ConnexionService;
 use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
+use WebApp\Services\UtilisateurRepositoryService;
 
 class ControleurAuthentification extends Controleur
 {
@@ -161,5 +163,25 @@ class ControleurAuthentification extends Controleur
         $this->afficherVue('connexion/connexion.php', [
             'titre' => 'Connexion - Alumni IUT'
         ]);
+    }
+
+    public function afficherFormulaireChangementMDP() : void{
+        $id=null;
+        if(!isset($_SESSION['utilisateur'])){
+            $id=$_SESSION['utilisateur']['id'];
+        }
+        $_SESSION['utilisateur_en_attente']=$id;
+        $this->afficherVue('profils/FormulairechangementMDP.php', ['titre' => 'Changement de Mot De Passe', ]);
+    }
+
+    public function changerMdp(): void{
+        $nouveau=htmlspecialchars($_POST['nouveau']);
+
+        $utilisateur=$_SESSION['utilisateur'];
+        if(password_verify($ancien, $utilisateur->getMotDePasse())){
+
+        }
+
+        (new AuthService())->mettreAJourMDP($_SESSION['utilisateur'], $_POST['confirmation']);
     }
 }

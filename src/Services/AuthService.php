@@ -77,7 +77,7 @@ class AuthService
         }
     }
 
-    private function estFormatMotDePasseValide(string $password): bool
+    public function estFormatMotDePasseValide(string $password): bool
     {
         if (mb_strlen($password) < 12) {
             return false;
