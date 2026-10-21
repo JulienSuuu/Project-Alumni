@@ -24,8 +24,6 @@ abstract class Utilisateur implements Entity
 
     private ?string $photoprofil;
 
-    private ?DroitRGPD $droitRGPD;
-
 
     function hasRole(Role $role): bool
     {return $this->role === $role;}
@@ -162,14 +160,4 @@ abstract class Utilisateur implements Entity
     }
 
     abstract function getDetails() : array;
-
-    public function getDroitRGPD(): ?DroitRGPD
-    {
-        return $this->droitRGPD;
-    }
-
-    public function setDroitRGPD(?DroitRGPD $droitRGPD): void
-    {
-        $this->droitRGPD = $droitRGPD;
-    }
 }

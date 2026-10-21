@@ -35,12 +35,9 @@ class Routeur
         $this->get("/authentification/connexion", [ControleurAuthentification::class, 'afficherFormulaire']);
         $this->post("/authentification/authentifier", [ControleurAuthentification::class, 'authentifier']);
         $this->get("/authentification/deconnexion", [ControleurAuthentification::class, 'deconnexion'], etats: [EtatUtilisateur::ACTIF]);
-
-        $this->get("/authentification/a2f", [ControleurAuthentification::class, 'afficherA2F']);
-        $this->get("/authentification/a2f/renvoyer", [ControleurAuthentification::class, 'renvoyerA2F']);
-        $this->post("/authentification/a2f/valider", [ControleurAuthentification::class, 'verifierA2F']);
-
-        $this->post("/authentification/confirmer", [ControleurAuthentification::class, 'envoyerPreferences']);
+		$this->get("/authentification/a2f", [ControleurAuthentification::class, 'afficherA2F']);
+		$this->get("/authentification/a2f/renvoyer", [ControleurAuthentification::class, 'renvoyerA2F']);
+		$this->post("/authentification/a2f/valider", [ControleurAuthentification::class, 'verifierA2F']);
 
         $this->get("/candidature/formulaire", [ControleurCandidature::class, 'afficherFormulaire'], etats: [EtatUtilisateur::ATTENTE]);
         $this->post("/candidature/confirmer", [ControleurCandidature::class, 'envoyerCandidature'], etats: [EtatUtilisateur::ATTENTE]);
@@ -48,7 +45,10 @@ class Routeur
         $this->get("/candidature/suivie", [ControleurCandidature::class, 'suivre']);
         $this->get("/candidature/traiter", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 
-        $this->get("/hub/index", [ControleurHub::class, 'afficherIndex'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF, EtatUtilisateur::INVITE]);
+
+        $this->get("/hub/index", [ControleurHub::class, 'afficherIndex'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
+        $this->get("/hub/me", [ControleurHub::class, 'me'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
+        $this->get("/hub/me/modifier", [ControleurHub::class, 'modifier'],roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF] );
         return $this;
     }
 
@@ -69,8 +69,6 @@ class Routeur
         $path = $this->parseRouteUrl($url, $estConnecte);
 
         $section = explode("/", $path);
-
-        print_r($section);
 
         $controlleurClass = 'WebApp\Controlleur\\'."Controleur".ucfirst($section[1]);
         $method = $section[2];

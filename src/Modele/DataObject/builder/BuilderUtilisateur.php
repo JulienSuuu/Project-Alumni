@@ -3,7 +3,6 @@
 namespace WebApp\Modele\DataObject\builder;
 use DateTime;
 use WebApp\Lib\UuidGenerator;
-use WebApp\Modele\DataObject\DroitRGPD;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\Utilisateur;
@@ -22,7 +21,6 @@ abstract class BuilderUtilisateur
 
     private ?string $telephone;
     private ?string $photoprofil;
-    private ?DroitRGPD $droitRGPD;
 
     public function getId(): string
     {
@@ -69,11 +67,6 @@ abstract class BuilderUtilisateur
     public function getEtatUtilisateur(): EtatUtilisateur
     {
         return $this->etatUtilisateur;
-    }
-
-    public function getDroitRGPD(): ?DroitRGPD
-    {
-        return $this->droitRGPD;
     }
 
     private Role $role = Role::GUEST;
@@ -147,11 +140,6 @@ abstract class BuilderUtilisateur
     public function setEtatUtilisateur(string|EtatUtilisateur $etatUtilisateur): BuilderUtilisateur
     {$this->etatUtilisateur = EtatUtilisateur::tryFrom($etatUtilisateur) ?? $etatUtilisateur;return $this->self();}
 
-    public function setDroitRGPD(?DroitRGPD $droitRGPD): BuilderUtilisateur
-    {
-        $this->droitRGPD = $droitRGPD;
-        return $this->self();
-    }
 
     /**
      * @param array $data
@@ -167,8 +155,7 @@ abstract class BuilderUtilisateur
             ->setRole($data["roleutilisateur"])
             ->setEtatUtilisateur($data["etatu"])
             ->setTelephone($data["numtelephone"])
-            ->setPhotoprofil($data["photoprofil"])
-            ->setDroitRGPD($data["droitRGPD"]);
+            ->setPhotoprofil($data["photoprofil"]);
     }
 
 
