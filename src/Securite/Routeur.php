@@ -39,6 +39,8 @@ class Routeur
 		$this->get("/authentification/a2f/renvoyer", [ControleurAuthentification::class, 'renvoyerA2F']);
 		$this->post("/authentification/a2f/valider", [ControleurAuthentification::class, 'verifierA2F']);
 
+        $this->post("/authentification/confirmer", [ControleurAuthentification::class, 'envoyerPreferences']);
+
         $this->get("/candidature/formulaire", [ControleurCandidature::class, 'afficherFormulaire'], etats: [EtatUtilisateur::ATTENTE]);
         $this->post("/candidature/confirmer", [ControleurCandidature::class, 'envoyerCandidature'], etats: [EtatUtilisateur::ATTENTE]);
         $this->get("/candidature/confirmation",  [ControleurCandidature::class, 'afficherConfirmation'], etats: [EtatUtilisateur::ATTENTE]);
