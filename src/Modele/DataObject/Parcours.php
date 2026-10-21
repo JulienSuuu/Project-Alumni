@@ -3,10 +3,12 @@
 namespace WebApp\Modele\DataObject;
 
 use WebApp\Modele\Repository\DepartementRepository;
+use WebApp\Modele\Repository\DiplomeRepository;
 
 class Parcours implements Entity
 {
     private ?Departement $departement = null;
+    private ?Diplome $diplome = null;
 
     public function __construct(
        readonly public string $nomParcours,
@@ -24,5 +26,16 @@ class Parcours implements Entity
             $this->departement = (new DepartementRepository())->findByPrimaryKey($this->nomDepartement);
         }
         return $this->departement;
+    }
+
+    /**
+     * @throws \Exception
+     */
+    public function getDiplome(): Diplome{
+        if($this->diplome == null){
+            $this->diplome = (new DiplomeRepository())->findByPrimaryKey($this->diplomeParcours);
+        }
+
+        return $this->diplome;
     }
 }
