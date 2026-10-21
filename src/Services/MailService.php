@@ -2,6 +2,7 @@
 
 namespace WebApp\Services;
 
+use WebApp\Modele\DataObject\CandidatureDTO;
 use WebApp\Modele\Repository\A2FRepository;
 
 class MailService
@@ -18,15 +19,37 @@ class MailService
 
     public static function envoyerMailActivation(string $destinataire, string $token) : bool {
 
-
-
         return false;
     }
 
-    public static function envoyerMailSuivieConfirmation(string $destinataire, string $token) : bool {
+    public static function envoyerMailSuivieCandidature(CandidatureDTO $candidature, string $departement) : bool {
+        $sujet = "Suivi de votre candidature";
 
+        $baseUrl = UrlService::baseUrl();
+        $urlSuivi = $baseUrl . UrlService::generateUrl("candidature", "suivie", params: ["token" => $candidature->tokenAccess]);
 
-        return false;
+        $message = '
+    <div style="font-family: Arial, sans-serif; color: #333333; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #004085; margin-bottom: 20px;">Plateforme ALUMNI</h2>
+        
+        <p>Bonjour <strong>' . htmlspecialchars($candidature->prenomCandidat) . '</strong>,</p>
+        
+        <p>Vous avez déposé une candidature. Le département <strong>' . htmlspecialchars($departement) . '</strong> se chargera de valider votre demande.</p>
+        
+        <p>Vous pouvez suivre l\'état d\'avancement de votre dossier à tout moment en cliquant sur le lien ci-dessous :</p>
+        
+        <p style="margin: 30px 0;">
+            <a href="' . htmlspecialchars($urlSuivi) . '" target="_blank" style="background-color: #0056b3; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold;">Suivre ma candidature</a>
+        </p>
+        
+        <p style="font-size: 13px; color: #666666;">Conservez précieusement ce lien.</p>
+        
+        <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;">
+        
+        <p style="font-size: 14px; color: #333333;">Cordialement,<br><strong>L\'équipe PREA</strong></p>
+    </div>';
+
+        return self::envoyer($candidature->email, $sujet, $message);
     }
 
 

@@ -38,6 +38,8 @@ class Routeur
 
         $this->get("/candidature/formulaire", [ControleurCandidature::class, 'afficherFormulaire'], etats: [EtatUtilisateur::ATTENTE]);
         $this->post("/candidature/confirmer", [ControleurCandidature::class, 'envoyerCandidature'], etats: [EtatUtilisateur::ATTENTE]);
+        $this->get("/candidature/confirmation",  [ControleurCandidature::class, 'afficherConfirmation'], etats: [EtatUtilisateur::ATTENTE]);
+        $this->get("/candidature/suivie", [ControleurCandidature::class, 'suivre']);
         $this->get("/candidature/traiter", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
 
 
