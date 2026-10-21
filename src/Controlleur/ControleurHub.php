@@ -2,6 +2,8 @@
 
 namespace WebApp\Controlleur;
 
+use WebApp\Modele\DataObject\EtatUtilisateur;
+use WebApp\Modele\Repository\DroitsRGPDRepository;
 use WebApp\Services\UtilisateurRepositoryService;
 
 class ControleurHub extends Controleur
@@ -12,9 +14,27 @@ class ControleurHub extends Controleur
         return 'layout.php';
     }
 
-    function afficherIndex()
+    public function afficherIndex()
     {
-        $this->afficherVue("hub.php");
+        $utilisateur = $_SESSION['utilisateur'] ?? null;
+        $idUtilisateur = $utilisateur['id'] ?? null;
+
+        $estInvite = ($utilisateur['etat'] ?? null) === EtatUtilisateur::INVITE;
+        $motDePasseChange = $_SESSION['utilisateur']['mot_de_passe_change'] ?? true;
+        $aRempliRgpd = false;
+
+        if ($idUtilisateur) {
+            $aRempliRgpd = DroitsRGPDRepository::aSesDroits($idUtilisateur);
+        }
+
+        $afficherModal = $estInvite || !$aRempliRgpd || !$motDePasseChange;
+
+        $this->afficherVue("hub.php", [
+            'titre' => 'Hub Alumni',
+            'afficherModalPremiereConnexion' => $afficherModal,
+            'motDePasseChange' => $motDePasseChange,
+            'aRempliRgpd' => $aRempliRgpd
+        ]);
     }
 
 
