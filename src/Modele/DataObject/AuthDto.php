@@ -8,11 +8,11 @@ class AuthDto
     readonly public Role $role;
     readonly public \DateTime $derniereConnexion;
 
-    function __construct(readonly public string $id, readonly public string $email, readonly public ?string $password, string|Role $role, string|EtatUtilisateur $etat, string $derniereConnexion )
+    function __construct(readonly public string $id, readonly public string $email, readonly public ?string $password, string|Role $role, string|EtatUtilisateur $etat, string|null $derniereConnexion)
     {
         $this->etat = EtatUtilisateur::tryFrom($etat) ?? $etat;
         $this->role = Role::tryFrom($role) ?? $role;
-        $this->derniereConnexion = date_create($derniereConnexion);
+        $this->derniereConnexion = $derniereConnexion === null ? date_create() : date_create($derniereConnexion);
     }
 
     public function updateSession(): void
