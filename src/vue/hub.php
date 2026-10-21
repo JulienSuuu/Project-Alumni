@@ -13,7 +13,7 @@
                 <div class="box">
                     <h2 class="title is-5">2. Consentements RGPD</h2>
 
-                    <?php require __DIR__ . "/rgpd/formulaireDroitsRGPD.php"; ?>
+                    <?php require __DIR__ . "/connexion/formulaireDroitsRGPD.php"; ?>
                 </div>
             <?php endif; ?>
 
