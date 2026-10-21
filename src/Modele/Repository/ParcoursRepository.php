@@ -16,7 +16,7 @@ class ParcoursRepository extends Repository
      */
     protected function create(array $data): Entity
     {
-        return new Parcours($data["nomparcours"], $data["nomdepartement"], $data["diplomeparcours"]);
+        return new Parcours($data["nomparcours"], $data["nomdepartement"], $data["diplomeparcours"], $data["description"]);
     }
 
     protected function getEntityName(): string
@@ -31,12 +31,12 @@ class ParcoursRepository extends Repository
 
     protected function getColumns(): array
     {
-        return ["nomparcours", "nomdepartement", ];
+        return ["nomparcours", "nomdepartement", "diplomeparcours", "description" ];
     }
 
     protected function getMutableColumns(): array
     {
-        return ["nomdepartement", "diplomeparcours"];
+        return ["nomdepartement", "diplomeparcours", "diplomeparcours", "description"];
     }
 
     /**
@@ -58,6 +58,7 @@ class ParcoursRepository extends Repository
             "nomparcours" => $entity->nomParcours,
             "nomdepartement" => $entity->nomDepartement,
             "diplomeparcours" => $entity->diplomeParcours,
+            "description" => $entity->description
         ];
     }
 
@@ -66,6 +67,7 @@ class ParcoursRepository extends Repository
         return [
             "nomdepartement" => $entity->nomDepartement,
             "diplomeparcours" => $entity->diplomeParcours,
+            "description" => $entity->description
         ];
     }
 }
