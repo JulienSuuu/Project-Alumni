@@ -90,7 +90,7 @@ class A2FService
 
         $a2f = $_SESSION['a2f'] ?? null;
         $codeAttendu = $a2f['code'] ?? null;
-        $expiration = $a2f['expireAt'] ?? 0;
+        $expiration = strtotime($a2f['expireAt']) ?? 0;
 
         if (!$codeAttendu || time() > $expiration) {
             throw new CodeExpireException("Le code a expiré.");
