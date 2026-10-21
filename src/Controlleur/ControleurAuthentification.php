@@ -5,6 +5,7 @@ namespace WebApp\Controlleur;
 use Exception;
 use WebApp\Exceptions\CodeExpireException;
 use WebApp\Exceptions\CodeInvalideException;
+use WebApp\Exceptions\InactiviteException;
 use WebApp\Exceptions\InputException;
 use WebApp\Exceptions\SessionExpireeException;
 use WebApp\Modele\DataObject\AuthDto;
@@ -26,10 +27,12 @@ class ControleurAuthentification extends Controleur
 
         try {
             $auth = AuthService::verifier($login, $password);
+            AuthService::verifierDerniereConnexion($auth);
 
             match ($auth->etat) {
                 EtatUtilisateur::ARCHIVE => $this->gererArchivage($auth),
                 EtatUtilisateur::SUSPENDU => $this->gererSuspension($auth),
+                EtatUtilisateur::INACTIF => throw new InactiviteException("Compte inactif"),
                 default => null
             };
 
@@ -51,13 +54,17 @@ class ControleurAuthentification extends Controleur
                 exit();
             }
 
-            $connected = new AuthDto($auth->id, $auth->email, $auth->password, $auth->role->value, EtatUtilisateur::ACTIF->value);
-            ConnexionService::connect($connected);
+            ConnexionService::connect($auth);
 
             header("Location: " . UrlService::generateUrl("hub", "index"));
             exit();
 
-        } catch (Exception $e) {
+        }
+        catch (InactiviteException $e){
+            header("Location: " . UrlService::generateUrl("authentification", "reactivation"));
+            exit();
+        }
+        catch (Exception $e) {
             $this->afficherVue('connexion/connexion.php', [
                 'titre' => 'Connexion - Alumni IUT',
                 'erreur' => $e->getMessage(),
@@ -72,7 +79,7 @@ class ControleurAuthentification extends Controleur
 
             $infos = $_SESSION['utilisateur_a2f'];
 
-            $connected = new AuthDto($infos['id'], $infos['mail'], null ,$infos['role'], EtatUtilisateur::ACTIF->value);
+            $connected = new AuthDto($infos['id'], $infos['mail'], null ,$infos['role'], EtatUtilisateur::ACTIF->value, date("Y-m-d H:i:s"));
             ConnexionService::connect($connected);
 
             unset($_SESSION['utilisateur_a2f']);
