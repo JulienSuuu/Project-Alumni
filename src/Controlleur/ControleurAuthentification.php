@@ -17,7 +17,6 @@ use WebApp\Modele\Repository\DroitsRGPDRepository;
 use WebApp\Services\A2FService;
 use WebApp\Services\AuthService;
 use WebApp\Services\ConnexionService;
-use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
 
 class ControleurAuthentification extends Controleur

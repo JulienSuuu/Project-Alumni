@@ -1,7 +1,5 @@
-<?php
-/**
- * @var string $titre
- */
+<!-- Modale bloquante pour les utilisateurs INVITE -->
+/<?php
 ?>
 <div class="modal <?= (isset($afficherModalPremiereConnexion) && $afficherModalPremiereConnexion) ? 'is-active' : '' ?>">
     <div class="modal-background"></div>
