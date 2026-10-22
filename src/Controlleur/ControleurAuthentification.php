@@ -164,15 +164,22 @@ class ControleurAuthentification extends Controleur
     }
 
     public function changerMdp() : void{
-
-        $nouveauMdp=htmlspecialchars($_POST['nouveau']);
-        try {
-            AuthService::changerMdp($nouveauMdp);
-        }catch (CodeInvalideException $e){
-            $_SESSION['flash_erreur'] = $e->getMessage();
-        }catch(InputException $i){
-            $_SESSION['flash_erreur'] = $i->getMessage();
+        $confirmation=htmlspecialchars($_POST['confirmation']);
+        $nouveauMdp=htmlspecialchars($_POST['nouveauMotDePasse']);
+        if($confirmation==$nouveauMdp){
+            try {
+                AuthService::changerMdp($nouveauMdp);
+                $_SESSION['utilisateur']['mot_de_passe_change'] = true;
+            }catch (CodeInvalideException $e){
+                $_SESSION['flash_erreur'] = $e->getMessage();
+            }catch(InputException $i){
+                $_SESSION['flash_erreur'] = $i->getMessage();
+            }
         }
+        else{
+            header("Location: " . UrlService::generateUrl("hub", "index"));
+        }
+
     }
 
     public function envoyerPreferences(): void
