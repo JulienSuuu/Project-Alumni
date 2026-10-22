@@ -72,7 +72,7 @@ class ControleurAuthentification extends Controleur
 
             $infos = $_SESSION['utilisateur_a2f'];
 
-            $connected = new AuthDto($infos['id'], $infos['mail'], null ,$infos['role'], EtatUtilisateur::ACTIF->value);
+            $connected = new AuthDto($infos['id'], $infos['mail'], null ,$infos['role'], EtatUtilisateur::ACTIF->value, date("Y-m-d h:i:s"));
             ConnexionService::connect($connected);
 
             unset($_SESSION['utilisateur_a2f']);
