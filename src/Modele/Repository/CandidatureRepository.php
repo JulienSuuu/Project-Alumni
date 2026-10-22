@@ -30,13 +30,13 @@ class CandidatureRepository extends Repository
     protected function create(array $data): Entity
     {
         $etat = EtatCandidature::tryFrom($data['etat']) ?? EtatCandidature::ATTENTE;
-
+        $numetudiant = is_null($data["numetudiantcandidat"]) ? null : (int) $data["numetudiantcandidat"];
         return new CandidatureDTO(
             $data["nomcandidat"],
             $data["prenomcandidat"],
             $data["emailcandidat"],
             $data["datenaissancecandidat"],
-            $data["numetudiantcandidat"],
+            $numetudiant,
             $data["anneeobtentiondiplome"],
             $data["datedepot"],
             $data["datecloturation"],

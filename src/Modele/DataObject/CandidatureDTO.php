@@ -18,19 +18,19 @@ class CandidatureDTO implements Entity
     private ?Parcours $parcours = null;
 
     public function __construct(
-        readonly public string  $nomCandidat,
-        readonly public string  $prenomCandidat,
-        readonly string         $email,
-        string                  $dateNaissance,
-        readonly public int     $numEtudiant,
-        string                  $anneeObtention,
-        string                  $dateDepot,
-        ?string                 $dateCloturation,
-        readonly public string  $tokenAccess,
-        readonly public string  $diplome,
-        public readonly string $nomparcours,
-        private EtatCandidature $etat = EtatCandidature::ATTENTE,
-        readonly public ?int    $id = null
+        readonly public string           $nomCandidat,
+        readonly public string           $prenomCandidat,
+        readonly string                  $email,
+        string                           $dateNaissance,
+        readonly public int|string|null $numEtudiant,
+        string                           $anneeObtention,
+        string                           $dateDepot,
+        ?string                          $dateCloturation,
+        readonly public string           $tokenAccess,
+        readonly public string           $diplome,
+        public readonly string           $nomparcours,
+        private EtatCandidature          $etat = EtatCandidature::ATTENTE,
+        readonly public ?int             $id = null
     )
     {
         $this->dateNaissance = DateTime::createFromFormat('Y-m-d', $dateNaissance);
