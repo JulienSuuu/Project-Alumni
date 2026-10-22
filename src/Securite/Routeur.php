@@ -36,6 +36,7 @@ class Routeur
         $this->get("/authentification/connexion", [ControleurAuthentification::class, 'afficherFormulaire']);
         $this->post("/authentification/authentifier", [ControleurAuthentification::class, 'authentifier']);
         $this->get("/authentification/deconnexion", [ControleurAuthentification::class, 'deconnexion'], etats: [EtatUtilisateur::ACTIF]);
+        $this->post("/authentification/changementMDP", [ControleurAuthentification::class, 'changementMDP']);
 		$this->get("/authentification/a2f", [ControleurAuthentification::class, 'afficherA2F']);
 		$this->get("/authentification/a2f/renvoyer", [ControleurAuthentification::class, 'renvoyerA2F']);
 		$this->post("/authentification/a2f/valider", [ControleurAuthentification::class, 'verifierA2F']);
