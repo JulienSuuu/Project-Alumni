@@ -28,10 +28,23 @@ foreach ($profil->getDetails() as $libelle => $valeur) {
             <div class="media is-align-items-center">
                 <div class="media-left">
                     <figure class="image is-64x64">
-                        <span class="has-background-primary has-text-white is-flex is-justify-content-center is-align-items-center"
-                              style="width: 64px; height: 64px; border-radius: 50%; font-size: 1.5rem; font-weight: bold;">
-                            <?= htmlspecialchars($profil->getPhotoprofil(), ENT_QUOTES, 'UTF-8') ?>
-                        </span>
+                        <?php
+                        $photo = $profil->getPhotoprofil();
+                        $initiales = $profil->getInitiales();
+                        $aUnePhoto = !empty($photo) && $photo !== $initiales;
+                        ?>
+
+                        <?php if ($aUnePhoto): ?>
+                            <img class="is-rounded"
+                                 src="<?= htmlspecialchars($photo, ENT_QUOTES, 'UTF-8') ?>"
+                                 alt="Photo de profil"
+                                 style="width: 64px; height: 64px; object-fit: cover; border-radius: 50%;">
+                        <?php else: ?>
+                            <span class="has-background-primary has-text-white is-flex is-justify-content-center is-align-items-center"
+                                  style="width: 64px; height: 64px; border-radius: 50%; font-size: 1.5rem; font-weight: bold;">
+                                <?= htmlspecialchars($initiales, ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        <?php endif; ?>
                     </figure>
                 </div>
                 <div class="media-content">
