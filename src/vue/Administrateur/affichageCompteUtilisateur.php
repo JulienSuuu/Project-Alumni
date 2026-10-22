@@ -1,5 +1,5 @@
 <?php
-$login = $_GET['login'];
+$login = $_GET['0'];
 ?>
 <h1 class="title has-text-centered mb-5">Fiche de <?php echo($login)?></h1>
 <div class="box">

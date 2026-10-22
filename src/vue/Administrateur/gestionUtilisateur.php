@@ -1,3 +1,6 @@
+<?php
+use WebApp\Services\UrlService;
+?>
 <h1 class="title has-text-centered mb-5">Gestion des comptes</h1>
 <body class="is-flex">
     <ul id="listeUtilisateur" class="column is-fullheight">
@@ -23,6 +26,7 @@ function changementDePage(directionChangement){
     pageActuel+=directionChangement;
     afficherUser(pageActuel);
 }
+
 //fonction qui vide la liste, la rerempli et créée des boutons
 function afficherUser(page){
     userBalise.replaceChildren();
@@ -36,7 +40,9 @@ function afficherUser(page){
         nouvelUtilisateur.classList.add("columns","has-text-weight-bold","is-align-items-center","is-vcentered","is-size-5","mt-3");
         button.classList.add("button","is-size-4","ml-3");
         button.textContent=user;
-        button.onclick = function(){window.location.href = `controleurFrontal.php?action=afficherCompteUtilisateur&controleur=administrateur&login=${user}`}
+        button.onclick = function() {
+            window.location.href = `<?=UrlService::generateUrl("administrateur", "afficherCompteUtilisateur",["__USER__"])?>`.replace("__USER__", encodeURIComponent(user));
+        };
         nouvelUtilisateur.appendChild(button);
         userBalise.appendChild(nouvelUtilisateur);
     }
