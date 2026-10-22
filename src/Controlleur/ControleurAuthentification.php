@@ -5,18 +5,16 @@ namespace WebApp\Controlleur;
 use Exception;
 use WebApp\Exceptions\CodeExpireException;
 use WebApp\Exceptions\CodeInvalideException;
-use WebApp\Exceptions\InactiviteException;
 use WebApp\Exceptions\InputException;
 use WebApp\Exceptions\SessionExpireeException;
 use WebApp\Modele\DataObject\AuthDto;
-use WebApp\Modele\DataObject\DroitRGPD;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\Repository\AuthRepository;
-use WebApp\Modele\Repository\DroitsRGPDRepository;
 use WebApp\Services\A2FService;
 use WebApp\Services\AuthService;
 use WebApp\Services\ConnexionService;
+use WebApp\Services\CookieService;
 use WebApp\Services\UrlService;
 
 class ControleurAuthentification extends Controleur
@@ -28,21 +26,24 @@ class ControleurAuthentification extends Controleur
 
         try {
             $auth = AuthService::verifier($login, $password);
-            AuthService::verifierDerniereConnexion($auth);
 
             match ($auth->etat) {
                 EtatUtilisateur::ARCHIVE => $this->gererArchivage($auth),
                 EtatUtilisateur::SUSPENDU => $this->gererSuspension($auth),
-                EtatUtilisateur::INACTIF => throw new InactiviteException("Compte inactif"),
                 default => null
             };
+
+            if ($auth->etat === EtatUtilisateur::INVITE) {
+                $_SESSION['utilisateur_en_attente'] = $auth->id;
+                header("Location: " . UrlService::generateUrl("connexion", "securite"));
+                exit();
+            }
 
             if (!A2FService::verifierValidite($auth->id)) {
                 $_SESSION['utilisateur_a2f'] = [
                     'id' => $auth->id,
                     'mail' => $auth->email,
-                    'role' => $auth->role->value,
-                    'etat' => $auth->etat
+                    'role' => $auth->role->value
                 ];
                 A2FService::envoyerCodeA2F();
 
@@ -50,17 +51,13 @@ class ControleurAuthentification extends Controleur
                 exit();
             }
 
-            ConnexionService::connect($auth);
+            $connected = new AuthDto($auth->id, $auth->email, $auth->password, $auth->role->value, EtatUtilisateur::ACTIF->value, date("Y-m-d H:i:s"));
+            ConnexionService::connect($connected);
 
             header("Location: " . UrlService::generateUrl("hub", "index"));
             exit();
 
-        }
-        catch (InactiviteException $e){
-            header("Location: " . UrlService::generateUrl("authentification", "reactivation"));
-            exit();
-        }
-        catch (Exception $e) {
+        } catch (Exception $e) {
             $this->afficherVue('connexion/connexion.php', [
                 'titre' => 'Connexion - Alumni IUT',
                 'erreur' => $e->getMessage(),
@@ -74,10 +71,11 @@ class ControleurAuthentification extends Controleur
             A2FService::verifierA2F();
 
             $infos = $_SESSION['utilisateur_a2f'];
-            unset($_SESSION['utilisateur_a2f']);
 
-            $connected = new AuthDto($infos['id'], $infos['mail'], null, $infos['role'], $infos['etat']->value, date("Y-m-d H:i:s"));
+            $connected = new AuthDto($infos['id'], $infos['mail'], null ,$infos['role'], EtatUtilisateur::ACTIF->value, date("Y-m-d h:i:s"));
             ConnexionService::connect($connected);
+
+            unset($_SESSION['utilisateur_a2f']);
 
             header("Location: " . UrlService::generateUrl("hub", "index"));
             exit();
@@ -92,7 +90,7 @@ class ControleurAuthentification extends Controleur
         }catch (Exception $e){
             $this->afficherVue('connexion/a2f.php', [
                 'titre' => 'Double Authentification - Alumni IUT',
-                'erreur' => "Une erreur technique est survenue."
+                'erreur' => "Une erreur technique est survenue. {$e->getMessage()}"
             ]);
         }
     }
@@ -142,8 +140,16 @@ class ControleurAuthentification extends Controleur
         throw new Exception("Ce compte a été suspendu ou désactivé.");
     }
 
+    private function creerCookieRGPD(AuthDto $utilisateur): void
+    {
+        if (method_exists($utilisateur, 'getRGPD')) {
+            CookieService::enregistrer("token_RGPD", $utilisateur->getRGPD());
+        }
+    }
+
     public function afficherFormulaire(): void
     {
+
         if (!isset($_SESSION['utilisateur']) || $_SESSION['utilisateur']['role'] === Role::GUEST) {
             $_SESSION['utilisateur'] = [
                 'role' => Role::GUEST,
@@ -151,9 +157,22 @@ class ControleurAuthentification extends Controleur
             ];
         }
 
+
         $this->afficherVue('connexion/connexion.php', [
             'titre' => 'Connexion - Alumni IUT'
         ]);
+    }
+
+    public function changerMdp() : void{
+
+        $nouveauMdp=htmlspecialchars($_POST['nouveau']);
+        try {
+            AuthService::changerMdp($nouveauMdp);
+        }catch (CodeInvalideException $e){
+            $_SESSION['flash_erreur'] = $e->getMessage();
+        }catch(InputException $i){
+            $_SESSION['flash_erreur'] = $i->getMessage();
+        }
     }
 
     public function envoyerPreferences(): void
