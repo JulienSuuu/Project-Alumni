@@ -184,6 +184,7 @@ class ControleurAuthentification extends Controleur
             AuthService::changerMdp($nouveauMdp);
             $_SESSION['utilisateur']['mot_de_passe_change'] = true;
             header("Location: " . UrlService::generateUrl("hub", "index"));
+
             exit();
         } catch (CodeInvalideException | InputException $e) {
             $_SESSION['flash_erreur'] = $e->getMessage();
