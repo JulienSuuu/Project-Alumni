@@ -51,7 +51,7 @@ class ControleurAuthentification extends Controleur
                 exit();
             }
 
-            $connected = new AuthDto($auth->id, $auth->email, $auth->password, $auth->role->value, EtatUtilisateur::ACTIF->value);
+            $connected = new AuthDto($auth->id, $auth->email, $auth->password, $auth->role->value, EtatUtilisateur::ACTIF->value, date("Y-m-d H:i:s"));
             ConnexionService::connect($connected);
 
             header("Location: " . UrlService::generateUrl("hub", "index"));
