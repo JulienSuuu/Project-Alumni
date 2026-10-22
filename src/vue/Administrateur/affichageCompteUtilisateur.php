@@ -143,7 +143,7 @@ $estSuspendu = $profil->hasEtat(\WebApp\Modele\DataObject\EtatUtilisateur::SUSPE
         <?php endif; ?>
 
         <div class="is-flex is-justify-content-space-between is-align-items-center mt-5">
-            <a href="<?= UrlService::generateUrl("administrateur", "gestionUtilisateur") ?>" class="button is-light">
+            <a href="<?= UrlService::generateUrl("hub", "utilisateurs") ?>" class="button is-light">
                 Retour à la liste
             </a>
 
