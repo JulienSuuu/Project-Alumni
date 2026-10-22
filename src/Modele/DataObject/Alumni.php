@@ -57,12 +57,12 @@ class Alumni extends Utilisateur
 
 
 
-    public function getNumEtudiant(): int
+    public function getNumEtudiant(): ?int
     {
         return $this->numEtudiant;
     }
 
-    public function setNumEtudiant(int $numEtudiant): void
+    public function setNumEtudiant(?int $numEtudiant): void
     {
         $this->numEtudiant = $numEtudiant;
     }

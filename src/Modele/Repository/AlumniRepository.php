@@ -104,7 +104,7 @@ class AlumniRepository extends UtilisateurRepository
     {
         return (new BuilderAlumni())
             ->setData($data)
-            ->setNumEtudiant($data["numetudiant"])
+            ->setNumEtudiant( $data["numetudiant"] ?? null)
             ->setLienlinkedin($data["lienlinkedin"])
             ->setStatutActuel($data["statutactuel"])
             ->setDispomentorat($data["dispomentorat"] ?? false)

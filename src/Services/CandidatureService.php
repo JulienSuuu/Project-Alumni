@@ -97,13 +97,14 @@ class CandidatureService
         $parcours = $_POST['parcours'];
         $diplome = $_POST['diplome'];
         $dateDepot = date("Y-m-d");
+        $numetudiant = isset($data["numetudiant"]) ? (int) $data["numetudiant"] : null;
 
         return new CandidatureDTO(
             $data['nom'],
             $data['prenom'],
             $data['email'],
             $data['dateNaissance'],
-            $data['numEtudiant'],
+            $numetudiant,
             $data['anneeObtention'],
             $dateDepot,
             null,
