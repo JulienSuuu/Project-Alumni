@@ -115,8 +115,11 @@ class AuthService
         return $aMajuscule && $aMinuscule && $aChiffre && $aSpecial;
     }
 
-    private function verifierMotDePasse(AuthDto $utilisateur, string $motDePasse) : bool
+    private function verifierMotDePasse(AuthDto $utilisateur, string $motDePasse): bool
     {
+        if (MotDePasse::verifier($motDePasse, $utilisateur->password)) {
+            return true;
+        }
         return password_verify($motDePasse, $utilisateur->password);
     }
 

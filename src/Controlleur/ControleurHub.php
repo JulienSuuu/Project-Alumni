@@ -22,12 +22,12 @@ class ControleurHub extends Controleur
         $estInvite = ($utilisateur['etat'] ?? null) === EtatUtilisateur::INVITE;
         $motDePasseChange = $_SESSION['utilisateur']['mot_de_passe_change'] ?? true;
         $aRempliRgpd = false;
-
         if ($idUtilisateur) {
             $aRempliRgpd = DroitsRGPDRepository::aSesDroits($idUtilisateur);
         }
 
-        $afficherModal = $estInvite || !$aRempliRgpd || !$motDePasseChange;
+        // La modale ne s'affiche que s'il y a un mot de passe à changer ou le RGPD à remplir
+        $afficherModal = !$motDePasseChange || !$aRempliRgpd;
 
         $this->afficherVue("hub.php", [
             'titre' => 'Hub Alumni',
