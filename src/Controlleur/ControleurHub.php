@@ -20,7 +20,7 @@ class ControleurHub extends Controleur
         $idUtilisateur = $utilisateur['id'] ?? null;
 
         $estInvite = ($utilisateur['etat'] ?? null) === EtatUtilisateur::INVITE;
-        $motDePasseChange = $_SESSION['utilisateur']['mot_de_passe_change'] ?? true;
+        $motDePasseChange = $_SESSION['utilisateur']['mot_de_passe_change'] ?? !$estInvite;
         $aRempliRgpd = false;
         if ($idUtilisateur) {
             $aRempliRgpd = DroitsRGPDRepository::aSesDroits($idUtilisateur);
