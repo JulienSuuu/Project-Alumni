@@ -1,4 +1,5 @@
 <?php
+
 use WebApp\Services\UrlService;
 
 $dateMax = date('Y-m-d');
@@ -21,7 +22,12 @@ $anneeCourante = date('Y');
                 <div class="field">
                     <label class="label" for="nom">Nom</label>
                     <div class="control">
-                        <input class="input <?= isset($erreurs['nom']) ? 'is-danger' : '' ?>" type="text" id="nom" name="nom" placeholder="Votre nom" maxlength="50" pattern="^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$" title="Lettres, espaces, apostrophes et tirets simples uniquement (ex: Dupont, De Smet, D'Onofrio)" value="<?= htmlspecialchars($anciennesValeurs['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>                    </div>
+                        <input class="input <?= isset($erreurs['nom']) ? 'is-danger' : '' ?>" type="text" id="nom"
+                               name="nom" placeholder="Votre nom" maxlength="50"
+                               pattern="^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$"
+                               title="Lettres, espaces, apostrophes et tirets simples uniquement (ex: Dupont, De Smet, D'Onofrio)"
+                               value="<?= htmlspecialchars($anciennesValeurs['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               required></div>
                     <?php if (isset($erreurs['nom'])): ?>
                         <p class="help is-danger"><?= htmlspecialchars($erreurs['nom'], ENT_QUOTES, 'UTF-8') ?></p>
                     <?php endif; ?>
@@ -31,7 +37,12 @@ $anneeCourante = date('Y');
                 <div class="field">
                     <label class="label" for="prenom">Prénom</label>
                     <div class="control">
-                        <input class="input <?= isset($erreurs['prenom']) ? 'is-danger' : '' ?>" type="text" id="prenom" name="prenom" placeholder="Votre prénom" maxlength="50" pattern="^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$" title="Lettres, espaces, apostrophes et tirets simples uniquement (ex: Jean-Luc, Jean Luc)" value="<?= htmlspecialchars($anciennesValeurs['prenom'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>                    </div>
+                        <input class="input <?= isset($erreurs['prenom']) ? 'is-danger' : '' ?>" type="text" id="prenom"
+                               name="prenom" placeholder="Votre prénom" maxlength="50"
+                               pattern="^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$"
+                               title="Lettres, espaces, apostrophes et tirets simples uniquement (ex: Jean-Luc, Jean Luc)"
+                               value="<?= htmlspecialchars($anciennesValeurs['prenom'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               required></div>
                     <?php if (isset($erreurs['prenom'])): ?>
                         <p class="help is-danger"><?= htmlspecialchars($erreurs['prenom'], ENT_QUOTES, 'UTF-8') ?></p>
                     <?php endif; ?>
@@ -44,7 +55,10 @@ $anneeCourante = date('Y');
                 <div class="field">
                     <label class="label" for="email">Adresse email</label>
                     <div class="control has-icons-left">
-                        <input class="input <?= isset($erreurs['email']) ? 'is-danger' : '' ?>" type="email" id="email" name="email" placeholder="exemple@etu.umontpellier.fr" maxlength="254" value="<?= htmlspecialchars($anciennesValeurs['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                        <input class="input <?= isset($erreurs['email']) ? 'is-danger' : '' ?>" type="email" id="email"
+                               name="email" placeholder="exemple@etu.umontpellier.fr" maxlength="254"
+                               value="<?= htmlspecialchars($anciennesValeurs['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               required>
                         <span class="icon is-small is-left">
                             <i class="fas fa-envelope"></i>
                         </span>
@@ -58,7 +72,10 @@ $anneeCourante = date('Y');
                 <div class="field">
                     <label class="label" for="dateNaissance">Date de naissance</label>
                     <div class="control has-icons-left">
-                        <input class="input <?= isset($erreurs['dateNaissance']) ? 'is-danger' : '' ?>" type="date" id="dateNaissance" name="dateNaissance" min="<?= $dateMin ?>" max="<?= $dateMax ?>" value="<?= htmlspecialchars($anciennesValeurs['dateNaissance'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                        <input class="input <?= isset($erreurs['dateNaissance']) ? 'is-danger' : '' ?>" type="date"
+                               id="dateNaissance" name="dateNaissance" min="<?= $dateMin ?>" max="<?= $dateMax ?>"
+                               value="<?= htmlspecialchars($anciennesValeurs['dateNaissance'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               required>
                         <span class="icon is-small is-left">
                             <i class="fas fa-calendar"></i>
                         </span>
@@ -78,9 +95,15 @@ $anneeCourante = date('Y');
                         <div class="select is-fullwidth <?= isset($erreurs['departement']) ? 'is-danger' : '' ?>">
                             <select name="departement" id="departement" required>
                                 <option value="">Sélectionnez votre département</option>
-                                <option value="informatique" <?= (($anciennesValeurs['departement'] ?? '') === 'informatique') ? 'selected' : '' ?>>Informatique</option>
-                                <option value="gea" <?= (($anciennesValeurs['departement'] ?? '') === 'gea') ? 'selected' : '' ?>>GEA</option>
-                                <option value="tc" <?= (($anciennesValeurs['departement'] ?? '') === 'tc') ? 'selected' : '' ?>>TC</option>
+                                <option value="informatique" <?= (($anciennesValeurs['departement'] ?? '') === 'informatique') ? 'selected' : '' ?>>
+                                    Informatique
+                                </option>
+                                <option value="gea" <?= (($anciennesValeurs['departement'] ?? '') === 'gea') ? 'selected' : '' ?>>
+                                    GEA
+                                </option>
+                                <option value="tc" <?= (($anciennesValeurs['departement'] ?? '') === 'tc') ? 'selected' : '' ?>>
+                                    TC
+                                </option>
                             </select>
                         </div>
                         <span class="icon is-small is-left">
@@ -96,7 +119,10 @@ $anneeCourante = date('Y');
                 <div class="field">
                     <label class="label" for="numEtudiant">Numéro étudiant (facultatif)</label>
                     <div class="control has-icons-left">
-                        <input class="input <?= isset($erreurs['numEtudiant']) ? 'is-danger' : '' ?>" type="text" name="numEtudiant" id="numEtudiant" placeholder="Ex: 22100000" pattern="\d{8}" minlength="8" maxlength="8" title="Veuillez saisir exactement 8 chiffres" value="<?= htmlspecialchars($anciennesValeurs['numEtudiant'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                        <input class="input <?= isset($erreurs['numEtudiant']) ? 'is-danger' : '' ?>" type="text"
+                               name="numEtudiant" id="numEtudiant" placeholder="Ex: 22100000" pattern="\d{8}"
+                               minlength="8" maxlength="8" title="Veuillez saisir exactement 8 chiffres"
+                               value="<?= htmlspecialchars($anciennesValeurs['numEtudiant'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                         <span class="icon is-small is-left">
                             <i class="fas fa-id-card"></i>
                         </span>
@@ -152,7 +178,11 @@ $anneeCourante = date('Y');
                 <div class="field">
                     <label class="label" for="anneeObtention">Année d'obtention</label>
                     <div class="control has-icons-left">
-                        <input class="input <?= isset($erreurs['anneeObtention']) ? 'is-danger' : '' ?>" type="number" id="anneeObtention" name="anneeObtention" min="1968" max="<?= $anneeCourante ?>" placeholder="<?= $anneeCourante ?>" value="<?= htmlspecialchars($anciennesValeurs['anneeObtention'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                        <input class="input <?= isset($erreurs['anneeObtention']) ? 'is-danger' : '' ?>" type="number"
+                               id="anneeObtention" name="anneeObtention" min="1968" max="<?= $anneeCourante ?>"
+                               placeholder="<?= $anneeCourante ?>"
+                               value="<?= htmlspecialchars($anciennesValeurs['anneeObtention'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               required>
                         <span class="icon is-small is-left">
                             <i class="fas fa-history"></i>
                         </span>
@@ -176,7 +206,7 @@ $anneeCourante = date('Y');
     <script>
         const champNumEtudiant = document.getElementById('numEtudiant');
         if (champNumEtudiant) {
-            champNumEtudiant.addEventListener('input', function() {
+            champNumEtudiant.addEventListener('input', function () {
                 this.value = this.value.replace(/[^0-9]/g, '');
             });
         }
@@ -233,11 +263,11 @@ $anneeCourante = date('Y');
         }
 
         if (departementSelect && diplomeSelect && parcoursSelect && conteneurParcours) {
-            departementSelect.addEventListener('change', function() {
+            departementSelect.addEventListener('change', function () {
                 chargerDiplomes(this.value);
             });
 
-            diplomeSelect.addEventListener('change', function() {
+            diplomeSelect.addEventListener('change', function () {
                 chargerParcours(this.value);
             });
 

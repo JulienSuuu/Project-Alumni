@@ -86,6 +86,7 @@ class ControleurCandidature extends Controleur
             $_SESSION['candidature_soumise'] = true;
             header('Location: '. UrlService::generateUrl("candidature", "confirmation"));
         }
+
         catch (DoubleInscriptionException|ArchiveException $e) {
             $_SESSION['flash_erreur'] = $e->getMessage();
             header("Location: " . UrlService::generateUrl("authentification", "connexion"));

@@ -127,7 +127,7 @@ abstract class Utilisateur implements Entity
 
     public function getPhotoprofil(): ?string
     {
-        return $this->photoprofil ?? $this->getInitiales();
+        return $this->photoprofil;
     }
 
     public function setPhotoprofil(?string $photoprofil): void
