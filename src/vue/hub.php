@@ -1,7 +1,22 @@
-<?php
-/**
- * @var string $titre
- */
+<!-- Modale bloquante pour les utilisateurs INVITE -->
+/<?php
 ?>
-<div class="button is-danger"> <a class="has-text-danger-light" href="<?= \WebApp\Services\UrlService::generateUrl("authentification", "deconnexion")?>">Se Déconnecter</a></div>
-<div class="button is-info"><a href="<?= \WebApp\Services\UrlService::generateUrl("hub", "me")?>" >Mon profil</a> </div>
+<div class="modal <?= (isset($afficherModalPremiereConnexion) && $afficherModalPremiereConnexion) ? 'is-active' : '' ?>">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">Configuration initiale de votre compte</p>
+        </header>
+        <section class="modal-card-body">
+
+            <?php if (isset($aRempliRgpd) && !$aRempliRgpd): ?>
+                <div class="box">
+                    <h2 class="title is-5">2. Consentements RGPD</h2>
+
+                    <?php require __DIR__ . "/connexion/formulaireDroitsRGPD.php"; ?>
+                </div>
+            <?php endif; ?>
+
+        </section>
+    </div>
+</div>
