@@ -8,9 +8,11 @@ use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Exceptions\InputException;
 use WebApp\Exceptions\SessionExpireeException;
 use WebApp\Modele\DataObject\AuthDto;
+use WebApp\Modele\DataObject\DroitRGPD;
 use WebApp\Modele\DataObject\EtatUtilisateur;
 use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\Repository\AuthRepository;
+use WebApp\Modele\Repository\DroitsRGPDRepository;
 use WebApp\Services\A2FService;
 use WebApp\Services\AuthService;
 use WebApp\Services\ConnexionService;
@@ -34,8 +36,10 @@ class ControleurAuthentification extends Controleur
             };
 
             if ($auth->etat === EtatUtilisateur::INVITE) {
-                $_SESSION['utilisateur_en_attente'] = $auth->id;
-                header("Location: " . UrlService::generateUrl("connexion", "securite"));
+                $connected = new AuthDto($auth->id, $auth->email, $auth->password, $auth->role->value, EtatUtilisateur::INVITE->value, date("Y-m-d H:i:s"));
+                ConnexionService::connect($connected);
+                $_SESSION['utilisateur']['mot_de_passe_change'] = false;
+                header("Location: " . UrlService::generateUrl("hub", "index"));
                 exit();
             }
 
@@ -65,6 +69,8 @@ class ControleurAuthentification extends Controleur
             ]);
         }
     }
+
+
 
     function verifierA2F(): void {
         try {
@@ -163,23 +169,31 @@ class ControleurAuthentification extends Controleur
         ]);
     }
 
-    public function changerMdp() : void{
-        $confirmation=htmlspecialchars($_POST['confirmation']);
-        $nouveauMdp=htmlspecialchars($_POST['nouveauMotDePasse']);
-        if($confirmation==$nouveauMdp){
-            try {
-                AuthService::changerMdp($nouveauMdp);
-                $_SESSION['utilisateur']['mot_de_passe_change'] = true;
-            }catch (CodeInvalideException $e){
-                $_SESSION['flash_erreur'] = $e->getMessage();
-            }catch(InputException $i){
-                $_SESSION['flash_erreur'] = $i->getMessage();
-            }
-        }
-        else{
+    public function changerMdp(): void
+    {
+        $nouveauMdp = trim($_POST['nouveauMotDePasse'] ?? $_POST['nouveau'] ?? '');
+        $confirmation = trim($_POST['confirmation'] ?? '');
+
+        if (!empty($confirmation) && $nouveauMdp !== $confirmation) {
+            $_SESSION['flash_erreur'] = "Les deux mots de passe ne correspondent pas.";
             header("Location: " . UrlService::generateUrl("hub", "index"));
+            exit();
         }
 
+        try {
+            AuthService::changerMdp($nouveauMdp);
+            $_SESSION['utilisateur']['mot_de_passe_change'] = true;
+            header("Location: " . UrlService::generateUrl("hub", "index"));
+            exit();
+        } catch (CodeInvalideException | InputException $e) {
+            $_SESSION['flash_erreur'] = $e->getMessage();
+            header("Location: " . UrlService::generateUrl("hub", "index"));
+            exit();
+        } catch (\Exception $e) {
+            $_SESSION['flash_erreur'] = "Une erreur est survenue lors du changement de mot de passe.";
+            header("Location: " . UrlService::generateUrl("hub", "index"));
+            exit();
+        }
     }
 
     public function envoyerPreferences(): void

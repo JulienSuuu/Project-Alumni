@@ -13,14 +13,21 @@ use WebApp\Services\UrlService;
     <div class="modal-background"></div>
     <div class="modal-card">
         <header class="modal-card-head">
-            <p class="modal-card-title">Configuration initiale de votre compte</p>
+            <p class="modal-card-title">
+                <?= (!$motDePasseChange) ? 'Sécurité : Nouveau mot de passe' : 'Configuration initiale : Consentements RGPD' ?>
+            </p>
         </header>
         <section class="modal-card-body">
-            <?php if (isset($aRempliRgpd) && !$aRempliRgpd): ?>
+            <?php if (!$motDePasseChange): ?>
                 <div class="box">
-                    <h2 class="title is-5">Consentements RGPD</h2>
-                    <?php require __DIR__ . "/connexion/formulaireDroitsRGPD.php"; ?>
+                    <h2 class="title is-5">Veuillez définir votre mot de passe définitif</h2>
+                    <p class="subtitle is-6 has-text-grey mb-4">
+                        Pour des raisons de sécurité, vous devez modifier votre mot de passe temporaire avant d'accéder au portail.
+                    </p>
+                    <?php require __DIR__ . "/connexion/changementMDP.php"; ?>
                 </div>
+            <?php elseif (!$aRempliRgpd): ?>
+                <?php require __DIR__ . "/connexion/formulaireDroitsRGPD.php"; ?>
             <?php endif; ?>
         </section>
     </div>

@@ -170,7 +170,7 @@ class AuthService
     }
 
     public static function changerMdp(String $nouveau): void{
-        $utilisateur=$_SESSION['utilisateur_en_attente'];
+        $utilisateur = $_SESSION['utilisateur']['id'] ?? $_SESSION['utilisateur_en_attente'] ?? null;
         if(empty($nouveau)){
             throw new InputException("Renseignez le nouveau mot de passe.");
         }
