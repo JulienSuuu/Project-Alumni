@@ -2,33 +2,22 @@
 use WebApp\Services\UrlService;
 ?>
 <div class="box">
-    <form action="<?= UrlService::generateUrl("connexion", "changementMDP") ?>" method="POST">
+    <form action="<?= UrlService::generateUrl("authentification", "motdepasse/confirmer") ?>" method="POST">
 
         <div class = "field">
             <label class="label" for="nouveauMotDePasse">nouveau mot de passe</label>
-            <input class="input" id="nouveauMotDePasse" name="nouveauMotDePasse"> <input>
+            <input class="input" id="nouveauMotDePasse" name="nouveauMotDePasse">
         </div>
 
         <div class = "field">
             <label class="label" for="confirmation">Confirmation</label>
-            <input class="input" id="confirmation" name="nouveauMotDePasse"> <input>
+            <input class="input" id="confirmation" name="nouveauMotDePasse">
         </div>
 
         <div class="control">
-            <button class="button is-primary is-fullwidth" type="submit">
+            <button class="button is-primary is-fullwidth">
                 Changer de mot de passe
             </button>
         </div>
     </form>
 </div>
-
-<script>
-function changerMotDePasse(){
-    let textNouveauMDP = document.getElementById("nouveauMotDePasse").value;
-    let textConfirmation = document.getElementById("confirmation").value;
-    if(textConfirmation!==textNouveauMDP){
-        let textErreur = document.createElement("div");
-        textErreur.textContent = "Les mots de passe ne correspondent pas.";
-    }
-}
-</script>
