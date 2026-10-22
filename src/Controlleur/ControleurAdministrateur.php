@@ -13,8 +13,6 @@ class ControleurAdministrateur extends Controleur
         self::afficherVue('Administrateur/affichageCompteUtilisateur.php',[
             'titre' => 'Compte d\'utilisateur',
         ]);
-        /*"titre" => "Candidature envoyée",
-                "candidature" => $candidature*/
     }
 
     public function gestionUtilisateur(): void
