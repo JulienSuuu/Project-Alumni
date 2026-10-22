@@ -9,7 +9,7 @@ class ControleurHub extends Controleur
 
     protected function getLayout(): string
     {
-        return 'layout.php';
+        return 'layoutHub.php';
     }
 
     function afficherIndex()
