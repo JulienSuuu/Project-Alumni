@@ -1,5 +1,4 @@
 <?php
-use WebApp\Modele\DataObject\Alumni;
 use WebApp\Modele\DataObject\Utilisateur;
 use WebApp\Services\UrlService;
 
@@ -7,16 +6,30 @@ use WebApp\Services\UrlService;
  * @var Utilisateur $profil
  * @var string $titre
  */
+
+// Séparation des détails textuels et des disponibilités (booléens)
+$champsTexte = [];
+$disponibilites = [];
+
+foreach ($profil->getDetails() as $libelle => $valeur) {
+    if (is_bool($valeur)) {
+        $disponibilites[$libelle] = $valeur;
+    } else {
+        $champsTexte[$libelle] = $valeur;
+    }
+}
 ?>
 
 <div class="columns is-centered">
     <div class="column is-10-desktop">
+
+        <!-- En-tête : Avatar, Nom, Rôle et État -->
         <div class="box mb-5">
             <div class="media is-align-items-center">
                 <div class="media-left">
                     <figure class="image is-64x64">
                         <span class="has-background-primary has-text-white is-flex is-justify-content-center is-align-items-center"
-                                style="width: 64px; height: 64px; border-radius: 50%; font-size: 1.5rem; font-weight: bold;">
+                              style="width: 64px; height: 64px; border-radius: 50%; font-size: 1.5rem; font-weight: bold;">
                             <?= htmlspecialchars($profil->getPhotoprofil(), ENT_QUOTES, 'UTF-8') ?>
                         </span>
                     </figure>
@@ -42,6 +55,7 @@ use WebApp\Services\UrlService;
             </div>
         </div>
 
+        <!-- Informations générales du compte -->
         <div class="box mb-5">
             <h2 class="title is-5 mb-4">
                 <span class="icon mr-2 has-text-primary"><i class="fas fa-user-circle"></i></span>
@@ -49,78 +63,82 @@ use WebApp\Services\UrlService;
             </h2>
             <div class="columns is-multiline">
                 <div class="column is-half">
-                    <p class="heading has-text-grey">Identifiant</p>
+                    <p class="heading has-text-grey">Identifiant interne</p>
                     <p class="is-size-6 has-text-weight-semibold">#<?= htmlspecialchars((string)$profil->id, ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
                 <div class="column is-half">
-                    <p class="heading has-text-grey">Email universitaire</p>
-                    <p class="is-size-6"><?= htmlspecialchars($profil->getEmail(), ENT_QUOTES, 'UTF-8') ?></p>
-                </div>
-                <div class="column is-half">
-                    <p class="heading has-text-grey">Nom</p>
-                    <p class="is-size-6"><?= htmlspecialchars($profil->getNom(), ENT_QUOTES, 'UTF-8') ?></p>
-                </div>
-                <div class="column is-half">
-                    <p class="heading has-text-grey">Prénom</p>
-                    <p class="is-size-6"><?= htmlspecialchars($profil->getPrenom(), ENT_QUOTES, 'UTF-8') ?></p>
+                    <p class="heading has-text-grey">Numéro de téléphone</p>
+                    <p class="is-size-6">
+                        <?= $profil->getNumeroTelephone()
+                                ? htmlspecialchars($profil->getNumeroTelephone(), ENT_QUOTES, 'UTF-8')
+                                : '<span class="has-text-grey-light">Non renseigné</span>' ?>
+                    </p>
                 </div>
             </div>
         </div>
 
-        <?php if ($profil instanceof Alumni): ?>
+        <!-- Bloc 1 : Détails textuels du profil -->
+        <?php if (!empty($champsTexte)): ?>
             <div class="box mb-5">
                 <h2 class="title is-5 mb-4">
-                    <span class="icon mr-2 has-text-info"><i class="fas fa-graduation-cap"></i></span>
-                    Parcours Alumni
+                    <span class="icon mr-2 has-text-info"><i class="fas fa-briefcase"></i></span>
+                    Détails du parcours
                 </h2>
                 <div class="columns is-multiline">
-                    <div class="column is-half">
-                        <p class="heading has-text-grey">Numéro étudiant</p>
-                        <p class="is-size-6"><?= $profil->getNumEtudiant() ?: 'Non renseigné' ?></p>
-                    </div>
-                    <div class="column is-half">
-                        <p class="heading has-text-grey">Statut actuel</p>
-                        <p class="is-size-6"><?= htmlspecialchars($profil->getStatutActuel() ?? 'Non renseigné', ENT_QUOTES, 'UTF-8') ?></p>
-                    </div>
-                    <div class="column is-half">
-                        <p class="heading has-text-grey">LinkedIn</p>
-                        <p class="is-size-6">
-                            <?php if ($profil->getLienLinkedin()): ?>
-                                <a href="<?= htmlspecialchars($profil->getLienLinkedin(), ENT_QUOTES, 'UTF-8') ?>" target="_blank" class="button is-small is-link is-light">
-                                    <span class="icon"><i class="fab fa-linkedin"></i></span>
-                                    <span>Voir le profil</span>
-                                </a>
+                    <?php foreach ($champsTexte as $libelle => $valeur): ?>
+                        <div class="column is-half">
+                            <p class="heading has-text-grey"><?= htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') ?></p>
+
+                            <?php if (!empty($valeur) && filter_var($valeur, FILTER_VALIDATE_URL)): ?>
+                                <p class="is-size-6">
+                                    <a href="<?= htmlspecialchars($valeur, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="button is-small is-link is-light">
+                                        <span class="icon"><i class="fab fa-linkedin"></i></span>
+                                        <span>Consulter le lien</span>
+                                    </a>
+                                </p>
                             <?php else: ?>
-                                <span class="has-text-grey-light">Non renseigné</span>
+                                <p class="is-size-6">
+                                    <?= !empty($valeur)
+                                            ? htmlspecialchars((string)$valeur, ENT_QUOTES, 'UTF-8')
+                                            : '<span class="has-text-grey-light">Non renseigné</span>' ?>
+                                </p>
                             <?php endif; ?>
-                        </p>
-                    </div>
-                    <div class="column is-half">
-                        <p class="heading has-text-grey">Email secondaire</p>
-                        <p class="is-size-6"><?= htmlspecialchars($profil->getEmailSecondaire() ?? 'Non renseigné', ENT_QUOTES, 'UTF-8') ?></p>
-                    </div>
-                </div>
-
-                <hr>
-
-                <h3 class="title is-6 mb-3">Disponibilités pour les étudiants :</h3>
-                <div class="tags are-medium">
-                    <?php if ($profil->isDispoMentorat()): ?>
-                        <span class="tag is-success is-light"><i class="fas fa-check mr-1"></i> Mentorat</span>
-                    <?php endif; ?>
-                    <?php if ($profil->isDispoTemoignage()): ?>
-                        <span class="tag is-success is-light"><i class="fas fa-check mr-1"></i> Témoignage</span>
-                    <?php endif; ?>
-                    <?php if ($profil->isDispoJury()): ?>
-                        <span class="tag is-success is-light"><i class="fas fa-check mr-1"></i> Participation à des jurys</span>
-                    <?php endif; ?>
-                    <?php if ($profil->isDispoRecrutement()): ?>
-                        <span class="tag is-success is-light"><i class="fas fa-check mr-1"></i> Recrutement de stagiaires</span>
-                    <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
             </div>
         <?php endif; ?>
 
+        <!-- Bloc 2 : Disponibilités auprès des étudiants (booléens) -->
+        <?php if (!empty($disponibilites)): ?>
+            <div class="box mb-5">
+                <h2 class="title is-5 mb-4">
+                    <span class="icon mr-2 has-text-warning"><i class="fas fa-handshake"></i></span>
+                    Disponibilités
+                </h2>
+                <div class="columns is-multiline">
+                    <?php foreach ($disponibilites as $libelle => $actif): ?>
+                        <div class="column is-half">
+                            <div class="is-flex is-align-items-center">
+                                <?php if ($actif): ?>
+                                    <span class="tag is-success is-light mr-2">
+                                        <i class="fas fa-check"></i>
+                                    </span>
+                                    <span class="has-text-weight-medium"><?= htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') ?></span>
+                                <?php else: ?>
+                                    <span class="tag is-light has-text-grey mr-2">
+                                        <i class="fas fa-times"></i>
+                                    </span>
+                                    <span class="has-text-grey"><?= htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') ?></span>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <!-- Actions -->
         <div class="field is-grouped is-grouped-right mt-5">
             <p class="control">
                 <a href="<?= UrlService::generateUrl("hub", "index") ?>" class="button is-light">

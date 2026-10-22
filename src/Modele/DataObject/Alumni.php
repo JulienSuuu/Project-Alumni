@@ -39,9 +39,19 @@ class Alumni extends Utilisateur
     }
 
 
-    function getDetails(): array
+    public function getDetails(): array
     {
-        return [];
+        return [
+            'Numéro étudiant' => $this->numEtudiant,
+            'Statut professionnel' => $this->statutActuel,
+            'Profil LinkedIn' => $this->lienLinkedin,
+            'Email secondaire' => $this->emailSecondaire,
+            'Date de naissance' => $this->dateNaissance?->format('d/m/Y'),
+            'Mentorat' => $this->dispoMentorat,
+            'Témoignage' => $this->dispoTemoignage,
+            'Participation à des jurys' => $this->dispoJury,
+            'Recrutement de stagiaires' => $this->dispoRecrutement,
+        ];
     }
 
 
