@@ -3,8 +3,10 @@
 namespace WebApp\Modele\Repository;
 
 use Exception;
+use PDO;
 use PDOException;
 use WebApp\Modele\DataObject\Entity;
+use WebApp\Modele\DataObject\Role;
 use WebApp\Modele\DataObject\Utilisateur;
 
 /**
@@ -33,6 +35,48 @@ abstract class UtilisateurRepository extends JoinableRepository
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute($values);
 	}
+
+    /**
+     * @param int $page
+     * @param string $id
+     * @param int $parPage
+     * @return array
+     */
+    public static function getPage(int $page, string $id, int $parPage = 10): array
+    {
+        $offset = ($page - 1) * $parPage;
+
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+
+        $sql = "SELECT * FROM utilisateur where id != :id LIMIT :parPage OFFSET :offset";
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $id);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function getTotalUtilisateurs(): int
+    {
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $stmt = $pdo->query("SELECT COUNT(*) FROM utilisateur");
+        return (int) $stmt->fetchColumn();
+    }
+
+
+    public static function findRole(string $id) : Role {
+        $sql = "SELECT roleutilisateur FROM utilisateur WHERE id = :id";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement->execute(['id' => $id]);
+        $value = $pdoStatement->fetch(PDO::FETCH_ASSOC);
+        return Role::tryFrom($value["roleutilisateur"]);
+    }
+
+
 
     /**
      * @return E
