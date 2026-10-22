@@ -181,4 +181,11 @@ class ControleurAuthentification extends Controleur
         header("Location: " . UrlService::generateUrl("hub", "index"));
         exit();
     }
+
+    public function changementMDP(): void
+    {
+        self::afficherVue('connexion/changementMDP.php',[
+            'titre' => 'Changement de mot de passe',
+        ]);
+    }
 }
