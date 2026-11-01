@@ -1,0 +1,685 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+namespace WebApp.Securite {
+    Routeur --> WebApp.Modele.DataObject.RouteurDTO : - routes[]
+    Routeur --> WebApp.Controleur.ControleurErreur : - controleurErreur
+    Routeur ..> WebApp.Controleur : <<dispatch>>
+
+    class Routeur {
+        + Routeur()
+        - addRoute(type : string, path : string, action : array, roles : Role[] = [], etats : EtatUtilisateur[] = []) : void
+
+        + get(path : string, action : array, roles : Role[] = [], etats : EtatUtilisateur[] = []) : void
+        + post(path : string, action : array, roles : Role[] = [], etats : EtatUtilisateur[] = []) : void
+        + init() : Routeur
+
+        + traiter(url : string, method : string) : void
+        + traiterWithoutSecurity(url : string) : void
+        - parseUrl(url : string, estConnecte : bool) : string
+
+        - verifierRole(route : RouteurDTO, redirection : array) : bool
+        - verifierEtat(route : RouteurDTO, redirection : array) : bool
+
+    }
+}
+
+namespace WebApp.Controleur {
+    abstract class Controleur {
+       # {abstract} getLayout() : string
+       # afficherVue(cheminVue : string, parametres : array) : void
+    }
+
+    class ControleurAdministrateur {
+       # getLayout() : string
+       + afficherCompteUtilisateur() : void
+       + suspendre() : void
+       + reactiver() : void
+       + gestionUtilisateurs() : void
+    }
+
+    class ControleurAuthentification {
+       # getLayout() : string
+       + authentifier() : void
+       + verifierA2F() : void
+       + afficherA2F() : void
+       + renvoyerA2F() : void
+       + deconnexion() : void
+       + gererArchivage(utilisateur : Utilisateur) : bool
+       + gererSuspension(utilisateur : Utilisateur) : bool
+       + afficherFormulaire() : void
+       + changerMDP() : void
+       + envoyerPreferences() : void
+       + changementMDP() : void
+    }
+
+    class ControleurCandidature {
+       # getLayout() : string
+       + ControleurCandidature()
+       + afficherFormulaire() : void
+       + afficherConfirmation() : void
+       + envoyerCandidature() : void
+       + suivre() : void
+    }
+
+    class ControleurErreur {
+       - <<readonly>> layout : string
+
+       + ControleurErreur(layout : string)
+       # getLayout() : string
+       + notFound(message : string, redirection : array = []) : void
+       + forbidden(message : string, redirection : array = []) : void
+    }
+
+    Controleur <|-- ControleurErreur
+    Controleur <|-- ControleurCandidature
+    Controleur <|-- ControleurAdministrateur
+    Controleur <|-- ControleurAuthentification
+    ControleurCandidature *--> "erreur" ControleurErreur
+}
+
+
+namespace WebApp.Services {
+    A2FService --> WebApp.Modele.Repository.A2FRepository : - repository
+    A2FService --> WebApp.Modele.DataObject.entity.utilisateur.dto.A2FDTO : <<use|create>>
+    A2FService --> MailService : <<use>>
+
+    AuthService --> WebApp.Modele.Repository.utilisateur.extension.AuthRepository : - repository
+    AuthService --> WebApp.Modele.DataObject.entity.utilisateur.dto.AuthDTO : <<use>>
+    AuthService --> WebApp.Lib.MotDePasse : <<use>>
+
+    ConnexionService --> WebApp.Modele.Repository.utilisateur.extension.AuthRepository : - repository
+
+    CandidatureService --> WebApp.Modele.Repository.CandidatureRepository : - repository
+    CandidatureService --> MailService : <<use>>
+    CandidatureService --> WebApp.Modele.DataObject.entity.utilisateur.dto.CandidatureDTO : <<use|create>>
+
+    MailService --> UrlService : <<use>>
+
+    ParcoursService --> WebApp.Modele.Repository.ParcoursRepository
+    ParcoursService --> WebApp.Modele.DataObject.entity.Parcours : - <<nullable>> parcours[]
+
+    UtilisateurRepositoryService --> WebApp.Modele.Repository.utilisateur.UtilisateurRepository : <<create>>
+
+    class A2FService {
+        {static} - instance : A2FService|null
+        - A2FService()
+
+        {static} + getInstance() : A2FService
+        {static} + valider(idUtilisateur : string) : void <<raises Exception>>
+        {static} + verifierValidite(idUtilisateur : string) : bool <<raises Exception>>
+        {static} + verifierA2F(code : string) : void <<raises InputException|SessionExpireeException|CodeExpireException|CodeInvalideException|Exception>>
+        {static} + envoyerCodeA2F() : void <<raises SessionExpireeException|Exception>>
+    }
+
+    class AuthService {
+        {static} - instance : AuthService|null
+        - AuthService()
+
+        {static} - getInstance() : AuthService
+        {static} + verifier(login : string, password : string) : void <<raises Exception>>
+        - verifierBlocage() : void <<raises Exception>>
+        + estFormatMotDePasseValide() : bool
+        - verifierMotDePasse(auth : AuthDTO, motDePasse : string) : bool
+        - getDelaiBlocage(tentative : int) : int
+        - getTempsAttenteRestant() : int
+        - enregistrerEchecConnexion() : void
+        - reinitialiserTentatives() : void
+        - recupererAuth(login : string) : AuthDTO <<raises Exception>>
+
+        + verifierDerniereConnexion(auth : AuthDTO) : void <<raises InactiviteExeption>>
+        + changerMDP(nouveau : string) : void <<raises InputException|CodeInvalideException>>
+    }
+
+    class CandidatureService {
+        {static} - instance : CandidatureService|null
+        - CandidatureService()
+
+        {static} + getInstance() : CandidatureService
+        {static} + verifier(date : array) : void <<raises CandidatureException|SuspensionException|ArchiveException|DoubleInscriptionException|Exception>>
+        {static} + verifierDoublon(candidature : CandidatureDTO) : void <<raises DoubleInscriptionException|SuspensionException|ArchiveException>>
+        {static} + envoyerMailCandidature(candidature : CandidatureDTO) : void
+        {static} - creerCandidature(data : array) : CandidatureDTO
+    }
+
+    class ConnexionService {
+        {static} - instance : ConnexionService|null
+        - ConnexionService()
+
+        {static} + getInstance() : ConnexionService
+        {static} + connect(auth : AuthDTO) : void <<raises Exception>>
+        {static} + disconnect() : void
+    }
+
+    class CookieService {}
+
+    class MailService {
+        {static} - envoyer(destinataire : string, sujet : string, message : string) : bool
+        {static} - envoyerMailSuivieCandidature(candidature : CandidatureDTO, departement : string) : bool
+        {static} - envoyerMailA2F(destinataire : string, code : string) : bool
+    }
+
+    class ParcoursService {
+        {static} - instance : ParcoursService|null
+        - ParcoursService()
+
+        {static} + getInstance() : ParcoursService
+        - generateParcours() : Parcours[]
+
+        {static} + getDiplomesParDepartement() : array
+        {static} + getParcoursParDiplome() : array
+    }
+
+    class UrlService {
+        {static} - instance : UrlService|null
+        - canAccessWithUri : bool
+        - routeSecurity : bool
+        - baseUrl : string
+        - UrlService()
+
+        {static} + getInstance() : UrlService
+        {static} canAccessWithUri() : bool
+        {static} hasRouteSecurity() : bool
+        {static} baseUrl() : string
+        {static} + generateUrl(controleur : string, action : string, params : array) : string
+    }
+
+    class UtilisateurRepositoryService {
+        {static} + getRepositoryByRole(role : Role) : UtilisateurRepository|null
+    }
+}
+
+namespace WebApp.Lib {
+    class MotDePasse {
+       {static} - instance : MotDePasse
+        - poivre : string
+        - MotDePasse()
+
+       {static} + getInstance() : MotDePasse
+       {static} + genereMPD(motDePasseClair : string) : string
+       {static} + verifier(motDePasseClair : string, hash : string) : bool
+    }
+}
+
+namespace WebApp.Modele {
+    DataObject.RouteurDTO --> WebApp.Modele.DataObject.enum.EtatUtilisateur : + etats[]
+    DataObject.RouteurDTO --> WebApp.Modele.DataObject.enum.Role : + roles[]
+
+    dataclass DataObject.RouteurDTO {
+        + path : string
+        + action : array
+    }
+
+    namespace DataObject.entity.utilisateur.builder {
+        BuilderAlumni ..> WebApp.Modele.DataObject.entity.utilisateur.Alumni : <<create>>
+        BuilderAdmin ..> WebApp.Modele.DataObject.entity.utilisateur.AdminSystem : <<create>>
+        BuilderDepartement ..> WebApp.Modele.DataObject.entity.utilisateur.AdminDepartement : <<create>>
+        BuilderPrea ..> WebApp.Modele.DataObject.entity.utilisateur.AdminPrea : <<create>>
+
+        abstract class BuilderUtilisateur<U extends Utilisateur, B extends BuilderUtilisateur> {
+            - id : string|null
+            - nom : string
+            - prenom : string
+            - email : string
+            - motDePasse : string
+            - telephone : string|null
+            - photoProfil : string|null
+            - role : Role = Role::GUEST
+            - etat : EtatUtilisateur = EtatUtilisateur::ATTENTE
+
+            + setData(data : array) : B
+            + build() : U
+            + self() : B
+        }
+
+        class BuilderAdmin extends BuilderUtilisateur<AdminSystem, BuilderAdmin> {
+            + build() : AdminSystem
+            + self() : BuilderAdmin
+        }
+
+        class BuilderAlumni extends BuilderUtilisateur<Alumni, BuilderAlumni> {
+            - numEtudiant : int|null
+            - lienLinkedin : string|null
+            - statutActuel : string|null
+            - dispoMentorat : bool = false
+            - dispoTemoignage : bool = false
+            - dispoJury : bool = false
+            - dispoRecrutement : bool = false
+            - dateNaissance : DateTime
+            - nomUsage : string|null
+            - emailSecondaire : string|null
+
+            + build() : Alumni
+            + self() : BuilderAlumni
+        }
+
+        class BuilderDepartement extends BuilderUtilisateur<AdminDepartement, BuilderDepartement> {
+            - nomDepartement : string
+
+            + build() : AdminDepartement
+            + self() : BuilderDepartement
+        }
+
+        class BuilderPrea extends BuilderUtilisateur<AdminPrea, BuilderPrea> {
+            + build() : AdminPrea
+            + self() : BuilderPrea
+        }
+    }
+
+    namespace DataObject.entity {
+        interface Entity
+
+        dataclass Departement implements Entity {
+            + nomDepartement : string
+            + description : string
+        }
+
+        dataclass Diplome implements Entity {
+            + type : string
+            + description : string
+        }
+
+        Parcours --> Departement : - 0-1 departement
+        Parcours --> Diplome : - 0-1 diplome
+
+        class Parcours implements Entity {
+            + <<readonly>> nomParcours : string
+            + <<readonly>> nomDepartement : string
+            + <<readonly>> diplomeParcours : string
+            + <<readonly>> description : string
+
+            + getDepartement() : Departement <<raises Exception>>
+            + getDiplome() : Diplome <<raises Exception>>
+        }
+    }
+
+    namespace DataObject.enum {
+        interface UnitEnum {
+            + <<readonly>> name : string
+            + {static} cases() : UnitEnum[]
+        }
+
+        interface BackedEnum implements UnitEnum {
+            + <<readonly>> value : int|string
+            + tryFrom(value : int|string) : static|null
+            + from(value : int|string) : static <<raises ValueError>>
+        }
+
+        interface StringBackedEnum implements BackedEnum {
+            + <<readonly>> value : string
+            + tryFrom(value : string) : static|null
+            + from(value : string) : static <<raises ValueError>>
+        }
+
+        interface Access {}
+
+        enum PolicyAccess implements StringBackedEnum, Access {
+            AUTORISE = "autorisé"
+            REFUSE = "refusé"
+            NOMSUPPORTE = "non supporté"
+
+            + getMessage() : string
+        }
+
+        enum Permission implements StringBackedEnum {}
+
+        enum EtatUtilisateur implements StringBackedEnum {
+            ATTENTE = "en attente"
+            INVITE = "invité"
+            ACTIF = "actif"
+            INACTIF = "inactif"
+            ARCHIVE = "archivé"
+            SUSPENDU = "suspendu"
+        }
+
+        enum Role implements StringBackedEnum {
+            AdminSystem = "ROLE_ADMIN_SYSTEM"
+            Alumni = "ROLE_ALUMNI"
+            Departement = "ROLE_DEPARTEMENT"
+            PREA = "ROLE_PREA"
+            GUEST = "ROLE_GUEST"
+
+            + fromArray(array : string[]) : Role[]
+        }
+
+        enum EtatCandidature implements StringBackedEnum {
+            ATTENTE = "en attente"
+            REFUSE = "refusée"
+            ACCEPTE = "acceptée"
+            DOUBLON = "doublon"
+        }
+    }
+
+    namespace DataObject.entity.utilisateur {
+        WebApp.Modele.DataObject.entity.Entity <|.. Utilisateur
+        WebApp.Modele.DataObject.enum.Role <-- Utilisateur : - role
+        WebApp.Modele.DataObject.enum.EtatUtilisateur <-- Utilisateur : - etat
+
+        abstract class Utilisateur {
+            + <<readonly>> id : string
+            - nom : string
+            - prenom : string
+            - motDePasse : string
+            - email : string
+            - numeroTelephone : string|null
+            - photoProfil : string|null
+
+
+            + hasRole(role : Role) : bool
+            + hasEtat(etat : EtatUtilisateur) : bool
+            + Utilisateur(builder : BuilderUtilisateur)
+            + setEmail(newEmail : string) : void
+            + setEtat(newEtat : EtatUtilisateur) : void
+            + setRole(newRole : Role) : void
+            + getInitiales() : string
+            + updateSession() : void
+            {abstract} + getDetails() : array
+        }
+
+        class AdminSystem extends Utilisateur {
+            + AdminSystem(builder : BuilderAdmin)
+            + getDetails() : array
+        }
+
+        class Alumni extends Utilisateur {
+            - numEtudiant : int|null
+            - dateNaissance : DateTime
+            - lienLinkedin : string|null
+            - statutActuel : string|null
+            - dispoJury : bool
+            - dispoMentorat : bool
+            - dispoRecrutement : bool
+            - dispoTemoignage : bool
+            - nomUsage : string|null
+            - emailSecondaire : string|null
+
+            + Alumni(builder : BuilderAlumni)
+            + getDetails() : array
+        }
+
+        class AdminPrea extends Utilisateur {
+            + AdminPrea(builder : BuilderPrea)
+            + getDetails() : array
+        }
+
+        class AdminDepartement extends Utilisateur {
+            + <<readonly>> nomDepartement : string
+            + AdminDepartement(builder : BuilderDepartement)
+            + getDetails() : array
+            + getDepartement() : Departement|null <<raises Exception>>
+        }
+    }
+
+    namespace DataObject.entity.utilisateur.dto {
+        WebApp.Modele.DataObject.entity.Entity <|.. A2FDTO
+        WebApp.Modele.DataObject.entity.Entity <|.. CandidatureDTO
+        WebApp.Modele.DataObject.enum.EtatCandidature <-- CandidatureDTO : - etat
+        WebApp.Modele.DataObject.enum.Role <--- AuthDTO : + <<readonly>> role
+        WebApp.Modele.DataObject.enum.EtatUtilisateur <--- AuthDTO : + etat
+
+        CandidatureDTO --> WebApp.Modele.DataObject.entity.Parcours : - 0-1 parcours
+
+        class AuthDTO {
+            + <<readonly>> id : string
+            + <<readonly>> email : string
+            + <<readonly>> password : string|null
+            + <<readonly>> derniereConnexion : DateTime
+
+            + AuthDTO(id : string, email : string, password : string|null, role : string|Role, etat : string|EtatUtilisateur, derniereConnexion : string|null)
+            + updateSession() : void
+        }
+
+        class CandidatureDTO {
+            + <<readonly>> nomCandidat : string
+            + <<readonly>> prenomCandidat : string
+            + <<readonly>> email : string
+            + <<readonly>> dateNaissance : DateTime
+            + <<readonly>> numEtudiant : string|int|null
+            + <<readonly>> dateObtention : DateTime
+            + <<readonly>> dateDepot : DateTime
+            - dateCloturation : DateTime|null
+
+            + <<readonly>> tokenAccess : string
+            + <<readonly>> diplome : string
+            + <<readonly>> nomParcours : string
+            + <<readonly>> id : int|null
+
+            + getParcours() : Parcours
+            + formatDateDepot(format : string) : string
+            + formatDateCloturation(format : string) : string
+            + formatDateNaissance(format : string) : string
+        }
+
+        dataclass A2FDTO {
+            + id : string
+            + utilisateurId : string
+            + appareil : string
+            + expireAt : DateTime
+
+            + A2FDTO(id : string, utilisateurId : string, appareil : string, expireAt : string)
+        }
+
+        class DroitRGPD {
+            - droits : array
+            - idUtilisateur : string
+
+            + updateDroits(droits : array) : void
+            + getValueDroit(droit : string) : string <<raises Exception>>
+        }
+    }
+
+    namespace Repository.utilisateur {
+        AdminDepartementRepository ..> WebApp.Modele.DataObject.entity.utilisateur.builder.BuilderDepartement : <<create>>
+        PreaRepository ..> WebApp.Modele.DataObject.entity.utilisateur.builder.BuilderPrea : <<create>>
+        AlumniRepository ..> WebApp.Modele.DataObject.entity.utilisateur.builder.BuilderAlumni : <<create>>
+        AdminRepository ..> WebApp.Modele.DataObject.entity.utilisateur.builder.BuilderAdmin : <<create>>
+
+        abstract class UtilisateurRepository<E extends Utilisateur> extends WebApp.Modele.Repository.JoinableRepository<E> {
+            + modifierParEntree(values : array) : void <<raises PDOException>>
+            {static} + getPage(page : int, id : string, parPage : int = 10) : array
+            {static} + getTotalUtilisateurs() : int
+            {static} + findRole(id : string) : Role|null
+            + findUtilisateurByEmail(email : string) : E
+            # getEntityName() : string
+            # getPrimaryKeyName() : string
+            # getColumns() : array
+            # getMutableColumns() : array
+            # getEntityPrimaryKey(entity : E) : string
+            # formatData(entity : E) : array
+            # formatMutableData(entity : E) : array
+        }
+
+        class AdminDepartementRepository extends UtilisateurRepository<AdminDepartement> {
+            # getChildEntityName() : string
+            # getChildColumns() : array
+            # getChildMutableColumns() : array
+            # getJoinCondition() : string
+            # formatChildData(entity : AdminDepartement) : array
+            # formatChildMutableData(entity : AdminDepartement) : array
+            # create(data : array) : AdminDepartement
+        }
+
+        class AlumniRepository extends UtilisateurRepository<Alumni> {
+            + findByNomPrenomDateNaissance(nom : string, prenom : string, dateNaissance : string) : array|null
+            # getChildEntityName() : string
+            # getChildColumns() : array
+            # getChildMutableColumns() : array
+            # getJoinCondition() : string
+            # formatChildData(entity : Alumni) : array
+            # formatChildMutableData(entity : Alumni) : array
+            # create(data : array) : Alumni
+        }
+
+        class AdminRepository extends UtilisateurRepository<AdminSystem> {
+            # getChildEntityName() : string
+            # getChildColumns() : array
+            # getChildMutableColumns() : array
+            # getJoinCondition() : string
+            # formatChildData(entity : AdminSystem) : array
+            # formatChildMutableData(entity : AdminSystem) : array
+            # create(data : array) : AdminSystem
+        }
+
+        class PreaRepository extends UtilisateurRepository<AdminPrea> {
+            # getChildEntityName() : string
+            # getChildColumns() : array
+            # getChildMutableColumns() : array
+            # getJoinCondition() : string
+            # formatChildData(entity : AdminPrea) : array
+            # formatChildMutableData(entity : AdminPrea) : array
+            # create(data : array) : AdminPrea
+        }
+
+        namespace extension {
+            AuthRepository ..> WebApp.Modele.DataObject.entity.utilisateur.dto.AuthDTO : <<create>>
+            DroitsRGPDRepository --> WebApp.Modele.DataObject.entity.utilisateur.dto.DroitRGPD : <<use>>
+
+            class AuthRepository {
+                + findAuthByEmail(email : string) : AuthDTO
+                + updateDerniereConnexion(id : int|string) : void
+                + updateState(id : int|string, newEtat : EtatUtilisateur) : void
+                + mettreAJourMDP(id : int|string, newMDP : string) : void
+                - create(data : array) : AuthDTO
+            }
+
+            class DroitsRGPDRepository {
+                {static} + enregistrerDroits(droits : DroitRGPD) : void
+                {static} + aSesDroits(idUtilisateur : string) : bool
+            }
+        }
+    }
+
+    namespace Repository {
+        CandidatureRepository ..> WebApp.Modele.DataObject.entity.utilisateur.dto.CandidatureDTO : <<create>>
+        DepartementRepository ..> WebApp.Modele.DataObject.entity.Departement : <<create>>
+        DiplomeRepository ..> WebApp.Modele.DataObject.entity.Diplome : <<create>>
+        ParcoursRepository ..> WebApp.Modele.DataObject.entity.Parcours : <<create>>
+        A2FRepository ..> WebApp.Modele.DataObject.entity.utilisateur.dto.A2FDTO : <<create>>
+
+        abstract class Repository<E extends Entity> {
+            + save(entity : E) : bool
+            + update(entity : E) : void
+            + delete(entity : E) : void
+            + deleteFromPrimaryKey(key : int|string) : void
+
+             -- RESEARCH --
+            + findByPrimaryKey(key : int|string) : E <<raises Exception>>
+            # findByKey(keyName : string, value : int|string) : E <<raises Exception>>
+            # findByField(keyName : string, value : int|string) : E[]
+            + findAll() : E[]
+
+             -- ABSTRACT METHODS --
+            # {abstract} create(data : array) : E
+            # {abstract} getEntityName() : string
+            # {abstract} getPrimaryKeyName() : string
+            # {abstract} getColumns() : string
+            # {abstract} getMutableColumns() : string
+            # {abstract} getEntityPrimaryKey(entity : E) : int|string
+            # {abstract} formatData(entity : E) : array
+            # {abstract} formatMutableData(entity : E) : array
+        }
+
+        abstract class JoinableRepository<E extends Entity> extends Repository<E> {
+            + save(entity : E) : bool
+            + update(entity : E) : void
+            - getPrefixedColumns(alias : string, columns : array, idAlias : string) : array
+
+
+            + findAll() : E[]
+            # findByKey(keyName : string, value : int|string, alias : string = "c") : E <<raises Exception>>
+            # findByField(keyName : string, value : int|string, alias : string = "c") : E[]
+            # find(alias : string, keyName : string, value : int|string) : PDOStatement|false
+
+            # {abstract} getChildEntityName() : string
+            # {abstract} getChildColumns() : array
+            # {abstract} getChildMutableColumns() : array
+            # {abstract} getJoinCondition() : string
+            # {abstract} formatChildData(entity : E) : array
+            # {abstract} formatChildMutableData(entity : E) : array
+        }
+
+        class A2FRepository extends Repository<A2FDTO> {
+            + findByUserAndDevice(idUtilisateur : string, appareil : string) : A2FDTO <<raises Exception>>
+            # getEntityName() : string
+            # getPrimaryKeyName() : string
+            # getColumns() : array
+            # getMutableColumns() : array
+            # getEntityPrimaryKey(entity : A2FDTO) : string
+            # formatData(entity : A2FDTO) : array
+            # formatMutableData(entity : A2FDTO) : array
+            # create(data : array) : A2FDTO
+        }
+
+        class CandidatureRepository extends Repository<CandidatureDTO> {
+            + findByTokenAccess(tokenAccess : string) : CandidatureDTO <<raises Exception>>
+            # getEntityName() : string
+            # getPrimaryKeyName() : string
+            # getColumns() : array
+            # getMutableColumns() : array
+            # getEntityPrimaryKey(entity : CandidatureDTO) : string
+            # formatData(entity : CandidatureDTO) : array
+            # formatMutableData(entity : CandidatureDTO) : array
+            # create(data : array) : CandidatureDTO
+        }
+
+        class DepartementRepository extends Repository<Departement> {
+            # getEntityName() : string
+            # getPrimaryKeyName() : string
+            # getColumns() : array
+            # getMutableColumns() : array
+            # getEntityPrimaryKey(entity : Departement) : string
+            # formatData(entity : Departement) : array
+            # formatMutableData(entity : Departement) : array
+            # create(data : array) : Departement
+        }
+
+        class DiplomeRepository extends Repository<Diplome> {
+            # getEntityName() : string
+            # getPrimaryKeyName() : string
+            # getColumns() : array
+            # getMutableColumns() : array
+            # getEntityPrimaryKey(entity : Diplome) : string
+            # formatData(entity : Diplome) : array
+            # formatMutableData(entity : Diplome) : array
+            # create(data : array) : Diplome
+        }
+
+        class ParcoursRepository extends Repository<Parcours> {
+            # getEntityName() : string
+            # getPrimaryKeyName() : string
+            # getColumns() : array
+            # getMutableColumns() : array
+            # getEntityPrimaryKey(entity : Parcours) : string
+            # formatData(entity : Parcours) : array
+            # formatMutableData(entity : Parcours) : array
+            # create(data : array) : Parcours
+        }
+    }
+}
+
+
+namespace WebApp.Exceptions {
+    exception ArchiveException
+    exception CandidatureException {
+        + <<readonly>> erreurs : array
+        + CandidatureException(erreurs : array, message : string)
+    }
+    exception CodeInvalideException
+    exception CodeExpireException
+    exception DoubleInscriptionException
+    exception InactiviteExeption
+    exception InputException
+    exception SessionExpireeException
+    exception SuspensionException
+}
+
+WebApp.Securite -[hidden]down-> WebApp.Controleur
+WebApp.Controleur -[hidden]down-> WebApp.Services
+WebApp.Services -[hidden]down-> WebApp.Modele
+WebApp.Modele -[hidden]down-> WebApp.Exceptions
+
+@enduml
