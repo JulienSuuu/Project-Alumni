@@ -1,5 +1,6 @@
 <?php
-use WebApp\Modele\DataObject\Utilisateur;
+
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Services\UrlService;
 
 /**

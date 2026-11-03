@@ -1,9 +1,9 @@
 <?php
 
 namespace WebApp\Controlleur;
-use WebApp\Modele\DataObject\EtatUtilisateur;
-use WebApp\Modele\Repository\AuthRepository;
-use WebApp\Modele\Repository\UtilisateurRepository;
+use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
+use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 use WebApp\Services\UrlService;
 use WebApp\Services\UtilisateurRepositoryService;
 

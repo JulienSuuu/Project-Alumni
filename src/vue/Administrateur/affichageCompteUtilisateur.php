@@ -1,5 +1,6 @@
 <?php
-use WebApp\Modele\DataObject\Utilisateur;
+
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Services\UrlService;
 
 /**
@@ -21,7 +22,7 @@ if (method_exists($profil, 'getDetails')) {
 }
 
 
-$estSuspendu = $profil->hasEtat(\WebApp\Modele\DataObject\EtatUtilisateur::SUSPENDU)
+$estSuspendu = $profil->hasEtat(\WebApp\Modele\DataObject\enum\EtatUtilisateur::SUSPENDU)
 ?>
 
 <div class="columns is-centered">

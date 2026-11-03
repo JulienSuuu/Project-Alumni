@@ -2,8 +2,8 @@
 
 namespace WebApp\Controlleur;
 
-use WebApp\Modele\DataObject\EtatUtilisateur;
-use WebApp\Modele\Repository\DroitsRGPDRepository;
+use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\Repository\utilisateur\extension\DroitsRGPDRepository;
 use WebApp\Services\UtilisateurRepositoryService;
 
 class ControleurHub extends Controleur

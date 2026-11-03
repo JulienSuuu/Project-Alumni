@@ -1,5 +1,6 @@
 <?php
-use WebApp\Modele\DataObject\Role;
+
+use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Services\UrlService;
 
 /**

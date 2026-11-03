@@ -3,10 +3,10 @@
 namespace WebApp\Modele\Repository;
 
 use Exception;
-use WebApp\Modele\DataObject\CandidatureDTO;
-use WebApp\Modele\DataObject\Entity;
-use WebApp\Modele\DataObject\EtatCandidature;
-use WebApp\Modele\DataObject\Parcours;
+use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Modele\DataObject\enum\EtatCandidature;
+use WebApp\Modele\Repository\base\Repository;
 
 /**
  * @template-extends Repository<CandidatureDTO>

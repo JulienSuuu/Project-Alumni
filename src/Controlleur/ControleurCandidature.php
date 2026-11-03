@@ -2,14 +2,10 @@
 
 namespace WebApp\Controlleur;
 
-use DateTime;
 use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
-use WebApp\Lib\UuidGenerator;
-use WebApp\Modele\DataObject\CandidatureDTO;
-use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Services\CandidatureService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\UrlService;

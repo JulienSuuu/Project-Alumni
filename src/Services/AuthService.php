@@ -3,15 +3,13 @@
 namespace WebApp\Services;
 
 use Exception;
-use WebApp\Exceptions\InactiviteException;
 use WebApp\Exceptions\CodeInvalideException;
+use WebApp\Exceptions\InactiviteException;
 use WebApp\Exceptions\InputException;
 use WebApp\Lib\MotDePasse;
-use WebApp\Modele\DataObject\AuthDto;
-use WebApp\Modele\DataObject\EtatUtilisateur;
-use WebApp\Modele\DataObject\Utilisateur;
-use WebApp\Modele\Repository\AuthRepository;
-use WebApp\Modele\Repository\ConnexionBaseDeDonnees;
+use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
+use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
 
 class AuthService
 {

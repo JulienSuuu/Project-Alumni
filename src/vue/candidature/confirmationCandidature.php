@@ -1,10 +1,10 @@
 <?php
 /**
- * @var CandidatureDTO $candidature
+ * @var \WebApp\Modele\DataObject\entity\CandidatureDTO $candidature
  */
 
-use WebApp\Modele\DataObject\CandidatureDTO;
 use WebApp\Services\UrlService;
+
 ?>
 
 

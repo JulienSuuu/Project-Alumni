@@ -2,8 +2,7 @@
 
 namespace WebApp\Services;
 
-use WebApp\Modele\DataObject\CandidatureDTO;
-use WebApp\Modele\Repository\A2FRepository;
+use WebApp\Modele\DataObject\entity\CandidatureDTO;
 
 class MailService
 {

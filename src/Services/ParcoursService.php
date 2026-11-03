@@ -2,7 +2,7 @@
 
 namespace WebApp\Services;
 
-use WebApp\Modele\DataObject\Parcours;
+use WebApp\Modele\DataObject\entity\Parcours;
 use WebApp\Modele\Repository\ParcoursRepository;
 
 class ParcoursService

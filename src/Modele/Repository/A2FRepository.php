@@ -2,8 +2,10 @@
 
 namespace WebApp\Modele\Repository;
 
-use WebApp\Modele\DataObject\A2FDto;
-use WebApp\Modele\DataObject\Entity;
+use WebApp\Modele\DataObject\entity\A2FDto;
+use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
+use WebApp\Modele\Repository\base\Repository;
 
 /**
  * @template-extends Repository<A2FDto>*/
