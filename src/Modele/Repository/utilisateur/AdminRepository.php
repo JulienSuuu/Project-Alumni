@@ -1,0 +1,56 @@
+<?php
+
+namespace WebApp\Modele\Repository\utilisateur;
+
+use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\utilisateur\AdminSysteme;
+use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAdmin;
+
+/**
+ * @template-extends UtilisateurRepository<AdminSysteme>
+ */
+class AdminRepository extends UtilisateurRepository
+{
+
+    protected function getChildEntityName(): string
+    {
+        return "administrateur";
+    }
+
+    protected function getChildColumns(): array
+    {
+        return ["idadministrateur"];
+    }
+
+    protected function getChildMutableColumns(): array
+    {
+        return [];
+    }
+
+    protected function getJoinCondition(): string
+    {
+        return "p.id = c.idadministrateur";
+    }
+
+    protected function formatChildData(Entity $entity): array
+    {
+        return [];
+    }
+
+    protected function formatMutableChildData(Entity $entity): array
+    {
+        return [];
+    }
+
+    /**
+     * @param array $data
+     * @return AdminSysteme
+     */
+    protected function create(array $data): Entity
+    {
+        return (new BuilderAdmin())
+            ->setData($data)
+            ->build();
+
+    }
+}

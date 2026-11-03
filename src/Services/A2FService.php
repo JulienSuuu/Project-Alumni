@@ -8,7 +8,7 @@ use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Exceptions\InputException;
 use WebApp\Exceptions\SessionExpireeException;
 use WebApp\Lib\UuidGenerator;
-use WebApp\Modele\DataObject\A2FDto;
+use WebApp\Modele\DataObject\entity\A2FDto;
 use WebApp\Modele\Repository\A2FRepository;
 
 class A2FService

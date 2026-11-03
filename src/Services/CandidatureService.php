@@ -10,12 +10,11 @@ use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\UuidGenerator;
-use WebApp\Modele\DataObject\CandidatureDTO;
-use WebApp\Modele\DataObject\EtatCandidature;
-use WebApp\Modele\DataObject\EtatUtilisateur;
-use WebApp\Modele\DataObject\Role;
-use WebApp\Modele\Repository\AlumniRepository;
+use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Modele\DataObject\enum\EtatCandidature;
+use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\Repository\CandidatureRepository;
+use WebApp\Modele\Repository\utilisateur\AlumniRepository;
 
 class CandidatureService
 {

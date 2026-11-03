@@ -2,8 +2,9 @@
 
 namespace WebApp\Modele\Repository;
 
-use WebApp\Modele\DataObject\Departement;
-use WebApp\Modele\DataObject\Entity;
+use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\Departement;
+use WebApp\Modele\Repository\base\Repository;
 
 /**
  * @template-extends Repository<Departement>

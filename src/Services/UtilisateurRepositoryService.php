@@ -2,10 +2,10 @@
 
 namespace WebApp\Services;
 
-use WebApp\Modele\DataObject\Role;
-use WebApp\Modele\Repository\AdminRepository;
-use WebApp\Modele\Repository\AlumniRepository;
-use WebApp\Modele\Repository\UtilisateurRepository;
+use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\utilisateur\AdminRepository;
+use WebApp\Modele\Repository\utilisateur\AlumniRepository;
+use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 
 class UtilisateurRepositoryService
 {

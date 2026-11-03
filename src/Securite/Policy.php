@@ -2,10 +2,10 @@
 
 namespace WebApp\Securite;
 
-use WebApp\Modele\DataObject\Permission;
-use WebApp\Modele\DataObject\PolicyAccess;
-use WebApp\Modele\DataObject\PolicyDto;
-use WebApp\Modele\DataObject\Utilisateur;
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
+use WebApp\Modele\DataObject\enum\Permission;
+use WebApp\Modele\DataObject\enum\PolicyAccess;
+use WebApp\Modele\DataObject\security\PolicyDto;
 
 
 /**

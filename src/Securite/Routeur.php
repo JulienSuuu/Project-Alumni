@@ -7,9 +7,9 @@ use WebApp\Controlleur\ControleurAuthentification;
 use WebApp\Controlleur\ControleurCandidature;
 use WebApp\Controlleur\ControleurErreur;
 use WebApp\Controlleur\ControleurHub;
-use WebApp\Modele\DataObject\EtatUtilisateur;
-use WebApp\Modele\DataObject\Role;
-use WebApp\Modele\DataObject\RouteurDTO;
+use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\DataObject\security\RouteurDTO;
 use WebApp\Services\UrlService;
 
 class Routeur

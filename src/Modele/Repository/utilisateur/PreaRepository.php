@@ -1,0 +1,51 @@
+<?php
+
+namespace WebApp\Modele\Repository\utilisateur;
+
+use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\utilisateur\AdminPrea;
+use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderPrea;
+
+/**
+ * @template-extends UtilisateurRepository<AdminPrea>
+ */
+class PreaRepository extends UtilisateurRepository
+{
+
+    protected function getChildEntityName(): string
+    {
+        return "prea";
+    }
+
+    protected function getChildColumns(): array
+    {
+        return ["idprea"];
+    }
+
+    protected function getChildMutableColumns(): array
+    {
+        return [];
+    }
+
+    protected function getJoinCondition(): string
+    {
+        return "p.id = c.idprea";
+    }
+
+    protected function formatChildData(Entity $entity): array
+    {
+        return [];
+    }
+
+    protected function formatMutableChildData(Entity $entity): array
+    {
+        return [];
+    }
+
+    protected function create(array $data): Entity
+    {
+        return (new BuilderPrea())
+            ->setData($data)
+            ->build();
+    }
+}

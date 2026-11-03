@@ -1,6 +1,7 @@
 <?php
-use WebApp\Modele\DataObject\CandidatureDTO;
-use WebApp\Modele\DataObject\EtatCandidature;
+
+use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Services\UrlService;
 
 /**
