@@ -12,7 +12,8 @@ session_start([
     'cookie_samesite' => 'Lax',
 ]);
 
-use WebApp\Securite\Routeur;
+
+use WebApp\Securite\routeur\Routeur;
 use WebApp\Services\UrlService;
 
 $routeur = (new Routeur())->init();

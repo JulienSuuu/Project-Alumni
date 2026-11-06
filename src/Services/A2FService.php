@@ -5,8 +5,10 @@ namespace WebApp\Services;
 use Exception;
 use WebApp\Exceptions\CodeExpireException;
 use WebApp\Exceptions\CodeInvalideException;
+use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\InputException;
 use WebApp\Exceptions\SessionExpireeException;
+use WebApp\Lib\Session;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\entity\A2FDto;
 use WebApp\Modele\Repository\A2FRepository;
@@ -72,7 +74,7 @@ class A2FService
     }
 
     /**
-     * @throws Exception
+     * @throws InputException|DataNotFoundException|CodeExpireException|CodeInvalideException|Exception
      */
     public static function verifierA2F(): void
     {
@@ -81,14 +83,11 @@ class A2FService
             throw new InputException("Veuillez renseigner le code de validation reçu par mail.");
         }
 
-        $utilisateur = $_SESSION['utilisateur_a2f'] ?? null;
-        if (!$utilisateur) {
-            throw new SessionExpireeException("Session expirée. Veuillez vous reconnecter.");
-        }
+        $utilisateur = Session::getInstance()->get("utilisateur_a2f");
 
         $id = $utilisateur['id'];
 
-        $a2f = $_SESSION['a2f'] ?? null;
+        $a2f = Session::getInstance()->getOrNull("a2f") ?? null;
         $codeAttendu = $a2f['code'] ?? null;
         $expiration = strtotime($a2f['expireAt']) ?? 0;
 
@@ -100,7 +99,7 @@ class A2FService
             throw new CodeInvalideException("Code de validation incorrect.");
         }
 
-        unset($_SESSION['a2f']);
+        Session::getInstance()->unset("a2f");
 
         self::valider($id);
     }
@@ -110,21 +109,21 @@ class A2FService
      * @throws Exception
      */
     public static function envoyerCodeA2F(): void {
-        $utilisateur = $_SESSION['utilisateur_a2f'] ?? null;
+        $utilisateur = Session::getInstance()->get("utilisateur_a2f");
         if (!$utilisateur) {
             throw new SessionExpireeException("Session expirée. Veuillez vous reconnecter.");
         }
 
-        $id = $utilisateur['id'];
         $mail = $utilisateur['mail'] ?? null;
 
         $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $expireAt = date('Y-m-d H:i:s', time() + 120);
 
-        $_SESSION['a2f'] = [
-            "code" => $code,
-            "expireAt" => $expireAt
-        ];
+
+        Session::getInstance()->set("a2f", [
+            'code' => $code,
+            'expireAt' => $expireAt
+        ]);
 
         MailService::envoyerMailA2F($mail, $code, $expireAt);
     }

@@ -2,10 +2,13 @@
 
 namespace WebApp\Controlleur;
 
+use WebApp\Attributes\routeur\GetMapping;
+use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
+use WebApp\Lib\Session;
 use WebApp\Services\CandidatureService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\UrlService;
@@ -27,6 +30,7 @@ class ControleurCandidature extends Controleur
         return 'layout.php';
     }
 
+    #[GetMapping("/candidature/formulaire")]
     public function afficherFormulaire(array $erreurs = [], array $anciennesValeurs = []): void
     {
         $this->afficherVue('candidature/candidature.php', [
@@ -38,20 +42,22 @@ class ControleurCandidature extends Controleur
         ]);
     }
 
+    #[GetMapping("/candidature/confirmation")]
     public function afficherConfirmation(): void
     {
-        if (!isset($_SESSION['candidature_soumise']) || $_SESSION['candidature_soumise'] !== true) {
-            header('Location: ' . UrlService::generateUrl("authentification", "connexion"));
-            exit();
+        if (!Session::getInstance()->exists("candidature_soumise") || Session::getInstance()->getOrNull("candidature_soumise") !== true) {
+            Session::getInstance()->flash_warning("Veuillez soumettre une candidature pour atteindre cette page");
+            $this->redirect("authentification", "connexion");
         }
 
-        unset($_SESSION['candidature_soumise']);
+        Session::getInstance()->unset("candidature_soumise");
 
         $this->afficherVue('candidature/confirmationCandidature.php', [
             'titre' => 'Candidature en attente'
         ]);
     }
 
+    #[PostMapping("/candidature/confirmer")]
     public function envoyerCandidature(): void
     {
 
@@ -79,18 +85,18 @@ class ControleurCandidature extends Controleur
 
         try {
             CandidatureService::verifier($anciennesValeurs);
-            $_SESSION['candidature_soumise'] = true;
-            header('Location: '. UrlService::generateUrl("candidature", "confirmation"));
+            Session::getInstance()->set("candidature_soumise", true);
+            $this->redirect("candidature", "confirmation");
         }
-
         catch (DoubleInscriptionException|ArchiveException $e) {
-            $_SESSION['flash_erreur'] = $e->getMessage();
+            Session::getInstance()->flash_info($e->getMessage());
             header("Location: " . UrlService::generateUrl("authentification", "connexion"));
             exit();
         }
         catch (SuspensionException $e) {
-            $_SESSION['flash_erreur'] = $e->getMessage();
+            Session::getInstance()->flash_warning($e->getMessage());
             header("Location: " . UrlService::generateUrl("authentification", "connexion"));
+            exit();
         }
         catch (CandidatureException $e){
             $erreurs = $e->erreurs;
@@ -103,6 +109,7 @@ class ControleurCandidature extends Controleur
 
     }
 
+    #[GetMapping("/candidature/suivie")]
     public function suivre() : void {
         $token = $_GET['token'] ?? '';
         try {

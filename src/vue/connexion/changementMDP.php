@@ -1,12 +1,6 @@
 <?php use WebApp\Services\UrlService; ?>
 <div class="box">
-    <?php if (!empty($_SESSION['flash_erreur'])): ?>
-        <div class="notification is-danger is-light mb-4">
-            <?= htmlspecialchars($_SESSION['flash_erreur'], ENT_QUOTES, 'UTF-8') ?>
-        </div>
-        <?php unset($_SESSION['flash_erreur']); ?>
-    <?php endif; ?>
-
+    <?php require __DIR__."/../flash.php" ?>
     <form action="<?= UrlService::generateUrl("authentification", "motdepasse/confirmer") ?>" method="POST">
         <div class="field">
             <label class="label" for="nouveauMotDePasse">Nouveau mot de passe</label>
