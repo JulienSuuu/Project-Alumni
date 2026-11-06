@@ -181,7 +181,6 @@ class AuthService
             $nouveauMDPHache=MotDePasse::genereMDP($nouveau);
 
             (new AuthRepository())->mettreAJourMDP($utilisateur, $nouveauMDPHache);
-            (new AuthRepository())->updateState($utilisateur, EtatUtilisateur::ACTIF);
 
             $_SESSION['utilisateur']['etat'] = EtatUtilisateur::ACTIF;
         }

@@ -33,6 +33,26 @@ class Session
         }
     }
 
+    public function getUserData(): ?array {
+        return $this->getOrNull("utilisateur");
+    }
+
+    /**
+     * @throws DataNotFoundException
+     */
+    public function getFromUser(string $key) : mixed{
+        return $this->get("utilisateur")[$key] ?? null;
+    }
+
+    public function getOrNullFromUser(string $key) : mixed{
+        return $this->getOrNull("utilisateur")[$key] ?? null;
+
+    }
+
+    public function existFromUser(string $key) : bool{
+        return $this->getOrNullFromUser($key) !== null;
+    }
+
     public static function getInstance() : Session {
         if(!isset(self::$instance)){
             self::$instance = new self();

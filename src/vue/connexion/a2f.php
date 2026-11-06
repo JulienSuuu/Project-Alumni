@@ -2,13 +2,7 @@
     <div class="column is-four-fifths">
         <h1 class="title has-text-centered">Authentification 2 facteurs</h1>
 
-        <?php use WebApp\Services\UrlService;
-
-        if (!empty($erreur)): ?>
-            <div class="notification is-danger is-light">
-                <?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?>
-            </div>
-        <?php endif; ?>
+        <?php use WebApp\Services\UrlService;?>
 
         <div class="box">
             <form action="<?= UrlService::generateUrl("authentification", "a2f/valider") ?>" method="POST">

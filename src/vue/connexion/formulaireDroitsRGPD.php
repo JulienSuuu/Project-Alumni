@@ -1,9 +1,9 @@
 <?php
 
 use WebApp\Services\UrlService;
-
+require __DIR__."/../flash.php"
 ?>
-<form action="<?= UrlService::generateUrl("authentification", "confirmer") ?>" method="POST">    <section class="modal-card-body">
+<form action="<?= UrlService::generateUrl("rgpd", "envoyer") ?>" method="POST">    <section class="modal-card-body">
         <div class="block">
             <div class="title has-text-centered is-1">Consentements RGPD</div>
 

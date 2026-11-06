@@ -7,6 +7,7 @@ use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\base\SessionUser;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
+use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
 use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 
@@ -56,6 +57,10 @@ class ConnexionService
     public static function connectByUser(Utilisateur $utilisateur) {
         self::updateSession($utilisateur);
         self::updateDateConnexion($utilisateur->id);
+    }
+
+    public static function updateUserState(string $id, EtatUtilisateur $newState) {
+        self::getInstance()->repository->updateState($id, $newState);
     }
 
     public static function disconnect() {
