@@ -3,8 +3,12 @@
 namespace WebApp\Services;
 
 use Exception;
+use WebApp\Lib\Session;
+use WebApp\Modele\DataObject\entity\base\SessionUser;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
+use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 
 class ConnexionService
 {
@@ -21,17 +25,41 @@ class ConnexionService
         return self::$instance;
     }
 
+    public static function updateDateConnexion(string $id): void
+    {
+        self::getInstance()->repository->updateDerniereConnexion($id);
+    }
+
+    public static function updateSession(SessionUser $sessionUser): void{
+        if(session_status() == PHP_SESSION_NONE){
+            session_start([
+                'cookie_lifetime' => 0,
+                'cookie_secure' => false,
+                'cookie_httponly' => true,
+                'cookie_samesite' => 'Lax',
+            ]);
+        }
+
+        session_regenerate_id(true);
+
+        $sessionUser->updateSession();
+    }
+
     /**
      * @throws Exception
      */
-    public static function connect(AuthDto $auth) {
-        $auth->updateSession();
-        self::getInstance()->repository->updateDerniereConnexion($auth->id);
+    public static function connectByAuth(AuthDto $auth) {
+        self::updateSession($auth);
+        self::updateDateConnexion($auth->id);
+    }
+
+    public static function connectByUser(Utilisateur $utilisateur) {
+        self::updateSession($utilisateur);
+        self::updateDateConnexion($utilisateur->id);
     }
 
     public static function disconnect() {
-            unset($_SESSION['utilisateur']);
-            session_destroy();
+            Session::getInstance()->disconnect();
     }
 
 }

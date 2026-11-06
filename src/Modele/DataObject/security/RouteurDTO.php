@@ -15,4 +15,14 @@ readonly class RouteurDTO
      */
     function __construct(public string $path, public array $action, public array $roles, public array $etats)
     {}
+
+    public static function __set_state(array $an_array): self
+    {
+        return new self(
+            $an_array['path'],
+            $an_array['action'],
+            $an_array['roles'],
+            $an_array['etats']
+        );
+    }
 }

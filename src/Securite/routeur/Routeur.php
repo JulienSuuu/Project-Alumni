@@ -1,13 +1,10 @@
 <?php
 
-namespace WebApp\Securite;
+namespace WebApp\Securite\routeur;
 
-use WebApp\Controlleur\ControleurAdministrateur;
-use WebApp\Controlleur\ControleurAuthentification;
-use WebApp\Controlleur\ControleurCandidature;
+
 use WebApp\Controlleur\ControleurErreur;
-use WebApp\Controlleur\ControleurHub;
-use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\security\RouteurDTO;
 use WebApp\Services\UrlService;
@@ -16,6 +13,7 @@ class Routeur
 {
     private array $routes = [];
     private ControleurErreur $controleurErreur;
+
     private function addRoute(string $type, string $path, array $actions, array $roles, array $etats): void
     {
         $this->routes[$type][$path] = new RouteurDTO($path, $actions, $roles, $etats);
@@ -33,31 +31,7 @@ class Routeur
 
     function init(): Routeur
     {
-        $this->get("/authentification/connexion", [ControleurAuthentification::class, 'afficherFormulaire']);
-        $this->post("/authentification/authentifier", [ControleurAuthentification::class, 'authentifier']);
-        $this->get("/authentification/deconnexion", [ControleurAuthentification::class, 'deconnexion'], etats: [EtatUtilisateur::ACTIF]);
-        $this->get("/authentification/changementMDP", [ControleurAuthentification::class, 'changementMDP']);
-        $this->post("/authentification/motdepasse/confirmer", [ControleurAuthentification::class, 'changerMdp']);
-        $this->get("/authentification/a2f", [ControleurAuthentification::class, 'afficherA2F']);
-		$this->get("/authentification/a2f/renvoyer", [ControleurAuthentification::class, 'renvoyerA2F']);
-		$this->post("/authentification/a2f/valider", [ControleurAuthentification::class, 'verifierA2F']);
-
-        $this->post("/authentification/confirmer", [ControleurAuthentification::class, 'envoyerPreferences']);
-
-        $this->get("/candidature/formulaire", [ControleurCandidature::class, 'afficherFormulaire'], etats: [EtatUtilisateur::ATTENTE]);
-        $this->post("/candidature/confirmer", [ControleurCandidature::class, 'envoyerCandidature'], etats: [EtatUtilisateur::ATTENTE]);
-        $this->get("/candidature/confirmation",  [ControleurCandidature::class, 'afficherConfirmation'], etats: [EtatUtilisateur::ATTENTE]);
-        $this->get("/candidature/suivie", [ControleurCandidature::class, 'suivre']);
-        $this->get("/candidature/traiter", [ControleurCandidature::class, 'traiterCandidature'], [Role::Departement]);
-
-        $this->get("/hub/utilisateurs", [ControleurAdministrateur::class, 'gestionUtilisateur'], roles: [Role::AdminSystem], etats: [EtatUtilisateur::ACTIF]);
-        $this->get("/hub/utilisateurs/profil", [ControleurAdministrateur::class, 'afficherCompteUtilisateur'], roles: [Role::AdminSystem], etats: [EtatUtilisateur::ACTIF]);
-        $this->get("/administrateur/utilisateur/suspendre", [ControleurAdministrateur::class, 'suspendre'], roles: [Role::AdminSystem], etats: [EtatUtilisateur::ACTIF]);
-        $this->get("/administrateur/utilisateur/reactiver", [ControleurAdministrateur::class, 'reactiver'], roles: [Role::AdminSystem], etats: [EtatUtilisateur::ACTIF]);
-
-        $this->get("/hub/index", [ControleurHub::class, 'afficherIndex'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA], etats: [EtatUtilisateur::ACTIF, EtatUtilisateur::INVITE]);
-        $this->get("/hub/me", [ControleurHub::class, 'me'], roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF]);
-        $this->get("/hub/me/modifier", [ControleurHub::class, 'modifier'],roles: [Role::Alumni, Role::AdminSystem, Role::Departement, Role::PREA] ,etats: [EtatUtilisateur::ACTIF] );
+        $this->routes = RoutesLoader::getRoutes();
 
         return $this;
     }
@@ -70,7 +44,7 @@ class Routeur
 
 
     function traiterWithoutSecurity(string $url){
-        $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
+        $estConnecte = Session::getInstance()->exists("utilisateur");
         $redirectionSecours = [
             "controleur" => $estConnecte ? 'hub' : 'authentification',
             "action" => $estConnecte ? 'afficherIndex' : 'afficherFormulaire',
@@ -133,7 +107,7 @@ class Routeur
             exit();
         }
 
-        $estConnecte = isset($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] !== Role::GUEST;
+        $estConnecte = Session::getInstance()->exists("utilisateur");
 
         $path = $this->parseRouteUrl($url, $estConnecte);
 
@@ -180,9 +154,10 @@ class Routeur
     private function verifierRole(RouteurDTO $route, array $redirection) : bool{
         if(!empty($route->roles)){
             try {
-                $utilisateur = $_SESSION['utilisateur'] ?? null;
+                $utilisateur = Session::getInstance()->get("utilisateur");
 
-                if (!$utilisateur || !isset($utilisateur['role'])) {
+
+                if (!isset($utilisateur['role'])) {
                     http_response_code(403);
                     $this->controleurErreur->forbidden(redirection: $redirection);
                     return false;
@@ -201,7 +176,7 @@ class Routeur
 
             } catch (\Exception $e) {
                 http_response_code(403);
-                $this->controleurErreur->forbidden( redirection: $redirection);
+                $this->controleurErreur->forbidden(message: $e->getMessage(), redirection: $redirection);
                 return false;
             }
         }
@@ -212,8 +187,8 @@ class Routeur
     private function verifierEtat(RouteurDTO $route, array $redirection) : bool {
         if(!empty($route->etats)){
             try {
-                $utilisateur = $_SESSION['utilisateur'] ?? null;
-                if (!$utilisateur || !isset($utilisateur['etat'])) {
+                $utilisateur = Session::getInstance()->get("utilisateur");
+                if (!isset($utilisateur['etat'])) {
                     http_response_code(403);
                     $this->controleurErreur->forbidden(message: "vous n'avez pas d'état associé" ,redirection: $redirection);
                     return false;

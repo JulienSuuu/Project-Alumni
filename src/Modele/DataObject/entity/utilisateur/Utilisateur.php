@@ -2,12 +2,14 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
+use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\base\SessionUser;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 
-abstract class Utilisateur implements Entity
+abstract class Utilisateur implements Entity, SessionUser
 {
     readonly public string $id;
 
@@ -147,18 +149,14 @@ abstract class Utilisateur implements Entity
 
     public function updateSession(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-
-        session_regenerate_id(true);
-
-        $_SESSION["utilisateur"] = [
-            "id" => $this->id,
-            "mail" => $this->email,
-            "role" => $this->role,
-            "etat" => $this->etat,
-        ];
+        Session::getInstance()->updateUserData(
+            [
+                "id" => $this->id,
+                "mail" => $this->email,
+                "role" => $this->role,
+                "etat" => $this->etat,
+            ]
+        );
     }
 
     abstract function getDetails() : array;
