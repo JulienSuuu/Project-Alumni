@@ -20,7 +20,6 @@ enum Role : string
       * @var Role[] $roles
       */
      $roles = [];
-
      foreach ($array as $role) {
          if ($role instanceof self) {
              $roles[] = $role;
@@ -35,4 +34,5 @@ enum Role : string
 
      return $roles;
  }
+
 }

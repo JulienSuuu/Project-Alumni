@@ -2,10 +2,12 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur\extension;
 
+use WebApp\Lib\Session;
+use WebApp\Modele\DataObject\entity\base\SessionUser;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 
-class AuthDto
+class AuthDto implements SessionUser
 {
     public EtatUtilisateur $etat;
     readonly public Role $role;
@@ -20,17 +22,13 @@ class AuthDto
 
     public function updateSession(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-
-        session_regenerate_id(true);
-
-        $_SESSION["utilisateur"] = [
-            "id" => $this->id,
-            "mail" => $this->email,
-            "role" => $this->role,
-            "etat" => $this->etat,
-        ];
+        Session::getInstance()->updateUserData(
+            [
+                "id" => $this->id,
+                "mail" => $this->email,
+                "role" => $this->role,
+                "etat" => $this->etat,
+            ]
+        );
     }
 }

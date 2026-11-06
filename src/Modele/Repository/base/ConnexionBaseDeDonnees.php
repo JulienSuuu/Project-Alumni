@@ -12,7 +12,7 @@ class ConnexionBaseDeDonnees
 	public function __construct()
 	{
 		$configurationBaseDeDonnees = parse_ini_file(
-			__DIR__ . '/../../Configuration/ConfigurationBaseDeDonnees.ini',
+			__DIR__ . '/../../../Configuration/ConfigurationBaseDeDonnees.ini',
 			false,
 			INI_SCANNER_RAW
 		);
