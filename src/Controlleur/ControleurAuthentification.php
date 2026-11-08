@@ -74,6 +74,7 @@ class ControleurAuthentification extends Controleur
 
         } catch (Exception $e) {
             Session::getInstance()->flash_error($e->getMessage());
+            Session::getInstance()->set('login_saisi', $login);
             $this->redirectToConnexionPage();
         }
     }
@@ -170,8 +171,12 @@ class ControleurAuthentification extends Controleur
     #[GetMapping("/authentification/connexion")]
     public function afficherFormulaire(): void
     {
+        $loginSaisi = Session::getInstance()->getOrNull('login_saisi') ?? '';
+        Session::getInstance()->unset('login_saisi');
+
         $this->afficherVue('connexion/connexion.php', [
-            'titre' => 'Connexion - Alumni IUT'
+            'titre' => 'Connexion - Alumni IUT',
+            'loginSaisi' => $loginSaisi
         ]);
     }
 
