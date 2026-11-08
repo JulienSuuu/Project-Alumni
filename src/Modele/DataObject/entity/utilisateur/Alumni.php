@@ -3,9 +3,10 @@
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
 use DateTime;
+use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 
-class Alumni extends Utilisateur
+class Alumni extends Utilisateur implements DepartementAwareInterface
 {
 
     private ?int $numEtudiant;
@@ -155,5 +156,15 @@ class Alumni extends Utilisateur
     public function setEmailSecondaire(?string $emailSecondaire): void
     {
         $this->emailSecondaire = $emailSecondaire;
+    }
+
+    function getDepartement(): array
+    {
+        return [];
+    }
+
+    function hasDepartement(string $departement): bool
+    {
+        return false;
     }
 }

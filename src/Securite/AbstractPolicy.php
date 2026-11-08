@@ -2,6 +2,7 @@
 
 namespace WebApp\Securite;
 
+use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Permission;
 use WebApp\Modele\DataObject\enum\PolicyAccess;
@@ -10,17 +11,18 @@ use WebApp\Modele\DataObject\security\PolicyDto;
 
 /**
  * @template T of PolicyDto
- * @template-implements Policy<T>
+ * @template U of UserInterface
+ * @template-implements Policy<T, U>
  */
 abstract class AbstractPolicy implements Policy
 {
     /**
-     * @param Utilisateur $utilisateur
+     * @param U $utilisateur
      * @param Permission $permission
      * @param T $subject
      * @return PolicyAccess
      */
-    public function can(Utilisateur $utilisateur, Permission $permission, PolicyDto $subject): PolicyAccess
+    public function can(UserInterface $utilisateur, Permission $permission, PolicyDto $subject): PolicyAccess
     {
        if(!$this->supports($permission, $subject)){
            return PolicyAccess::NONSUPPORTE;
@@ -34,10 +36,10 @@ abstract class AbstractPolicy implements Policy
     }
 
     /**
-     * @param Utilisateur $utilisateur
+     * @param U $utilisateur
      * @param Permission $permission
      * @param T $subject
      * @return PolicyAccess
      */
-    abstract protected function evaluate(Utilisateur $utilisateur, Permission $permission, PolicyDto $subject) : PolicyAccess;
+    abstract protected function evaluate(UserInterface $utilisateur, Permission $permission, PolicyDto $subject) : PolicyAccess;
 }

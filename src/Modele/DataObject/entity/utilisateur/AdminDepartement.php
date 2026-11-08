@@ -3,10 +3,11 @@
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
 use WebApp\Modele\DataObject\entity\Departement;
+use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
 use WebApp\Modele\Repository\DepartementRepository;
 
-class AdminDepartement extends Utilisateur
+class AdminDepartement extends Utilisateur implements DepartementAwareInterface
 {
 
     private ?Departement $departement = null;
@@ -34,10 +35,15 @@ class AdminDepartement extends Utilisateur
     /**
      * @throws \Exception
      */
-    public function getDepartement(): ?Departement {
+    public function getDepartement(): Departement {
         if($this->departement == null){
             $this->departement = (new DepartementRepository())->findByPrimaryKey($this->nomDepartement);
         }
         return $this->departement;
+    }
+
+    function hasDepartement(string $departement): bool
+    {
+        return $this->nomDepartement === $departement;
     }
 }
