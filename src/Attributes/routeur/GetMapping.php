@@ -3,8 +3,10 @@
 namespace WebApp\Attributes\routeur;
 
 #[\Attribute(\Attribute::TARGET_METHOD)]
-readonly class GetMapping
+class GetMapping extends RouteMapping
 {
-    public function __construct(public string $path)
-    {}
+    public function __construct(string $path)
+    {
+        parent::__construct($path, "GET");
+    }
 }

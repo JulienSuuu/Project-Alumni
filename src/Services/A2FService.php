@@ -3,6 +3,7 @@
 namespace WebApp\Services;
 
 use Exception;
+use WebApp\Attributes\Inject;
 use WebApp\Exceptions\CodeExpireException;
 use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Exceptions\DataNotFoundException;
@@ -12,23 +13,27 @@ use WebApp\Lib\Session;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\entity\A2FDto;
 use WebApp\Modele\Repository\A2FRepository;
+use WebApp\Services\base\MailerServiceInterface;
 
 class A2FService
 {
 
-    private static ?A2FService $instance = null;
     private A2FRepository $repository;
 
 
-
-    private function __construct(){
-        $this->repository = new A2FRepository();
+    public function __construct
+    (
+        A2FRepository $repository,
+        #[Inject(MailerService::class)] private readonly MailerServiceInterface $mailer
+    )
+    {
+        $this->repository = $repository;
     }
 
     /**
      * @throws Exception
      */
-    static function valider(string $utilisateurId)
+    function valider(string $utilisateurId): void
     {
         $appareil = UuidGenerator::guidv4();
 
@@ -47,13 +52,13 @@ class A2FService
             expiresAt: date('Y-m-d H:i:s', strtotime('+7 days'))
         );
 
-        self::getInstance()->repository->save($a2f);
+        $this->repository->save($a2f);
     }
 
     /**
      * @throws Exception
      */
-    static function verifierValidite(string $utilisateurId) : bool{
+    function verifierValidite(string $utilisateurId) : bool{
         $appareil = $_COOKIE['a2f_device_token'] ?? null;
 
         if (!$appareil) {
@@ -61,7 +66,7 @@ class A2FService
         }
 
         try {
-            $a2f = self::getInstance()->repository->findByUserIdAndDevice($utilisateurId, $appareil);
+            $a2f = $this->repository->findByUserIdAndDevice($utilisateurId, $appareil);
             $expireAt = $a2f->expireAt;
             if($expireAt > date('Y-m-d H:i:s')){
                 return true;
@@ -76,7 +81,7 @@ class A2FService
     /**
      * @throws InputException|DataNotFoundException|CodeExpireException|CodeInvalideException|Exception
      */
-    public static function verifierA2F(): void
+    public function verifierA2F(): void
     {
         $codeSaisi = trim($_POST['code'] ?? '');
         if (empty($codeSaisi)) {
@@ -101,14 +106,14 @@ class A2FService
 
         Session::getInstance()->unset("a2f");
 
-        self::valider($id);
+        $this->valider($id);
     }
 
 
     /**
      * @throws Exception
      */
-    public static function envoyerCodeA2F(): void {
+    public function envoyerCodeA2F(): void {
         $utilisateur = Session::getInstance()->get("utilisateur_a2f");
         if (!$utilisateur) {
             throw new SessionExpireeException("Session expirée. Veuillez vous reconnecter.");
@@ -125,15 +130,6 @@ class A2FService
             'expireAt' => $expireAt
         ]);
 
-        MailService::envoyerMailA2F($mail, $code, $expireAt);
-    }
-
-    private static function getInstance(): A2FService
-    {
-        if(self::$instance == null){
-            self::$instance = new A2FService();
-        }
-
-        return self::$instance;
+        $this->mailer->envoyerMailA2F($mail, $code, $expireAt);
     }
 }

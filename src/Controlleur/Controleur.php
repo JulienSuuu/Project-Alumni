@@ -21,4 +21,15 @@ abstract class Controleur {
         header("Location: ".UrlService::generateUrl($controleur, $action, $params));
         exit();
     }
+
+    #[NoReturn]
+    protected function redirectToHomePage(): void {
+        $this->redirect("hub", "index");
+    }
+
+    #[NoReturn]
+    protected function redirectToConnexionPage(): void {
+        $this->redirect("authentification", "connexion");
+    }
+
 }

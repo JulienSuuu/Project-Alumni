@@ -7,24 +7,12 @@ use WebApp\Modele\Repository\ParcoursRepository;
 
 class ParcoursService
 {
-    private static ?ParcoursService $instance = null;
-    private ParcoursRepository $repository;
     /**
      * @var ?Parcours[]
      */
     private ?array $parcours = null;
 
-    public function __construct(){
-        $this->repository = new ParcoursRepository();
-    }
-
-    public static function getInstance() : ParcoursService {
-        if(is_null(self::$instance)){
-            self::$instance = new ParcoursService();
-        }
-
-        return self::$instance;
-    }
+    public function __construct(private ParcoursRepository $repository){}
 
     /**
      * @return Parcours[]
@@ -38,10 +26,10 @@ class ParcoursService
         return $this->parcours;
     }
 
-    public static function getDiplomesParDepartement() : array {
+    public function getDiplomesParDepartement() : array {
         $resultat = [];
 
-        foreach (self::getInstance()->generateParcours() as $elem) {
+        foreach ($this->generateParcours() as $elem) {
             $departement = $elem->nomDepartement;
             try {
                 $diplome = $elem->getDiplome();
@@ -54,10 +42,10 @@ class ParcoursService
         return $resultat;
     }
 
-    public static function getParcoursParDiplome() : array {
+    public function getParcoursParDiplome() : array {
         $resultat = [];
 
-        foreach (self::getInstance()->generateParcours() as $elem) {
+        foreach ($this->generateParcours() as $elem) {
             $resultat[$elem->diplomeParcours][$elem->nomParcours] = $elem->description;
         }
 
