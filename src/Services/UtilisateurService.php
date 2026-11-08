@@ -55,4 +55,6 @@ readonly class UtilisateurService
 
         return $this->container->get($repositoryClass);
     }
+
+    public function update()
 }

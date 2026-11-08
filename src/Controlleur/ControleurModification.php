@@ -9,10 +9,13 @@ use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\DataObject\security\dto\ProfileDto;
 use WebApp\Modele\Repository\utilisateur\AlumniRepository;
 use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
+use WebApp\Securite\ProfileUpdatePolicy;
+use WebApp\Services\UtilisateurService;
 
-class ControleurAlumni extends Controleur
+class ControleurModification extends Controleur
 {
 
     protected function getLayout(): string
@@ -25,7 +28,10 @@ class ControleurAlumni extends Controleur
     #[RequireStates([EtatUtilisateur::ACTIF])]
     public function modifierProfil(){
         $id = $_GET['id'];
-        (new AlumniRepository())->updateUser($_GET, $id);
+
+        $dto=new ProfileDto(null,$id);
+        $user = (new UtilisateurService())->getUtilisateurById($id);
+        (new ProfileUpdatePolicy())->can($user, (new Permission()),$dto);
         $this->redirect("hub", "utilisateurs/profil", ["id" => $id]);
     }
 }

@@ -117,16 +117,4 @@ class AlumniRepository extends UtilisateurRepository
             ->setEmailSecondaire($data["emailsecondaire"])
             ->build();
     }
-
-    public function updateUser(array $data, string $id): void
-    {
-        $colonnes = $this->getChildMutableColumns();
-        $valeursTags = array_map(
-            fn($colonnes) => $colonnes . '=:' . $colonnes.'Tag', $colonnes
-        );
-
-        $query = "UPDATE ". $this->getChildEntityName() ." SET ". join(',',$valeursTags) ." WHERE id =". $id;
-
-
-    }
 }
