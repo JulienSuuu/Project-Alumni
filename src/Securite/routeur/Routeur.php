@@ -4,15 +4,21 @@ namespace WebApp\Securite\routeur;
 
 
 use WebApp\Controlleur\ControleurErreur;
+use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\security\RouteurDTO;
+use WebApp\Securite\InstanceLoader;
 use WebApp\Services\UrlService;
 
 class Routeur
 {
+    /**
+     * @var RouteurDTO[][]
+     */
     private array $routes = [];
     private ControleurErreur $controleurErreur;
+    private InstanceLoader $instanceLoader;
 
     private function addRoute(string $type, string $path, array $actions, array $roles, array $etats): void
     {
@@ -37,9 +43,11 @@ class Routeur
     }
 
 
-    function __construct()
+    function __construct(InstanceLoader $instanceLoader)
     {
         $this->controleurErreur = new ControleurErreur("layout.php");
+        $this->instanceLoader = $instanceLoader;
+
     }
 
 
@@ -143,8 +151,12 @@ class Routeur
             return;
         }
 
-        $controller = new $controllerClass();
-        $controller->$action();
+        try {
+            $controller = $this->instanceLoader->get($controllerClass);
+            $controller->$action();
+        }catch (\Exception $e){
+            $this->controleurErreur->notFound($e->getMessage(), redirection: $redirectionSecours);
+        }
     }
 
     /**

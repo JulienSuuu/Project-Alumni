@@ -4,9 +4,8 @@ namespace WebApp\Controlleur;
 
 use Exception;
 use WebApp\Attributes\routeur\GetMapping;
-use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
-use WebApp\Attributes\routeur\RequireStates;
+use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\CodeExpireException;
 use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Exceptions\DataNotFoundException;
@@ -16,17 +15,28 @@ use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\DroitRGPD;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
-use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
 use WebApp\Modele\Repository\utilisateur\extension\DroitsRGPDRepository;
 use WebApp\Services\A2FService;
 use WebApp\Services\AuthService;
 use WebApp\Services\ConnexionService;
 use WebApp\Services\CookieService;
-use WebApp\Services\UrlService;
 
 class ControleurAuthentification extends Controleur
 {
+    private AuthService $authService;
+    private A2FService $a2fService;
+
+    public function __construct(
+        AuthService                           $authService,
+        A2FService                            $a2fService,
+        private readonly DroitsRGPDRepository $droitsRGPDRepository,
+        private readonly ConnexionService     $connexionService,
+    ){
+        $this->authService = $authService;
+        $this->a2fService = $a2fService;
+    }
+
+
     #[PostMapping("/authentification/authentifier")]
     public function authentifier(): void
     {
@@ -34,7 +44,7 @@ class ControleurAuthentification extends Controleur
         $password = $_POST['password'] ?? '';
 
         try {
-            $auth = AuthService::verifier($login, $password);
+            $auth = $this->authService->verifier($login, $password);
 
             match ($auth->etat) {
                 EtatUtilisateur::ARCHIVE => $this->gererArchivage($auth),
@@ -46,7 +56,7 @@ class ControleurAuthentification extends Controleur
                 Session::getInstance()->updateUserData(['mot_de_passe_change' => false]);
             }
 
-            if (!A2FService::verifierValidite($auth->id)) {
+            if (!$this->a2fService->verifierValidite($auth->id)) {
                 Session::getInstance()->set('utilisateur_a2f', [
                     'id' => $auth->id,
                     'mail' => $auth->email,
@@ -54,22 +64,18 @@ class ControleurAuthentification extends Controleur
                     'etat' => $auth->etat,
                 ]);
 
-                A2FService::envoyerCodeA2F();
+                $this->a2fService->envoyerCodeA2F();
 
-                header("Location: " . UrlService::generateUrl("authentification", "a2f"));
-                exit();
+                $this->redirect("authentification", "a2f");
             }
 
-            ConnexionService::connectByAuth($auth);
-            header("Location: " . UrlService::generateUrl("hub", "index"));
-            exit();
+            $this->connexionService->connectByAuth($auth);
+            $this->redirectToHomePage();
 
         } catch (Exception $e) {
-            $this->afficherVue('connexion/connexion.php', [
-                'titre' => 'Connexion - Alumni IUT',
-                'erreur' => $e->getMessage(),
-                'loginSaisi' => $login
-            ]);
+            Session::getInstance()->flash_error($e->getMessage());
+            Session::getInstance()->set('login_saisi', $login);
+            $this->redirectToConnexionPage();
         }
     }
 
@@ -77,41 +83,37 @@ class ControleurAuthentification extends Controleur
     #[PostMapping("/authentification/a2f/valider")]
     function verifierA2F(): void {
         try {
-            A2FService::verifierA2F();
+            $this->a2fService->verifierA2F();
 
             $infos = Session::getInstance()->get('utilisateur_a2f');
 
             $connected = new AuthDto($infos['id'], $infos['mail'], null ,$infos['role'], $infos['etat'], null);
-            ConnexionService::updateSession($connected);
+            $this->connexionService->updateSession($connected);
 
             Session::getInstance()->unset('utilisateur_a2f');
 
-            header("Location: " . UrlService::generateUrl("hub", "index"));
-            exit();
-        }catch (DataNotFoundException $e){
+            $this->redirectToHomePage();
+        }
+        catch (DataNotFoundException $e){
             Session::getInstance()->flash_warning($e->getMessage());
-            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
-            exit();
-        } catch (InputException | CodeInvalideException | CodeExpireException $e){
+            $this->redirectToConnexionPage();
+        }
+        catch (InputException | CodeInvalideException | CodeExpireException $e){
             Session::getInstance()->flash_warning($e->getMessage());
-            $this->afficherVue('connexion/a2f.php', [
-                'titre' => 'Double Authentification - Alumni IUT',
-            ]);
-        }catch (Exception $e){
+            $this->redirect("authentification", "a2f");
+        }
+        catch (Exception $e){
             Session::getInstance()->flash_error("Une erreur technique est survenue.");
-            $this->afficherVue('connexion/a2f.php', [
-                'titre' => 'Double Authentification - Alumni IUT',
-            ]);
+            $this->redirect("authentification", "a2f");
         }
     }
 
     #[GetMapping("/authentification/a2f")]
     public function afficherA2F(): void
     {
-        if(!Session::getInstance()->exists("utilisateur_a2f")){
+        if(!Session::getInstance()->exists('utilisateur_a2f')){
             Session::getInstance()->flash_error("Veuillez vous reconnecter");
-            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
-            exit();
+            $this->redirectToConnexionPage();
         }
 
         $this->afficherVue('connexion/a2f.php', [
@@ -122,27 +124,26 @@ class ControleurAuthentification extends Controleur
     #[GetMapping("/authentification/a2f/renvoyer")]
     function renvoyerA2F(): void {
         try {
-            A2FService::envoyerCodeA2F();
+            $this->a2fService->envoyerCodeA2F();
             Session::getInstance()->flash_success("Un nouveau code a été envoyé à votre adresse mail");
-        }catch (SessionExpireeException|DataNotFoundException $e){
-            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
-            exit();
-        } catch (Exception $e) {
+        }
+        catch (SessionExpireeException|DataNotFoundException $e){
+            $this->redirectToConnexionPage();
+        }
+        catch (Exception $e) {
             Session::getInstance()->flash_warning($e->getMessage());
         }
 
-        header("Location: " . UrlService::generateUrl("authentification", "a2f"));
-        exit();
+        $this->redirect("authentification", "a2f");
     }
 
     #[GetMapping("/authentification/deconnexion")]
-    #[RequireStates([EtatUtilisateur::ACTIF])]
+    #[RequireActif]
     function deconnexion(): void{
         try {
-            ConnexionService::disconnect();
-            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
-        }catch (Exception $e){
-        }
+            $this->connexionService->disconnect();
+            $this->redirectToConnexionPage();
+        }catch (Exception $e){}
     }
 
     protected function getLayout(): string
@@ -170,8 +171,12 @@ class ControleurAuthentification extends Controleur
     #[GetMapping("/authentification/connexion")]
     public function afficherFormulaire(): void
     {
+        $loginSaisi = Session::getInstance()->getOrNull('login_saisi') ?? '';
+        Session::getInstance()->unset('login_saisi');
+
         $this->afficherVue('connexion/connexion.php', [
-            'titre' => 'Connexion - Alumni IUT'
+            'titre' => 'Connexion - Alumni IUT',
+            'loginSaisi' => $loginSaisi
         ]);
     }
 
@@ -183,23 +188,21 @@ class ControleurAuthentification extends Controleur
 
         if (!empty($confirmation) && $nouveauMdp !== $confirmation) {
             Session::getInstance()->flash_warning("Le mot de passe ne correspond pas.");
-            header("Location: " . UrlService::generateUrl("hub", "index"));
-            exit();
+            $this->redirectToHomePage();
         }
 
         try {
-            AuthService::changerMdp($nouveauMdp);
+            $this->authService->changerMdp($nouveauMdp);
             Session::getInstance()->updateUserData(['mot_de_passe_change' => true]);
-            header("Location: " . UrlService::generateUrl("hub", "index"));
-            exit();
-        } catch (CodeInvalideException | InputException $e) {
+            $this->redirectToHomePage();
+        }
+        catch (CodeInvalideException | InputException $e) {
             Session::getInstance()->flash_warning($e->getMessage());
-            header("Location: " . UrlService::generateUrl("hub", "index"));
-            exit();
-        } catch (\Exception $e) {
+            $this->redirectToHomePage();
+        }
+        catch (\Exception $e) {
             Session::getInstance()->flash_warning("Une erreur est survenue lors du changement de mot de passe.");
-            header("Location: " . UrlService::generateUrl("hub", "index"));
-            exit();
+            $this->redirectToHomePage();
         }
     }
 
@@ -215,16 +218,14 @@ class ControleurAuthentification extends Controleur
             }
 
             $firstDroits = new DroitRGPD($idUtilisateur, $droits);
-            DroitsRGPDRepository::enregistrerDroits($firstDroits);
+            $this->droitsRGPDRepository->enregistrerDroits($firstDroits);
             Session::getInstance()->updateUserData(['rgpd_enregistrer' => true]);
-
-        } catch (Exception $e) {
-            Session::getInstance()->flash_warning("Vous avez était déconnecté de force par erreur");
-            header("Location: " . UrlService::generateUrl("authentification", "deconnexion"));
-            exit();
+        }
+        catch (Exception $e) {
+            Session::getInstance()->flash_error("Vous avez était déconnecté de force dû à une erreur interne");
+            $this->redirect("authentification", "deconnexion");
         }
 
-        header("Location: " . UrlService::generateUrl("hub", "index"));
-        exit();
+        $this->redirectToHomePage();
     }
 }

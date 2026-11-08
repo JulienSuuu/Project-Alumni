@@ -1,85 +1,90 @@
 <?php
 
 namespace WebApp\Controlleur;
+
+use WebApp\Attributes\routeur\AdminOnly;
 use WebApp\Attributes\routeur\GetMapping;
-use WebApp\Attributes\routeur\Is_Granted;
-use WebApp\Attributes\routeur\RequireStates;
+use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
-use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
-use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
-use WebApp\Services\UrlService;
-use WebApp\Services\UtilisateurRepositoryService;
+use WebApp\Modele\Repository\utilisateur\extension\UtilisateurLookupRepository;
+use WebApp\Services\UtilisateurService;
 
+#[AdminOnly]
+#[RequireActif]
 class ControleurAdministrateur extends Controleur
 {
+    public function __construct(
+        private readonly UtilisateurLookupRepository        $utilisateurRepository,
+        private readonly AuthRepository               $authRepository,
+        private readonly UtilisateurService $utilisateurService,
+    ) {}
+
     protected function getLayout(): string
     {
         return 'layoutHub.php';
     }
 
     #[GetMapping("/hub/utilisateurs/profil")]
-    #[Is_Granted([Role::AdminSystem])]
-    #[RequireStates([EtatUtilisateur::ACTIF])]
     public function afficherCompteUtilisateur(): void
     {
         $id = $_GET["id"] ?? '';
+        if (empty($id)) {
+            $this->redirect("hub", "utilisateurs");
+        }
+
         try {
-            $role = UtilisateurRepository::findRole($id);
-            $utilisateur = UtilisateurRepositoryService::getRepositoryByRole($role)->findByPrimaryKey($id);
-            self::afficherVue('Administrateur/affichageCompteUtilisateur.php',[
+            $utilisateur = $this->utilisateurService->getUtilisateurById($id);
+
+            self::afficherVue('Administrateur/affichageCompteUtilisateur.php', [
                 'titre' => 'Compte d\'utilisateur',
                 'profil' => $utilisateur
             ]);
-        }catch (\Exception $exception){
-
+        } catch (\Exception $exception) {
+            $this->redirect("hub", "utilisateurs");
         }
     }
 
     #[GetMapping("/administrateur/utilisateur/suspendre")]
-    #[Is_Granted([Role::AdminSystem])]
-    #[RequireStates([EtatUtilisateur::ACTIF])]
-    public function suspendre(){
+    public function suspendre(): void
+    {
         $id = $_GET["id"] ?? '';
-        try {
-            (new AuthRepository())->updateState($id, EtatUtilisateur::SUSPENDU);
-        }catch (\Exception $exception){
+        if (!empty($id)) {
+            try {
+                $this->authRepository->updateState($id, EtatUtilisateur::SUSPENDU);
+            } catch (\Exception $exception) {
+            }
         }
         $this->redirect("hub", "utilisateurs/profil", ["id" => $id]);
-
     }
 
     #[GetMapping("/administrateur/utilisateur/reactiver")]
-    #[Is_Granted([Role::AdminSystem])]
-    #[RequireStates([EtatUtilisateur::ACTIF])]
-    public function reactiver(){
+    public function reactiver(): void
+    {
         $id = $_GET["id"] ?? '';
-        try {
-            (new AuthRepository())->updateState($id, EtatUtilisateur::ACTIF);
-        }catch (\Exception $exception){}
-
+        if (!empty($id)) {
+            try {
+                $this->authRepository->updateState($id, EtatUtilisateur::ACTIF);
+            } catch (\Exception $exception) {
+            }
+        }
         $this->redirect("hub", "utilisateurs/profil", ["id" => $id]);
-
     }
 
     #[GetMapping("/hub/utilisateurs")]
-    #[Is_Granted([Role::AdminSystem])]
-    #[RequireStates([EtatUtilisateur::ACTIF])]
     public function gestionUtilisateur(): void
     {
-        $pageActuelle = isset($_GET['page']) ? (int) $_GET['page'] : 1;
-        if ($pageActuelle < 1) {
-            $pageActuelle = 1;
-        }
+        $pageActuelle = max(1, (int) ($_GET['page'] ?? 1));
+        $parPage = max(1, (int) ($_GET["parPage"] ?? 10));
 
-        $parPage = $_GET["parPage"] ?? 10;
         try {
             $id = Session::getInstance()->getFromUser("id");
-            $utilisateurs = UtilisateurRepository::getPage($pageActuelle, $id, $parPage);
-            $totalUtilisateurs = UtilisateurRepository::getTotalUtilisateurs();
-            $totalPages = ceil($totalUtilisateurs / $parPage);
+
+            $utilisateurs = $this->utilisateurRepository->getPage($pageActuelle, $id, $parPage);
+            $totalUtilisateurs = $this->utilisateurRepository->getTotalUtilisateurs();
+            $totalPages = (int) ceil($totalUtilisateurs / $parPage);
 
             self::afficherVue('Administrateur/gestionUtilisateur.php', [
                 'titre' => 'Liste des utilisateurs',
@@ -87,7 +92,7 @@ class ControleurAdministrateur extends Controleur
                 'pageActuelle' => $pageActuelle,
                 'totalPages' => $totalPages
             ]);
-        }catch (DataNotFoundException|\Exception $exception){
+        } catch (DataNotFoundException|\Exception $exception) {
             $this->redirect("hub", "index");
         }
     }

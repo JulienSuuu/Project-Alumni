@@ -11,7 +11,7 @@ use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\utilisateur\extension\DroitsRGPDRepository;
 use WebApp\Services\ConnexionService;
 use WebApp\Services\UrlService;
-use WebApp\Services\UtilisateurRepositoryService;
+use WebApp\Services\UtilisateurService;
 
 class ControleurHub extends Controleur
 {
@@ -19,6 +19,14 @@ class ControleurHub extends Controleur
     protected function getLayout(): string
     {
         return 'layoutHub.php';
+    }
+
+    public function __construct(
+        private DroitsRGPDRepository $droitsRGPDRepository,
+        private UtilisateurService $utilisateurService,
+        private ConnexionService $connexionService
+    )
+    {
     }
 
 
@@ -34,14 +42,14 @@ class ControleurHub extends Controleur
         $motDePasseChange = $utilisateur["mot_de_passe_change"] ?? !$estInvite;
         $aRempliRgpd = false;
         if ($idUtilisateur) {
-            $aRempliRgpd = DroitsRGPDRepository::aSesDroits($idUtilisateur);
+            $aRempliRgpd = $this->droitsRGPDRepository->aSesDroits($idUtilisateur);
         }
 
         $afficherModal = !$motDePasseChange || !$aRempliRgpd;
 
         if (!$afficherModal && $utilisateur['etat'] === EtatUtilisateur::INVITE && $idUtilisateur !== null ) {
-            ConnexionService::updateUserState($idUtilisateur, EtatUtilisateur::ACTIF);
-            ConnexionService::updateDateConnexion($idUtilisateur);
+            $this->connexionService->updateUserState($idUtilisateur, EtatUtilisateur::ACTIF);
+            $this->connexionService->updateDateConnexion($idUtilisateur);
         }
 
         $this->afficherVue("hub.php", [
@@ -60,7 +68,7 @@ class ControleurHub extends Controleur
             $session = Session::getInstance()->getUserData();
             $role = $session['role'] ?? null;
             $id = $session['id'] ?? null;
-            $profil = UtilisateurRepositoryService::getRepositoryByRole($role)->findByPrimaryKey($id);
+            $profil = $this->utilisateurService->getRepositoryByRole($role)->findByPrimaryKey($id);
             $this->afficherVue("profils/me.php", ['profil' => $profil, 'titre' => "Mon profil"]);
         }catch (\Exception $e){
             Session::getInstance()->flash_error("une erreur est survenue lors de la recherhce de votre profil");

@@ -19,7 +19,10 @@ class ControleurCandidature extends Controleur
     private ControleurErreur $erreur;
 
 
-    function __construct()
+    function __construct(
+        private CandidatureService $candidatureService,
+        private ParcoursService $parcoursService,
+    )
     {
         $this->erreur = new ControleurErreur($this->getLayout());
     }
@@ -31,12 +34,19 @@ class ControleurCandidature extends Controleur
     }
 
     #[GetMapping("/candidature/formulaire")]
-    public function afficherFormulaire(array $erreurs = [], array $anciennesValeurs = []): void
+    public function afficherFormulaire(): void
     {
+        $erreurs = Session::getInstance()->getOrNull('erreurs_formulaire') ?? [];
+        $anciennesValeurs = Session::getInstance()->getOrNull('anciennes_valeurs') ?? [];
+
+        Session::getInstance()->unset('anciennes_valeurs');
+        Session::getInstance()->unset('erreurs_formulaire');
+
+
         $this->afficherVue('candidature/candidature.php', [
             'titre' => 'Candidature Spontanée',
-            'listeDiplomesJson' => json_encode(ParcoursService::getDiplomesParDepartement()),
-            'listeParcoursJson' => json_encode(ParcoursService::getParcoursParDiplome()),
+            'listeDiplomesJson' => json_encode($this->parcoursService->getDiplomesParDepartement()),
+            'listeParcoursJson' => json_encode($this->parcoursService->getParcoursParDiplome()),
             'erreurs' => $erreurs,
             'anciennesValeurs' => $anciennesValeurs
         ]);
@@ -84,27 +94,29 @@ class ControleurCandidature extends Controleur
         ];
 
         try {
-            CandidatureService::verifier($anciennesValeurs);
+            $dto = $this->candidatureService->verifier($anciennesValeurs);
+            $this->candidatureService->envoyerMailEtSauvegarder($dto);
             Session::getInstance()->set("candidature_soumise", true);
             $this->redirect("candidature", "confirmation");
         }
         catch (DoubleInscriptionException|ArchiveException $e) {
             Session::getInstance()->flash_info($e->getMessage());
-            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
-            exit();
+            $this->redirectToConnexionPage();
         }
         catch (SuspensionException $e) {
             Session::getInstance()->flash_warning($e->getMessage());
-            header("Location: " . UrlService::generateUrl("authentification", "connexion"));
-            exit();
+            $this->redirectToConnexionPage();
         }
         catch (CandidatureException $e){
-            $erreurs = $e->erreurs;
-            $this->afficherFormulaire($erreurs, $anciennesValeurs);
+            Session::getInstance()->set('erreurs_formulaire', $e->erreurs);
+            Session::getInstance()->set('anciennes_valeurs', $anciennesValeurs);
+            $this->redirect("candidature", "formulaire");
         }
         catch (\Exception $e){
-            $erreurs['global'] = "Une erreur interne est survenue lors de l'enregistrement de votre candidature.";
-            $this->afficherFormulaire($erreurs, $anciennesValeurs);
+            Session::getInstance()->set('erreurs_formulaire', ['global' => "Une erreur interne est survenue lors de l'enregistrement de votre candidature."]);
+            Session::getInstance()->set('anciennes_valeurs', $anciennesValeurs);
+
+            $this->redirect("candidature", "formulaire");
         }
 
     }
@@ -113,7 +125,7 @@ class ControleurCandidature extends Controleur
     public function suivre() : void {
         $token = $_GET['token'] ?? '';
         try {
-            $candidature = CandidatureService::suivre($token);
+            $candidature = $this->candidatureService->suivre($token);
             $this->afficherVue(
                 cheminVue: 'candidature/suivie.php',
                 parametres: ["titre" => "Suivi de candidature", "candidature" => $candidature]
