@@ -5,11 +5,12 @@ namespace WebApp\Modele\DataObject\entity\utilisateur;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\base\SessionUser;
+use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 
-abstract class Utilisateur implements Entity, SessionUser
+abstract class Utilisateur implements Entity, SessionUser, UserInterface
 {
     readonly public string $id;
 
@@ -32,8 +33,13 @@ abstract class Utilisateur implements Entity, SessionUser
     function hasRole(Role $role): bool
     {return $this->role === $role;}
 
-    function hasEtat(EtatUtilisateur $etat): bool
-    {return $this->etat === $etat;}
+    function hasEtat(EtatUtilisateur $etatUtilisateur): bool
+    {return $this->etat === $etatUtilisateur;}
+
+    function getId(): string
+    {
+        return $this->id;
+    }
 
 
     /**
