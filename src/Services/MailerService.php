@@ -3,11 +3,13 @@
 namespace WebApp\Services;
 
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Services\base\MailerServiceInterface;
 
-class MailService
+
+class MailerService implements MailerServiceInterface
 {
 
-     private static function envoyer(string $destinataire, string $sujet, string $message) : bool
+     private function envoyer(string $destinataire, string $sujet, string $message) : bool
     {
         $headers = "MIME-Version: 1.0" . "\r\n";
         $headers .= "Content-type: text/html; charset=UTF-8" . "\r\n";
@@ -16,12 +18,7 @@ class MailService
         return mail($destinataire, $sujet, $message, $headers);
     }
 
-    public static function envoyerMailActivation(string $destinataire, string $token) : bool {
-
-        return false;
-    }
-
-    public static function envoyerMailSuivieCandidature(CandidatureDTO $candidature, string $departement) : bool {
+    public function envoyerMailSuivieCandidature(CandidatureDTO $candidature, string $departement) : bool {
         $sujet = "Suivi de votre candidature";
 
         $baseUrl = UrlService::baseUrl();
@@ -48,11 +45,11 @@ class MailService
         <p style="font-size: 14px; color: #333333;">Cordialement,<br><strong>L\'équipe PREA</strong></p>
     </div>';
 
-        return self::envoyer($candidature->email, $sujet, $message);
+        return $this->envoyer($candidature->email, $sujet, $message);
     }
 
 
-    public static function envoyerMailA2F(string $destinataire, $code, $expireAt): bool
+    public function envoyerMailA2F(string $destinataire, $code, $expireAt): bool
     {
         $sujet = "Votre code de double authentification (A2F)";
         $message = "
@@ -67,6 +64,6 @@ class MailService
         </html>
     ";
 
-        return self::envoyer($destinataire, $sujet, $message);
+        return $this->envoyer($destinataire, $sujet, $message);
     }
 }

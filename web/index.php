@@ -16,5 +16,7 @@ session_start([
 use WebApp\Securite\routeur\Routeur;
 use WebApp\Services\UrlService;
 
-$routeur = (new Routeur())->init();
+$loader = new \WebApp\Securite\InstanceLoader();
+
+$routeur = (new Routeur($loader))->init();
 $routeur->traiter(UrlService::canAccessWithUri()? $_SERVER["REQUEST_URI"] : $_SERVER["QUERY_STRING"], $_SERVER["REQUEST_METHOD"]);

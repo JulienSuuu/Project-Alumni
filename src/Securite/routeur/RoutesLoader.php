@@ -112,9 +112,8 @@ class RoutesLoader
      */
     private function saveInCache(array $routes): void
     {
-        $dir = dirname($this->dir);
-        if(!is_dir($dir)) {
-            mkdir($dir, 0777, true);
+        if(!is_dir($this->dir)) {
+            mkdir($this->dir, 0777, true);
         }
         $code = "<?php\n\nreturn " . var_export($routes, true) . ";\n";
         file_put_contents($this->dir.$this->file, $code);
