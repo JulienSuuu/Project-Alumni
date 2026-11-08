@@ -8,7 +8,7 @@ use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 class DroitsRGPDRepository
 {
 
-    public static function enregistrerDroits(DroitRGPD $droits): void
+    public function enregistrerDroits(DroitRGPD $droits): void
     {
         $droitsJSON = json_encode($droits->getDroits());
         $sql = "UPDATE utilisateur SET rgpd=:droitsTag WHERE id=:idUtilisateurTag";
@@ -22,7 +22,7 @@ class DroitsRGPDRepository
 
     }
 
-    public static function aSesDroits(string $idUtilisateur): bool
+    public function aSesDroits(string $idUtilisateur): bool
     {
         $sql = "SELECT 1 FROM utilisateur WHERE id = :id AND rgpd is not null";
 

@@ -13,25 +13,17 @@ use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 
 class ConnexionService
 {
-    private static ?ConnexionService $instance  = null;
-    private AuthRepository $repository;
 
-    public function __construct(){$this->repository = new AuthRepository();}
+    public function __construct(private AuthRepository $repository){}
 
-    public static function getInstance() : ConnexionService{
-        if(self::$instance == null){
-            self::$instance = new ConnexionService();
-        }
 
-        return self::$instance;
-    }
 
-    public static function updateDateConnexion(string $id): void
+    public function updateDateConnexion(string $id): void
     {
-        self::getInstance()->repository->updateDerniereConnexion($id);
+        $this->repository->updateDerniereConnexion($id);
     }
 
-    public static function updateSession(SessionUser $sessionUser): void{
+    public function updateSession(SessionUser $sessionUser): void{
         if(session_status() == PHP_SESSION_NONE){
             session_start([
                 'cookie_lifetime' => 0,
@@ -49,22 +41,22 @@ class ConnexionService
     /**
      * @throws Exception
      */
-    public static function connectByAuth(AuthDto $auth) {
-        self::updateSession($auth);
-        self::updateDateConnexion($auth->id);
+    public function connectByAuth(AuthDto $auth) {
+        $this->updateSession($auth);
+        $this->updateDateConnexion($auth->id);
     }
 
-    public static function connectByUser(Utilisateur $utilisateur) {
-        self::updateSession($utilisateur);
-        self::updateDateConnexion($utilisateur->id);
+    public function connectByUser(Utilisateur $utilisateur) {
+        $this->updateSession($utilisateur);
+        $this->updateDateConnexion($utilisateur->id);
     }
 
-    public static function updateUserState(string $id, EtatUtilisateur $newState) {
-        self::getInstance()->repository->updateState($id, $newState);
+    public  function updateUserState(string $id, EtatUtilisateur $newState) {
+        $this->repository->updateState($id, $newState);
     }
 
-    public static function disconnect() {
-            Session::getInstance()->disconnect();
+    public function disconnect() {
+        Session::getInstance()->disconnect();
     }
 
 }

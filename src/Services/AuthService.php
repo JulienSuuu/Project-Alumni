@@ -13,20 +13,19 @@ use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
 
 class AuthService
 {
-    private static ?AuthService $instance = null;
+
     private AuthRepository $repository;
 
-    public function __construct(){
-        $this->repository = new AuthRepository();
+    public function __construct(AuthRepository $repository){
+        $this->repository = $repository;
     }
 
     /**
      * @throws Exception
      */
-    public static function verifier(string $login, string $password): AuthDto
+    public function verifier(string $login, string $password): AuthDto
     {
-        $instance = self::getInstance();
-        $instance->verifierBlocage();
+        $this->verifierBlocage();
         if (empty($login) || empty($password)) {
             throw new Exception("Veuillez renseigner votre adresse email et votre mot de passe.");
         }
@@ -35,19 +34,19 @@ class AuthService
             throw new Exception("Le format de l'adresse email est invalide.");
         }
 
-        if (!$instance->estFormatMotDePasseValide($password)) {
-            $instance->enregistrerEchecConnexion();
+        if (!$this->estFormatMotDePasseValide($password)) {
+            $this->enregistrerEchecConnexion();
             throw new Exception("Le mot de passe ne respecte pas les critères de sécurité (12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial).");
         }
 
-        $auth = $instance->recupererAuth($login);
+        $auth = $this->recupererAuth($login);
 
-        if (!$instance->verifierMotDePasse($auth, $password)) {
-            $instance->enregistrerEchecConnexion();
+        if (!$this->verifierMotDePasse($auth, $password)) {
+            $this->enregistrerEchecConnexion();
             throw new Exception("Identifiants incorrects.");
         }
 
-        $instance->reinitialiserTentatives();
+        $this->reinitialiserTentatives();
 
         return $auth;
     }
@@ -58,7 +57,7 @@ class AuthService
      */
     private function recupererAuth(string $login) : AuthDto{
         try {
-            $auth = self::getInstance()->repository->findAuthByEmail($login);
+            $auth = $this->repository->findAuthByEmail($login);
         } catch (Exception $e) {
             $this->enregistrerEchecConnexion();
             throw new Exception("Identifiants incorrects.");
@@ -70,14 +69,14 @@ class AuthService
     /**
      * @throws InactiviteException
      */
-    public static function verifierDerniereConnexion(AuthDto $auth) {
+    public function verifierDerniereConnexion(AuthDto $auth) {
 
         if ($auth->etat === EtatUtilisateur::ACTIF) {
             $tempsEcoule = time() - strtotime($auth->derniereConnexion->format('Y-m-d H:i:s'));
             $an = 31536000;
 
             if ($tempsEcoule > $an) {
-                self::getInstance()->repository->updateState($auth->id, EtatUtilisateur::INACTIF);
+                $this->repository->updateState($auth->id, EtatUtilisateur::INACTIF);
 
                 $auth->etat = EtatUtilisateur::INACTIF;
 
@@ -162,25 +161,21 @@ class AuthService
         unset($_SESSION['auth_tentatives'], $_SESSION['auth_dernier_echec']);
     }
 
-
-    public static function getInstance(): AuthService{
-        if(is_null(self::$instance)){
-            self::$instance = new AuthService();
-        }
-        return self::$instance;
-    }
-
-    public static function changerMdp(String $nouveau): void{
+    /**
+     * @throws InputException
+     * @throws CodeInvalideException
+     */
+    public function changerMdp(String $nouveau): void{
         $utilisateur = $_SESSION['utilisateur']['id'] ?? $_SESSION['utilisateur_en_attente'] ?? null;
         if(empty($nouveau)){
             throw new InputException("Renseignez le nouveau mot de passe.");
         }
 
-        if(AuthService::getInstance()->estFormatMotDePasseValide($nouveau)){
+        if($this->estFormatMotDePasseValide($nouveau)){
 
             $nouveauMDPHache=MotDePasse::genereMDP($nouveau);
 
-            (new AuthRepository())->mettreAJourMDP($utilisateur, $nouveauMDPHache);
+            $this->repository->mettreAJourMDP($utilisateur, $nouveauMDPHache);
 
             $_SESSION['utilisateur']['etat'] = EtatUtilisateur::ACTIF;
         }

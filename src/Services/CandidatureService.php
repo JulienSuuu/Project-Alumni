@@ -5,6 +5,7 @@ namespace WebApp\Services;
 use DateTime;
 use Exception;
 use Random\RandomException;
+use WebApp\Attributes\Inject;
 use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
@@ -15,16 +16,17 @@ use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Modele\Repository\utilisateur\AlumniRepository;
+use WebApp\Services\base\MailerServiceInterface;
 
 class CandidatureService
 {
-    private static ?CandidatureService $instance = null;
-    private CandidatureRepository $repository;
 
-
-    private function __construct(){
-        $this->repository = new CandidatureRepository();
-    }
+    public function __construct(
+        private CandidatureRepository $repository,
+        private AlumniRepository $alumniRepository,
+        #[Inject(MailerService::class)] private MailerServiceInterface $mailer,
+        private ParcoursService $parcoursService
+    ){}
 
 
     /**
@@ -34,27 +36,34 @@ class CandidatureService
      * @throws DoubleInscriptionException
      * @throws Exception
      */
-    public static function verifier(array $data) : CandidatureDTO {
-        CandidatureService::validerDonneesCandidature($data);
+    public function verifier(array $data) : CandidatureDTO {
 
-        $candidature = self::creerCandidature($data);
+        $this->validerDonneesCandidature($data);
 
-        self::verifierDoublon($candidature);
+        $candidature = $this->creerCandidature($data);
 
-        self::getInstance()->repository->save($candidature);
-
-        self::envoyerMailCandidature($candidature);
+        $this->verifierDoublon($candidature);
 
         return $candidature;
     }
+
+
+    /**
+     * @throws Exception
+     */
+    public function envoyerMailEtSauvegarder(CandidatureDTO $candidature) : void {
+        if(!$this->repository->save($candidature)) throw new Exception();
+        $this->envoyerMailCandidature($candidature);
+    }
+
 
     /**
      * @throws DoubleInscriptionException
      * @throws SuspensionException
      * @throws ArchiveException
      */
-    public static function verifierDoublon(CandidatureDTO $candidature): void {
-        $existant = (new AlumniRepository())
+    public function verifierDoublon(CandidatureDTO $candidature): void {
+        $existant = $this->alumniRepository
             ->findByNomPrenomDateNaissance(
                 $candidature->nomCandidat,
                 $candidature->prenomCandidat,
@@ -80,18 +89,18 @@ class CandidatureService
         $candidature->setEtat(EtatCandidature::Doublon);
     }
 
-    public static function envoyerMailCandidature(CandidatureDTO $candidature) : void {
-        MailService::envoyerMailSuivieCandidature($candidature , $candidature->getParcours()->nomDepartement);
+    public function envoyerMailCandidature(CandidatureDTO $candidature) : void {
+        $this->mailer->envoyerMailSuivieCandidature($candidature , $candidature->getParcours()->nomDepartement);
     }
 
-    public static function envoyerMailRecuperation(CandidatureDTO $candidature) : void {
+    public function envoyerMailRecuperation(CandidatureDTO $candidature) : void {
 
     }
 
     /**
      * @throws RandomException
      */
-    private static function creerCandidature(array $data) : CandidatureDTO {
+    private function creerCandidature(array $data) : CandidatureDTO {
         $tokenAccess = UuidGenerator::guidv4();
         $parcours = $_POST['parcours'];
         $diplome = $_POST['diplome'];
@@ -113,27 +122,19 @@ class CandidatureService
         );
     }
 
-
-
-
-
     /**
      * @throws \Exception
      */
-    public static function suivre(string $token) : CandidatureDTO {
-        return self::getInstance()->repository->findByTokenAccess($token);
+    public function suivre(string $token) : CandidatureDTO {
+        return $this->repository->findByTokenAccess($token);
     }
-
-
-
-
 
 
     /**
      * @throws \DateMalformedStringException
      * @throws CandidatureException
      */
-    private static function validerDonneesCandidature(array $donnees): void
+    private  function validerDonneesCandidature(array $donnees): void
     {
         $erreurs = [];
         $regexNomPrenom = '/^\p{L}+(?:[ \'-]\p{L}+)*$/u';
@@ -174,8 +175,8 @@ class CandidatureService
             $erreurs['numEtudiant'] = "Le numéro étudiant doit contenir exactement 8 chiffres.";
         }
 
-        $diplomesRef = ParcoursService::getDiplomesParDepartement();
-        $parcoursRef = ParcoursService::getParcoursParDiplome();
+        $diplomesRef = $this->parcoursService->getDiplomesParDepartement();
+        $parcoursRef = $this->parcoursService->getParcoursParDiplome();
 
         if (empty($donnees['departement']) || !isset($diplomesRef[$donnees['departement']])) {
             $erreurs['departement'] = "Veuillez sélectionner un département valide dans la liste.";
@@ -203,13 +204,4 @@ class CandidatureService
             throw new CandidatureException($erreurs);
         }
     }
-
-
-    private static function getInstance() : CandidatureService {
-        if(is_null(self::$instance)){
-            self::$instance = new CandidatureService();
-        }
-        return self::$instance;
-    }
-
 }

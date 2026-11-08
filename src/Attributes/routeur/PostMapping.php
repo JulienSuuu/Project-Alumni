@@ -3,9 +3,10 @@
 namespace WebApp\Attributes\routeur;
 
 #[\Attribute(\Attribute::TARGET_METHOD)]
-readonly class PostMapping
+class PostMapping extends RouteMapping
 {
-    public function __construct(public string $path)
+    public function __construct(string $path)
     {
+        parent::__construct($path, "POST");
     }
 }

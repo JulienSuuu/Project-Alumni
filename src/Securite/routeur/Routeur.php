@@ -13,6 +13,9 @@ use WebApp\Services\UrlService;
 
 class Routeur
 {
+    /**
+     * @var RouteurDTO[][]
+     */
     private array $routes = [];
     private ControleurErreur $controleurErreur;
     private InstanceLoader $instanceLoader;
