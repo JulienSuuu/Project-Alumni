@@ -1,0 +1,105 @@
+<?php
+
+namespace WebApp\Securite;
+
+use Exception;
+use ReflectionClass;
+use WebApp\Attributes\Inject;
+
+class InstanceLoader
+{
+    /** @var array<string, object> */
+    private array $instances;
+
+    /** @var array<string, bool> */
+    private array $building = [];
+
+    public function __construct(){
+        $this->instances = [];
+        $this->instances[self::class] = $this;
+    }
+
+    public function set(string $id, object $service): void
+    {
+        $this->instances[$id] = $service;
+    }
+
+    /**
+     * @throws \ReflectionException
+     * @throws \Exception
+     */
+    public function get(string $className): object
+    {
+        if (interface_exists($className)) {
+            $className = $this->resolveInterfaceToConcrete($className);
+        }
+
+        if (isset($this->instances[$className])) {
+            return $this->instances[$className];
+        }
+
+        if (isset($this->building[$className])) {
+            throw new Exception("Dépendance cyclique sur la classe '{$className}'.");
+        }
+
+        $this->building[$className] = true;
+
+        $instance = $this->reflection($className);
+        $this->instances[$className] = $instance;
+
+        return $instance;
+    }
+
+    private function resolveInterfaceToConcrete(string $interfaceName): string
+    {
+        $concreteName = str_replace('Interface', '', $interfaceName);
+
+        if (class_exists($concreteName)) {
+            return $concreteName;
+        }
+
+        throw new Exception("Impossible de trouver une classe par défaut pour l'interface : {$interfaceName}.");
+    }
+
+    /**
+     * @param string $className
+     * @return object
+     * @throws \ReflectionException
+     * @throws Exception
+     */
+    private function reflection(string $className): object {
+        $reflection = new ReflectionClass($className);
+        if (!$reflection->isInstantiable()) {
+            throw new Exception("La classe {$className} n'est pas instanciable.");
+        }
+
+        $constructor = $reflection->getConstructor();
+
+        if($constructor === null){
+            return new $className();
+        }
+
+        $parameters = $constructor->getParameters();
+        $dependencies = [];
+
+        foreach ($parameters as $parameter) {
+            $type = $parameter->getType();
+
+            if ($type === null || $type->isBuiltin()) {
+                throw new Exception("Impossible de résoudre le paramètre '{$parameter->getName()}' dans {$className}");
+            }
+
+            $typeName = $type->getName();
+
+            $attributes = $parameter->getAttributes(Inject::class);
+            if (!empty($attributes)) {
+                $injectInstance = $attributes[0]->newInstance();
+                $typeName = $injectInstance->concreteClass;
+            }
+
+            $dependencies[] = $this->get($typeName);
+        }
+
+        return $reflection->newInstanceArgs($dependencies);
+    }
+}
