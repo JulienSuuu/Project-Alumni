@@ -1,12 +1,17 @@
 <?php
 
-namespace WebApp\Securite;
+namespace WebApp\Loader;
 
 use Exception;
 use ReflectionClass;
+use ReflectionParameter;
+use WebApp\Attributes\component\Loader;
 use WebApp\Attributes\Inject;
+use WebApp\Attributes\InjectArray;
+use WebApp\Loader\Registry\Registry;
 
-class InstanceLoader
+#[Loader]
+class ServiceLoader
 {
     /** @var array<string, object> */
     private array $instances;
@@ -85,11 +90,20 @@ class InstanceLoader
         foreach ($parameters as $parameter) {
             $type = $parameter->getType();
 
-            if ($type === null || $type->isBuiltin()) {
-                throw new Exception("Impossible de résoudre le paramètre '{$parameter->getName()}' dans {$className}");
+            if ($type === null) {
+                throw new Exception("Impossible de résoudre le paramètre '{$parameter->getName()}' dans {$className} (pas de type hint)");
             }
 
+
+
             $typeName = $type->getName();
+            $isCollection = ($typeName === 'array' || $typeName === 'iterable');
+
+            if($isCollection){
+                $dependencies[] = $this->resolveCollection($parameter, $className);
+                continue;
+
+            }
 
             $attributes = $parameter->getAttributes(Inject::class);
             if (!empty($attributes)) {
@@ -101,5 +115,37 @@ class InstanceLoader
         }
 
         return $reflection->newInstanceArgs($dependencies);
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function resolveCollection(ReflectionParameter $parameter, string $className): array {
+        $attributes = $parameter->getAttributes(InjectArray::class);
+        if (empty($attributes)) {
+            throw new Exception("Le paramètre tableau '{$parameter->getName()}' dans {$className} nécessite un attribut #[Inject].");
+        }
+        /**
+         * @var InjectArray $inject
+         */
+        $inject = $attributes[0]->newInstance();
+        if (!$inject->registry || !$inject->targetInterface) {
+            throw new Exception("L'attribut #[InjectArray] pour une collection doit spécifier 'registry' et 'targetInterface'.");
+        }
+
+        /**
+         * @var Registry $registry
+         */
+        $registry = $this->get($inject->registry);
+
+        $concreteClasses = $registry->resolve($inject->targetInterface);
+
+        $items = [];
+        foreach ($concreteClasses as $concreteClass) {
+            $items[] = $this->get($concreteClass);
+        }
+
+
+        return $items;
     }
 }

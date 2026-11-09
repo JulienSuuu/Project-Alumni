@@ -3,9 +3,11 @@
 namespace WebApp\Modele\Repository\utilisateur\extension;
 
 use PDO;
+use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 
+#[Repository]
 class UtilisateurLookupRepository
 {
     public function findRole(string $id) : ?Role {

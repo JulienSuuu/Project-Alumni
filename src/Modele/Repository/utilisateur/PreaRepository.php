@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\Repository\utilisateur;
 
+use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminPrea;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderPrea;
@@ -9,6 +10,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderPrea;
 /**
  * @template-extends UtilisateurRepository<AdminPrea>
  */
+#[Repository]
 class PreaRepository extends UtilisateurRepository
 {
 

@@ -1,7 +1,9 @@
 <?php
 
 namespace WebApp\Services;
+use WebApp\Attributes\component\Service;
 
+#[Service]
 class CookieService
 {
 	public static function enregistrer(string $cle, mixed $valeur, ?int $dureeExpiration = null): void

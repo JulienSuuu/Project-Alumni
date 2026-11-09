@@ -1,17 +1,18 @@
 <?php
 
-namespace WebApp\Securite\routeur;
+namespace WebApp\Loader;
 
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionMethod;
+use WebApp\Attributes\component\Loader;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\Is_Granted;
-use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireStates;
 use WebApp\Attributes\routeur\RouteMapping;
 use WebApp\Modele\DataObject\security\RouteurDTO;
 
+#[Loader]
 /**
  *  Charge ou crée au besoin les routes accessibles d'une application MVC
  */
@@ -19,7 +20,7 @@ class RoutesLoader
 {
     private static ?RoutesLoader $instance = null;
     private string $file = 'routes.php';
-    private string $dir = __DIR__ . '/../../../var/cache/';
+    private string $dir = __DIR__ . '/../../var/cache/';
     private bool $isDebug = true;
     private function __construct() {}
 
@@ -83,7 +84,7 @@ class RoutesLoader
      */
     public function load() : array {
         $routes = [];
-        $controllerDir = realpath(__DIR__ . "/../../Controlleur");
+        $controllerDir = realpath(__DIR__ . "/../Controlleur");
         if (!$controllerDir || !is_dir($controllerDir)) {
             return [];
         }

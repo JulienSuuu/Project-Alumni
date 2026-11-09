@@ -2,6 +2,7 @@
 
 namespace WebApp\Controlleur;
 
+use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\RequireStates;
@@ -13,6 +14,7 @@ use WebApp\Services\ConnexionService;
 use WebApp\Services\UrlService;
 use WebApp\Services\UtilisateurService;
 
+#[Controler]
 class ControleurHub extends Controleur
 {
 

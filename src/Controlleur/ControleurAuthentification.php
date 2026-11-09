@@ -3,6 +3,7 @@
 namespace WebApp\Controlleur;
 
 use Exception;
+use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
@@ -21,6 +22,7 @@ use WebApp\Services\AuthService;
 use WebApp\Services\ConnexionService;
 use WebApp\Services\CookieService;
 
+#[Controler]
 class ControleurAuthentification extends Controleur
 {
     private AuthService $authService;

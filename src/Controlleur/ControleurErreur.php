@@ -2,8 +2,10 @@
 
 namespace WebApp\Controlleur;
 
+use WebApp\Attributes\component\Controler;
 use WebApp\Services\UrlService;
 
+#[Controler]
 class ControleurErreur extends Controleur
 {
 
