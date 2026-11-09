@@ -2,10 +2,10 @@
 
 namespace WebApp\Attributes;
 
-use WebApp\Securite\InstanceLoader;
+use WebApp\Loader\ServiceLoader;
 
 /**
- * Spécifie la classe à injecter dans les paramètres @see InstanceLoader
+ * Spécifie la classe à injecter dans les paramètres @see ServiceLoader
  */
 #[\Attribute(\Attribute::TARGET_PARAMETER)]
 class Inject

@@ -2,6 +2,7 @@
 
 namespace WebApp\Controlleur;
 
+use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Exceptions\ArchiveException;
@@ -13,6 +14,7 @@ use WebApp\Services\CandidatureService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\UrlService;
 
+#[Controler]
 class ControleurCandidature extends Controleur
 {
 

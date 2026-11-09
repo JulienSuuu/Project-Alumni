@@ -3,6 +3,7 @@
 namespace WebApp\Services;
 
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Loader\ServiceLoader;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\DepartementRepository;
@@ -11,11 +12,10 @@ use WebApp\Modele\Repository\utilisateur\AlumniRepository;
 use WebApp\Modele\Repository\utilisateur\extension\UtilisateurLookupRepository;
 use WebApp\Modele\Repository\utilisateur\PreaRepository;
 use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
-use WebApp\Securite\InstanceLoader;
 
 readonly class UtilisateurService
 {
-    public function __construct(private InstanceLoader $container, private UtilisateurLookupRepository $repository) {}
+    public function __construct(private ServiceLoader $container, private UtilisateurLookupRepository $repository) {}
 
 
     /**

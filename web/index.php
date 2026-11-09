@@ -16,7 +16,15 @@ session_start([
 use WebApp\Securite\routeur\Routeur;
 use WebApp\Services\UrlService;
 
-$loader = new \WebApp\Securite\InstanceLoader();
+$isDebug = true;
+$srcPath = __DIR__ . '/../src';
+$cacheDir = __DIR__ . '/../var/cache';
+
+
+$loader = new \WebApp\Loader\ServiceLoader();
+$handler = new \WebApp\Loader\Registry\HandlerRegistry($isDebug, $srcPath, $cacheDir) ;
+
+$loader->set(\WebApp\Loader\Registry\HandlerRegistry::class, $handler);
 
 $routeur = (new Routeur($loader))->init();
 $routeur->traiter(UrlService::canAccessWithUri()? $_SERVER["REQUEST_URI"] : $_SERVER["QUERY_STRING"], $_SERVER["REQUEST_METHOD"]);

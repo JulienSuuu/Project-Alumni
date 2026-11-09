@@ -9,6 +9,7 @@ use WebApp\Modele\Repository\base\Repository;
 
 /**
  * @template-extends Repository<A2FDto>*/
+#[\WebApp\Attributes\component\Repository]
 class A2FRepository extends Repository
 {
     /**

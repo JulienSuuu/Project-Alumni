@@ -3,6 +3,7 @@
 namespace WebApp\Services;
 
 use Exception;
+use WebApp\Attributes\component\Service;
 use WebApp\Attributes\Inject;
 use WebApp\Exceptions\CodeExpireException;
 use WebApp\Exceptions\CodeInvalideException;
@@ -15,6 +16,7 @@ use WebApp\Modele\DataObject\entity\A2FDto;
 use WebApp\Modele\Repository\A2FRepository;
 use WebApp\Services\base\MailerServiceInterface;
 
+#[Service]
 class A2FService
 {
 
