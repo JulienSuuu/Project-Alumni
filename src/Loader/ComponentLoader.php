@@ -6,7 +6,7 @@ use WebApp\Attributes\component\Component;
 use WebApp\Attributes\component\Loader;
 
 #[Loader]
-class InterfaceLoader
+class ComponentLoader
 {
     /**
      * Scanne le dossier et retourne une map globale :
@@ -30,12 +30,15 @@ class InterfaceLoader
                     continue;
                 }
 
-                $hasComponentAttribute = !empty(
-                $reflection->getAttributes(Component::class, \ReflectionAttribute::IS_INSTANCEOF)
-                );
-
-                if (!$hasComponentAttribute) {
+                $attributes = $reflection->getAttributes(Component::class, \ReflectionAttribute::IS_INSTANCEOF);
+                if (empty($attributes)) {
                     continue;
+                }
+
+                $priority = 0;
+                foreach ($attributes as $attr) {
+                    $instance = $attr->newInstance();
+                    $priority = $instance->getPriority();
                 }
 
                 $contracts = $reflection->getInterfaces();
@@ -51,12 +54,32 @@ class InterfaceLoader
                         $map[$contractName] = [];
                     }
 
-                    if (!in_array($className, $map[$contractName], true)) {
-                        $map[$contractName][] = $className;
+                    $alreadyExists = false;
+                    foreach ($map[$contractName] as $item) {
+                        if ($item['class'] === $className) {
+                            $alreadyExists = true;
+                            break;
+                        }
+                    }
+
+                    if (!$alreadyExists) {
+                        $map[$contractName][] = [
+                            'class' => $className,
+                            'priority' => $priority
+                        ];
                     }
                 }
             }
         }
+
+        foreach ($map as $contractName => &$implementations) {
+            usort($implementations, function ($a, $b) {
+                return $b['priority'] <=> $a['priority'];
+            });
+
+            $implementations = array_column($implementations, 'class');
+        }
+        unset($implementations);
 
         return $map;
     }

@@ -8,6 +8,7 @@ use ReflectionParameter;
 use WebApp\Attributes\component\Loader;
 use WebApp\Attributes\Inject;
 use WebApp\Attributes\InjectArray;
+use WebApp\Loader\Registry\ComponentRegistry;
 use WebApp\Loader\Registry\Registry;
 
 #[Loader]
@@ -57,13 +58,12 @@ class ServiceLoader
 
     private function resolveInterfaceToConcrete(string $interfaceName): string
     {
-        $concreteName = str_replace('Interface', '', $interfaceName);
-
-        if (class_exists($concreteName)) {
-            return $concreteName;
-        }
-
-        throw new Exception("Impossible de trouver une classe par défaut pour l'interface : {$interfaceName}.");
+        /**
+         * @var ComponentRegistry $registry
+         */
+        $registry = $this->get(ComponentRegistry::class);
+        $interfaces = $registry->resolve($interfaceName);
+        return $interfaces[0];
     }
 
     /**
@@ -123,7 +123,7 @@ class ServiceLoader
     private function resolveCollection(ReflectionParameter $parameter, string $className): array {
         $attributes = $parameter->getAttributes(InjectArray::class);
         if (empty($attributes)) {
-            throw new Exception("Le paramètre tableau '{$parameter->getName()}' dans {$className} nécessite un attribut #[Inject].");
+            throw new Exception("Le paramètre tableau '{$parameter->getName()}' dans {$className} nécessite un attribut #[InjectArray].");
         }
         /**
          * @var InjectArray $inject

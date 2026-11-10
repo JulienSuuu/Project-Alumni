@@ -7,4 +7,5 @@ namespace WebApp\Attributes\component;
 interface Component
 {
     function getAlias(): ?string;
+    function getPriority(): int;
 }

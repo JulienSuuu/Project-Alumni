@@ -2,24 +2,24 @@
 
 namespace WebApp\Loader\Registry;
 
-use WebApp\Loader\InterfaceLoader;
+use WebApp\Loader\ComponentLoader;
 use WebApp\Securite\Handler\base\HandlerInterface;
 
 #[\WebApp\Attributes\component\Registry]
-readonly class HandlerRegistry implements Registry
+readonly class ComponentRegistry implements Registry
 {
     public function __construct(private bool $isDebug, private string $srcPath, private string $cacheDir)
     {}
 
     public function resolve(string $targetInterface = HandlerInterface::class): array {
-        $cacheFile = $this->cacheDir . '/interfaces_map.php';
+        $cacheFile = $this->cacheDir . '/components_map.php';
 
         if (!$this->isDebug && file_exists($cacheFile)) {
             $map = require $cacheFile;
             return $map[$targetInterface] ?? [];
         }
 
-        $loader = new InterfaceLoader();
+        $loader = new ComponentLoader();
         $map = $loader->scan($this->srcPath);
 
 
