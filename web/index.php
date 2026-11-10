@@ -22,9 +22,10 @@ $cacheDir = __DIR__ . '/../var/cache';
 
 
 $loader = new \WebApp\Loader\ServiceLoader();
-$handler = new \WebApp\Loader\Registry\HandlerRegistry($isDebug, $srcPath, $cacheDir) ;
+$handler = new \WebApp\Loader\Registry\ComponentRegistry($isDebug, $srcPath, $cacheDir) ;
+$handler->resolve(\WebApp\Securite\Handler\base\HandlerInterface::class);
+$loader->set(\WebApp\Loader\Registry\ComponentRegistry::class, $handler);
 
-$loader->set(\WebApp\Loader\Registry\HandlerRegistry::class, $handler);
 
 $routeur = (new Routeur($loader))->init();
 $routeur->traiter(UrlService::canAccessWithUri()? $_SERVER["REQUEST_URI"] : $_SERVER["QUERY_STRING"], $_SERVER["REQUEST_METHOD"]);
