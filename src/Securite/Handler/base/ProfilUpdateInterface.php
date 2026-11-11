@@ -2,7 +2,7 @@
 
 namespace WebApp\Securite\Handler\base;
 
-interface ProfilUpdateInterface
+interface ProfilUpdateInterface extends ProfileHandlerInterface
 {
 
 }

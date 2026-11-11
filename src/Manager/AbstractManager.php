@@ -3,6 +3,7 @@
 namespace WebApp\Manager;
 
 use WebApp\Modele\DataObject\DataObjectInterface;
+use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Securite\Handler\base\HandlerInterface;
 
 /**
@@ -13,10 +14,19 @@ use WebApp\Securite\Handler\base\HandlerInterface;
 abstract class AbstractManager implements Manager
 {
     /**
-     @params H[] handlers
+     @params H[] rules
      */
     public function __construct(
-        private array $handlers ){}
+        private array $rules ){}
 
+    public function execute(UserInterface $user, DataObjectInterface $dto): ?bool
+    {
+        foreach ($this->rules as $rule){
+            $bool=$rule->verify($user, $dto);
+            if($bool){return $bool;}
+        }
+        return false;
+    }
 
+    public function executeHandler(UserInterface $user, DataObjectInterface $dto){}
 }

@@ -59,8 +59,9 @@ readonly class UtilisateurService
     /**
      * @throws DataNotFoundException
      */
-    public function updateUtilisateurByID(String $id) : void {
-        $user = $this->getUtilisateurById($id);
+    public function updateUtilisateur(Utilisateur $user) : void {
         $this->getRepositoryByRole($user->getRole())->update($user);
     }
+
+
 }

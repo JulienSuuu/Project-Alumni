@@ -6,7 +6,6 @@ use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Permission;
 use WebApp\Modele\DataObject\enum\PolicyAccess;
-use WebApp\Modele\DataObject\security\dto\ProfileDto;
 use WebApp\Modele\DataObject\security\PolicyDto;
 
 class ProfileUpdatePolicy extends AbstractPolicy
