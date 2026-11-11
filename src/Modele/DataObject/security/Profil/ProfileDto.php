@@ -2,10 +2,7 @@
 
 namespace WebApp\Modele\DataObject\security\Profil;
 
-use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
-use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\DataObject\security\PolicyDto;
 
 class ProfileDto implements ProfilInterface
 {

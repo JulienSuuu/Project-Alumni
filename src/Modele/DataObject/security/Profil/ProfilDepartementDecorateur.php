@@ -3,7 +3,6 @@
 namespace WebApp\Modele\DataObject\security\Profil;
 
 use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\DataObject\security\PolicyDto;
 
 readonly class ProfilDepartementDecorateur implements ProfilDepartementInterface
 {
