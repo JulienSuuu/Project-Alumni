@@ -4,11 +4,12 @@ namespace WebApp\Modele\DataObject\entity\utilisateur\base;
 
 use WebApp\Modele\DataObject\entity\Departement;
 
-interface DepartementAwareInterface extends UserInterface
+interface DepartementAwareInterface
 {
     /***
-     * @return Departement[]
+     * @return String[]
      */
-    function getDepartement() : array|Departement;
+    function getNamedDepartements() : array;
     function hasDepartement(string $departement) : bool;
+
 }

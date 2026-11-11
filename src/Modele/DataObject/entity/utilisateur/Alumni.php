@@ -158,10 +158,11 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->emailSecondaire = $emailSecondaire;
     }
 
-    function getDepartement(): array
+    function getNamedDepartements(): array
     {
         return [];
     }
+
 
     function hasDepartement(string $departement): bool
     {

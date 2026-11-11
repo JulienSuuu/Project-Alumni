@@ -18,8 +18,7 @@ class ProfilUpdateManager extends AbstractManager
         parent::__construct($rules);
     }
 
-    public function executeHandler(UserInterface $user, DataObjectInterface $dto): ?bool
+    public function executeHandler(UserInterface $user, DataObjectInterface $dto): void
     {
-        return parent::executeHandler($user, $dto);
     }
 }

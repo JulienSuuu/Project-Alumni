@@ -42,6 +42,10 @@ class AdminDepartement extends Utilisateur implements DepartementAwareInterface
         return $this->departement;
     }
 
+    public function getNamedDepartements() : array {
+        return [$this->nomDepartement];
+    }
+
     function hasDepartement(string $departement): bool
     {
         return $this->nomDepartement === $departement;
