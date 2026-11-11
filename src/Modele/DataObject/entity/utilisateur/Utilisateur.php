@@ -165,5 +165,22 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         );
     }
 
+    function getData()
+    {
+        return array_merge(
+            [
+                "id" => $this->id,
+                "nom" => $this->nom,
+                "prenom" => $this->prenom,
+                "email" => $this->email,
+                "etat" => $this->etat,
+                "role" => $this->role,
+                "numeroTelephone" => $this->numeroTelephone,
+                "photoprofil" => $this->photoprofil,
+            ],
+            $this->getDetails()
+        );
+    }
+
     abstract function getDetails() : array;
 }

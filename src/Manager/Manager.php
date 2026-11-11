@@ -12,5 +12,5 @@ use WebApp\Securite\Handler\base\HandlerInterface;
  */
 interface Manager
 {
-    function execute(UserInterface $user, DataObjectInterface $dto) : ?bool;
+    function execute(UserInterface $user, DataObjectInterface $dto) : bool;
 }

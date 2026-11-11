@@ -41,10 +41,11 @@ class ControleurModification extends Controleur
 
     #[GetMapping("/hub/utilisateur/profil/modifier")]
     public function afficherModifierProfil(){
-        $id = $_GET['id'];
-
+        $id = $_GET['id'] ?? '';
+        $oldData = Session::getInstance()->getOrNull("data_profil_modification");
         try {
             $user = $this->service->getUtilisateurById($id);
+            if(is_null($oldData)) $oldData = $user->getData();
             $target = $this->factory->createFromUser($user);
             $me = $this->service->getUtilisateurById(Session::getInstance()->getOrNullFromUser('id'));
 
@@ -61,22 +62,31 @@ class ControleurModification extends Controleur
             $this->redirectToHomePage();
         }
 
-        $this->afficherVue('chemin', 'utilisateur/formulaireModification.php'); //A MODIF
+        Session::getInstance()->unset("data_profil_modification");
+
+        $this->afficherVue('chemin', ['data'=> $oldData] ); //A MODIF
     }
 
 
     #[PostMapping("/hub/utilisateur/profil/modifier")]
     public function modifierProfil()
     {
+        $id = $_POST['id'] ?? '';
+        /* il faut récupèrer toutes les données du formulaire de modification et faire en sorte de créer un nouveau utilisateur sleon le role
+         * ensuite l'update via le service
+         * $data = []
+         * */
+
         try {
-            $id = $_GET['id'];
             $user=$this->service->getUtilisateurById($id);
             $this->service->updateUtilisateur($user);
-        } catch (Exception $e) {
-            Session::getInstance()->flash_error($e->getMessage());
+            Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
             $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
         }
-        Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
-
+        catch (Exception $e) {
+            Session::getInstance()->flash_error($e->getMessage());
+            //Session::getInstance()->set('data_profil_modification', $data);
+            $this->redirect('hub', '/utilisateur/profil/modifier', ['id'=>$id]);
+        }
     }
 }

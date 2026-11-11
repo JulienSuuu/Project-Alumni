@@ -19,7 +19,7 @@ abstract class AbstractManager implements Manager
     public function __construct(
         private array $rules ){}
 
-    public function execute(UserInterface $user, DataObjectInterface $dto): ?bool
+    public function execute(UserInterface $user, DataObjectInterface $dto): bool
     {
         foreach ($this->rules as $rule){
             $bool=$rule->verify($user, $dto);
