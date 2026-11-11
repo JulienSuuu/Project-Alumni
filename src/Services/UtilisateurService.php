@@ -3,6 +3,8 @@
 namespace WebApp\Services;
 
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Factory\UserRepositoryFactory;
+use WebApp\Loader\ServiceLoader;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\DepartementRepository;
@@ -11,11 +13,13 @@ use WebApp\Modele\Repository\utilisateur\AlumniRepository;
 use WebApp\Modele\Repository\utilisateur\extension\UtilisateurLookupRepository;
 use WebApp\Modele\Repository\utilisateur\PreaRepository;
 use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
-use WebApp\Securite\InstanceLoader;
 
 readonly class UtilisateurService
 {
-    public function __construct(private InstanceLoader $container, private UtilisateurLookupRepository $repository) {}
+    public function __construct(
+        private UtilisateurLookupRepository $repository,
+        private UserRepositoryFactory $factory
+    ) {}
 
 
     /**
@@ -39,28 +43,19 @@ readonly class UtilisateurService
         return $user;
     }
 
-    public function getRepositoryByRole(Role $role): ?UtilisateurRepository
+    /**
+     * @throws DataNotFoundException
+     */
+    public function getRepositoryByRole(Role $role): UtilisateurRepository
     {
-        $repositoryClass = match ($role) {
-            Role::AdminSystem => AdminRepository::class,
-            Role::Alumni => AlumniRepository::class,
-            Role::Departement => DepartementRepository::class,
-            Role::PREA => PreaRepository::class,
-            default => null
-        };
-
-        if ($repositoryClass === null) {
-            return null;
-        }
-
-        return $this->container->get($repositoryClass);
+        return $this->factory->getRepositoryByRole($role);
     }
 
     /**
      * @throws DataNotFoundException
      */
     public function updateUtilisateur(Utilisateur $user) : void {
-        $this->getRepositoryByRole($user->getRole())->update($user);
+        $this->getRepositoryByRole($user->getRole())?->update($user);
     }
 
 

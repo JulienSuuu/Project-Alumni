@@ -3,10 +3,12 @@
 namespace WebApp\Controlleur;
 
 use Exception;
+use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
+use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Factory\ProfilFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
@@ -21,10 +23,15 @@ use WebApp\Services\UtilisateurService;
 #[RequireActif]
 class ControleurModification extends Controleur
 {
+    private ControleurErreur $controleurErreur;
 
-
-    public function __construct(private UtilisateurService $service, private ProfilFactory $factory, private ProfilUpdateManager $manager )
+    public function __construct(
+        private UtilisateurService $service,
+        private ProfilFactory $factory,
+        private ProfilUpdateManager $manager
+    )
     {
+        $this->controleurErreur = new ControleurErreur("layout.php");
     }
 
     protected function getLayout(): string
@@ -35,17 +42,25 @@ class ControleurModification extends Controleur
     #[GetMapping("/hub/utilisateur/profil/modifier")]
     public function afficherModifierProfil(){
         $id = $_GET['id'];
-        $perm=Permission::UPDATE;
-        $user = $this->service->getUtilisateurById($id);
-        $dto=$this->factory->createFromUser($user);
-        $me=$this->service->getUtilisateurById(Session::getInstance()->getOrNullFromUser('id'));
-        if(is_null($me)){
-            $this->redirectToHomePage();
+
+        try {
+            $user = $this->service->getUtilisateurById($id);
+            $target = $this->factory->createFromUser($user);
+            $me = $this->service->getUtilisateurById(Session::getInstance()->getOrNullFromUser('id'));
+
+            $access= $this->manager->execute($me, $target);
+
+            if(!$access){
+                $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+            }
         }
-        $acces=$this->manager->execute($user, $dto);
-        if($acces == false){
+        catch (DataNotFoundException $e) {
             $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
         }
+        catch (Exception $e){
+            $this->redirectToHomePage();
+        }
+
         $this->afficherVue('chemin', 'utilisateur/formulaireModification.php'); //A MODIF
     }
 

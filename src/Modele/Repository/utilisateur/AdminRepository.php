@@ -6,6 +6,7 @@ use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminSysteme;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAdmin;
+use WebApp\Modele\DataObject\enum\Role;
 
 /**
  * @template-extends UtilisateurRepository<AdminSysteme>
@@ -54,5 +55,10 @@ class AdminRepository extends UtilisateurRepository
             ->setData($data)
             ->build();
 
+    }
+
+    public function supports(Role $role): bool
+    {
+        return $role === Role::AdminSystem;
     }
 }

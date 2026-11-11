@@ -21,11 +21,11 @@ class ProfileDto implements ProfilInterface
 
 
     public function hasId(string $id): bool{
-        return $id==$this->id;
+        return $id===$this->id;
     }
 
     function hasRole(Role $role): bool
     {
-        return $this->role==$role;
+        return $this->role===$role;
     }
 }

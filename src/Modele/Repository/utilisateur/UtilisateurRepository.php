@@ -128,4 +128,6 @@ abstract class UtilisateurRepository extends JoinableRepository
             "photoprofil"=> $entity->getPhotoProfil(),
         ];
     }
+
+    abstract function supports(Role $role): bool;
 }

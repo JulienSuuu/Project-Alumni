@@ -6,6 +6,7 @@ use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminPrea;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderPrea;
+use WebApp\Modele\DataObject\enum\Role;
 
 /**
  * @template-extends UtilisateurRepository<AdminPrea>
@@ -49,5 +50,10 @@ class PreaRepository extends UtilisateurRepository
         return (new BuilderPrea())
             ->setData($data)
             ->build();
+    }
+
+    public function supports(Role $role): bool
+    {
+        return $role === Role::PREA;
     }
 }
