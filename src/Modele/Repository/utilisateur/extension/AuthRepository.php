@@ -2,10 +2,12 @@
 
 namespace WebApp\Modele\Repository\utilisateur\extension;
 
+use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 
+#[Repository]
 class AuthRepository
 {
     /**

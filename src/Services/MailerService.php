@@ -2,10 +2,12 @@
 
 namespace WebApp\Services;
 
+use WebApp\Attributes\component\Service;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Services\base\MailerServiceInterface;
 
 
+#[Service]
 class MailerService implements MailerServiceInterface
 {
 

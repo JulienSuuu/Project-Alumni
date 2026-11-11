@@ -3,7 +3,6 @@
 namespace WebApp\Services;
 
 use WebApp\Exceptions\DataNotFoundException;
-use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\DepartementRepository;

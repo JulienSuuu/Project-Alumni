@@ -5,6 +5,7 @@ namespace WebApp\Services;
 use DateTime;
 use Exception;
 use Random\RandomException;
+use WebApp\Attributes\component\Service;
 use WebApp\Attributes\Inject;
 use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
@@ -18,6 +19,7 @@ use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Modele\Repository\utilisateur\AlumniRepository;
 use WebApp\Services\base\MailerServiceInterface;
 
+#[Service]
 class CandidatureService
 {
 

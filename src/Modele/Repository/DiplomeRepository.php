@@ -10,6 +10,7 @@ use WebApp\Modele\Repository\base\Repository;
 /**
  * @template-extends Repository<Diplome>
  */
+#[\WebApp\Attributes\component\Repository]
 class DiplomeRepository extends Repository
 {
 

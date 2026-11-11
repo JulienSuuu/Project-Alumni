@@ -2,9 +2,11 @@
 
 namespace WebApp\Modele\Repository\utilisateur\extension;
 
+use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\DroitRGPD;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 
+#[Repository]
 class DroitsRGPDRepository
 {
 

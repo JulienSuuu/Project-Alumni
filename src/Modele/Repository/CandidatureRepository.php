@@ -11,6 +11,7 @@ use WebApp\Modele\Repository\base\Repository;
 /**
  * @template-extends Repository<CandidatureDTO>
  */
+#[\WebApp\Attributes\component\Repository]
 class CandidatureRepository extends Repository
 {
     /**

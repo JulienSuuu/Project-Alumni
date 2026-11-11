@@ -3,6 +3,7 @@
 namespace WebApp\Services;
 
 use Exception;
+use WebApp\Attributes\component\Service;
 use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Exceptions\InactiviteException;
 use WebApp\Exceptions\InputException;
@@ -11,6 +12,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
 
+#[Service]
 class AuthService
 {
 

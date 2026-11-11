@@ -4,11 +4,11 @@ namespace WebApp\Securite\routeur;
 
 
 use WebApp\Controlleur\ControleurErreur;
-use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Lib\Session;
+use WebApp\Loader\RoutesLoader;
+use WebApp\Loader\ServiceLoader;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\security\RouteurDTO;
-use WebApp\Securite\InstanceLoader;
 use WebApp\Services\UrlService;
 
 class Routeur
@@ -18,7 +18,7 @@ class Routeur
      */
     private array $routes = [];
     private ControleurErreur $controleurErreur;
-    private InstanceLoader $instanceLoader;
+    private ServiceLoader $instanceLoader;
 
     private function addRoute(string $type, string $path, array $actions, array $roles, array $etats): void
     {
@@ -43,7 +43,7 @@ class Routeur
     }
 
 
-    function __construct(InstanceLoader $instanceLoader)
+    function __construct(ServiceLoader $instanceLoader)
     {
         $this->controleurErreur = new ControleurErreur("layout.php");
         $this->instanceLoader = $instanceLoader;

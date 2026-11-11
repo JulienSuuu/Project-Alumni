@@ -2,11 +2,12 @@
 
 namespace WebApp\Modele\Repository\utilisateur;
 
+use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
-
+#[Repository]
 class AlumniRepository extends UtilisateurRepository
 {
 

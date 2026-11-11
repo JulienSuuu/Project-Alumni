@@ -2,6 +2,7 @@
 
 namespace WebApp\Controlleur;
 
+use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\AdminOnly;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\RequireActif;
@@ -12,6 +13,7 @@ use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
 use WebApp\Modele\Repository\utilisateur\extension\UtilisateurLookupRepository;
 use WebApp\Services\UtilisateurService;
 
+#[Controler]
 #[AdminOnly]
 #[RequireActif]
 class ControleurAdministrateur extends Controleur

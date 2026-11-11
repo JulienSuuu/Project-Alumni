@@ -9,6 +9,7 @@ use WebApp\Modele\Repository\base\Repository;
 /**
  * @template-extends Repository<Departement>
  */
+#[\WebApp\Attributes\component\Repository]
 class DepartementRepository extends Repository
 {
 

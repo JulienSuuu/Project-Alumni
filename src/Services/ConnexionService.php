@@ -3,6 +3,7 @@
 namespace WebApp\Services;
 
 use Exception;
+use WebApp\Attributes\component\Service;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\base\SessionUser;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
@@ -11,6 +12,7 @@ use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
 use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 
+#[Service]
 class ConnexionService
 {
 

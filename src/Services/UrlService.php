@@ -3,7 +3,9 @@
 namespace WebApp\Services;
 
 use http\Params;
+use WebApp\Attributes\component\Service;
 
+#[Service]
 class UrlService
 {
     private static  ?UrlService $instance = null;

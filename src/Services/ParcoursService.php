@@ -2,9 +2,11 @@
 
 namespace WebApp\Services;
 
+use WebApp\Attributes\component\Service;
 use WebApp\Modele\DataObject\entity\Parcours;
 use WebApp\Modele\Repository\ParcoursRepository;
 
+#[Service]
 class ParcoursService
 {
     /**
