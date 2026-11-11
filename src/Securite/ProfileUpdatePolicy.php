@@ -26,9 +26,9 @@ class ProfileUpdatePolicy extends AbstractPolicy
         if($subject->hasId($user)){
             return PolicyAccess::AUTORISE;
         }
-//        if(strcmp($role,"ROLE_DEPARTEMENT")==0){
-//            if($dto->hasDepartement($utilisateur->)){}
-//        }
+        if(strcmp($utilisateur->hasRole("ROLE_DEPARTEMENT"))==0){
+            if($subject->hasDepartement()){}
+        }
         else if($utilisateur->hasRole("ROLE_PREA")){
             return PolicyAccess::AUTORISE;
         }

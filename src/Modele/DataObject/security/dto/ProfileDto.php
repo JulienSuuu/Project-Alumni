@@ -2,6 +2,8 @@
 
 namespace WebApp\Modele\DataObject\security\dto;
 
+use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
+use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\security\PolicyDto;
 
 class ProfileDto implements PolicyDto
@@ -25,6 +27,14 @@ class ProfileDto implements PolicyDto
 
     public function hasId(string $id): bool{
         return $id==$this->id;
+    }
+
+    /**
+     * @param DepartementAwareInterface $user
+     */
+
+    static function createFromUser(UserInterface $user): ProfileDto {
+        return new self($user->getDepartement(), $user->getId());
     }
 
 

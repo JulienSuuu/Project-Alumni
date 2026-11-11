@@ -3,6 +3,7 @@
 namespace WebApp\Services;
 
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\DepartementRepository;
@@ -56,5 +57,11 @@ readonly class UtilisateurService
         return $this->container->get($repositoryClass);
     }
 
-    public function update()
+    /**
+     * @throws DataNotFoundException
+     */
+    public function updateUtilisateurByID(String $id) : void {
+        $user = $this->getUtilisateurById($id);
+        $this->getRepositoryByRole($user->getRole())->update($user);
+    }
 }
