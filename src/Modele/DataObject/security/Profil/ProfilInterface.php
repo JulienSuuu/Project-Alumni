@@ -2,7 +2,7 @@
 
 namespace WebApp\Modele\DataObject\security\Profil;
 
-use WebApp\Modele\DataObject\DataObjectInterface;
+use WebApp\Modele\DataObject\base\DataObjectInterface;
 use WebApp\Modele\DataObject\enum\Role;
 
 interface ProfilInterface extends DataObjectInterface

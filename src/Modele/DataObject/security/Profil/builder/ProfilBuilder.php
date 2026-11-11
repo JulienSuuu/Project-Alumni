@@ -2,13 +2,13 @@
 
 namespace WebApp\Modele\DataObject\security\Profil\builder;
 
-use WebApp\Modele\DataObject\entity\Departement;
+use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\security\Profil\ProfilDepartementDecorateur;
 use WebApp\Modele\DataObject\security\Profil\ProfileDto;
 use WebApp\Modele\DataObject\security\Profil\ProfilInterface;
 
-class ProfilBuilder
+class ProfilBuilder implements BuilderInterface
 {
     private ProfilInterface $profil;
 
