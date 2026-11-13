@@ -9,6 +9,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Services\UtilisateurService;
 
 abstract class Utilisateur implements Entity, SessionUser, UserInterface
 {
@@ -155,6 +156,7 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
     public function updateSession(): void
     {
+        if(!Session::getInstance()->getOrNullFromUser('id') === $this->id) return;
         Session::getInstance()->updateUserData(
             [
                 "id" => $this->id,
@@ -183,4 +185,10 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
     }
 
     abstract function getDetails() : array;
+
+    public function updateDetails(array $details){
+        $this->setNumeroTelephone(["numeroTelephone"]);
+        $this->setPhotoprofil($details["photoprofil"]);
+        (new UtilisateurService())->updateUtilisateur($this);
+    }
 }

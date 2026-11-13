@@ -79,7 +79,7 @@ class ControleurModification extends Controleur
 
         try {
             $user=$this->service->getUtilisateurById($id);
-            $this->service->updateUtilisateur($user);
+            $user->updateDetails($_POST);
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
             $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
         }
