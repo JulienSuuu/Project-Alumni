@@ -3,8 +3,10 @@
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
 use DateTime;
+use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
+use WebApp\Services\UtilisateurService;
 
 class Alumni extends Utilisateur implements DepartementAwareInterface
 {
@@ -158,13 +160,31 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->emailSecondaire = $emailSecondaire;
     }
 
-    function getDepartement(): array
+    function getNamedDepartements(): array
     {
         return [];
     }
 
+
     function hasDepartement(string $departement): bool
     {
         return false;
+    }
+
+
+    /**
+     * @throws DataNotFoundException
+     */
+    public function updateDetails(array $details)
+    {
+        parent::updateDetails($details);
+        $this->setLienLinkedin($details["lienLinkedin"]);
+        $this->setDispoMentorat($details["dispoMentorat"]);
+        $this->setDispoTemoignage($details["dispoTemoignage"]);
+        $this->setDispoJury($details["dispoJury"]);
+        $this->setDateNaissance($details["dateNaissance"]);
+        $this->setNomUsage($details["nomUsage"]);
+        $this->setEmailSecondaire($details["emailSecondaire"]);
+        (new UtilisateurService())->updateUtilisateur($this);
     }
 }

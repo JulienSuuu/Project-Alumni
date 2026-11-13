@@ -6,6 +6,7 @@ use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
+use WebApp\Modele\DataObject\enum\Role;
 
 
 /**
@@ -68,5 +69,10 @@ class AdminDepartementRepository extends UtilisateurRepository
             ->setData($data)
             ->setNomDepartement($data['departementassocie'])
             ->build();
+    }
+
+    public function supports(Role $role): bool
+    {
+        return $role === Role::Departement;
     }
 }

@@ -145,7 +145,6 @@ class ServiceLoader
             $items[] = $this->get($concreteClass);
         }
 
-
         return $items;
     }
 }

@@ -13,7 +13,7 @@ use WebApp\Modele\Repository\base\JoinableRepository;
 
 /**
  * @template E of Utilisateur
- * @template-extends JoinableRepository<E>
+ * @template-extends JoinableRepository<Utilisateur>
  */
 abstract class UtilisateurRepository extends JoinableRepository
 {
@@ -42,7 +42,7 @@ abstract class UtilisateurRepository extends JoinableRepository
      * @return E
      * @throws Exception
      */
-    function findUtilisateurByEmail(string $email): Entity{
+    function findUtilisateurByEmail(string $email): Utilisateur{
         return $this->findByKey("email", $email, 'p');
     }
 
@@ -128,4 +128,6 @@ abstract class UtilisateurRepository extends JoinableRepository
             "photoprofil"=> $entity->getPhotoProfil(),
         ];
     }
+
+    abstract function supports(Role $role): bool;
 }
