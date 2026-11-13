@@ -72,20 +72,18 @@ class ControleurModification extends Controleur
     public function modifierProfil()
     {
         $id = $_POST['id'] ?? '';
-        /* il faut récupèrer toutes les données du formulaire de modification et faire en sorte de créer un nouveau utilisateur sleon le role
-         * ensuite l'update via le service
-         * $data = []
-         * */
-
+        $data = $_POST;
+        // il faut vérifier les datas avant bien sûr.
         try {
             $user=$this->service->getUtilisateurById($id);
-            $user->updateDetails($_POST);
+            $user->updateDetails($data);
+            $this->service->updateUtilisateur($user);
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
             $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
         }
         catch (Exception $e) {
             Session::getInstance()->flash_error($e->getMessage());
-            //Session::getInstance()->set('data_profil_modification', $data);
+            Session::getInstance()->set('data_profil_modification', $data);
             $this->redirect('hub', '/utilisateur/profil/modifier', ['id'=>$id]);
         }
     }

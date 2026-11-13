@@ -57,8 +57,21 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         ];
     }
 
+    public function updateDetails(array $details) : self
+    {
+        parent::updateDetails($details);
+        $this->setLienLinkedin($details["Profil LinkedIn"] ?? $this->lienLinkedin);
+        $this->setStatutActuel($details["Statut professionnel"] ?? $this->statutActuel);
+        $this->setDispoMentorat($details["Mentorat"] ?? $this->dispoMentorat);
+        $this->setDispoTemoignage($details["Témoignage"] ?? $this->dispoTemoignage);
+        $this->setDispoJury($details["Participation à des jurys"] ?? $this->dispoJury);
+        $this->setDispoRecrutement($details["Recrutement de stagiaires"] ?? $this->dispoRecrutement);
+        $this->setDateNaissance($details["Date de naissance"] ?? $this->dateNaissance);
+        $this->setNomUsage($details["nom d'usage"] ?? $this->nomUsage);
+        $this->setEmailSecondaire($details["Email secondaire"] ?? $this->emailSecondaire);
 
-
+        return $this;
+    }
 
     public function getNumEtudiant(): ?int
     {
@@ -169,22 +182,5 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
     function hasDepartement(string $departement): bool
     {
         return false;
-    }
-
-
-    /**
-     * @throws DataNotFoundException
-     */
-    public function updateDetails(array $details)
-    {
-        parent::updateDetails($details);
-        $this->setLienLinkedin($details["lienLinkedin"]);
-        $this->setDispoMentorat($details["dispoMentorat"]);
-        $this->setDispoTemoignage($details["dispoTemoignage"]);
-        $this->setDispoJury($details["dispoJury"]);
-        $this->setDateNaissance($details["dateNaissance"]);
-        $this->setNomUsage($details["nomUsage"]);
-        $this->setEmailSecondaire($details["emailSecondaire"]);
-        (new UtilisateurService())->updateUtilisateur($this);
     }
 }

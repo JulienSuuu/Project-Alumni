@@ -2,3 +2,5 @@
 *.ini
 *.yml
 var
+vendor
+.phpunit.cache

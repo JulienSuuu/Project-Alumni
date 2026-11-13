@@ -10,6 +10,6 @@ use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
  */
 interface RuleInterface
 {
-    function verify(UserInterface $user, DataObjectInterface $target) : ?bool;
+    function verify(UserInterface $user, DataObjectInterface $target) : bool;
 
 }

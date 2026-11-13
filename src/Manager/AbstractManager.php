@@ -28,5 +28,12 @@ abstract class AbstractManager implements Manager
         return false;
     }
 
+    /**
+     * @return H[]
+     */
+    public function getRules(): array {
+        return $this->rules;
+    }
+
     public function executeHandler(UserInterface $user, DataObjectInterface $dto){}
 }

@@ -184,11 +184,12 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         );
     }
 
-    abstract function getDetails() : array;
+    public function updateDetails(array $details) : self{
+        $this->setNumeroTelephone($details["Numero de Telephone"] ?? $this->numeroTelephone);
+        $this->setPhotoprofil($details["Photo de profil"] ?? $this->photoprofil);
 
-    public function updateDetails(array $details){
-        $this->setNumeroTelephone(["numeroTelephone"]);
-        $this->setPhotoprofil($details["photoprofil"]);
-        (new UtilisateurService())->updateUtilisateur($this);
+        return $this;
     }
+
+    abstract function getDetails() : array;
 }
