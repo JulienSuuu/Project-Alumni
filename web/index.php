@@ -27,5 +27,5 @@ $handler->resolve(\WebApp\Securite\Handler\base\HandlerInterface::class);
 $loader->set(\WebApp\Loader\Registry\ComponentRegistry::class, $handler);
 
 
-$routeur = (new Routeur($loader))->init();
+$routeur = new Routeur($loader)->init();
 $routeur->traiter(UrlService::canAccessWithUri()? $_SERVER["REQUEST_URI"] : $_SERVER["QUERY_STRING"], $_SERVER["REQUEST_METHOD"]);
