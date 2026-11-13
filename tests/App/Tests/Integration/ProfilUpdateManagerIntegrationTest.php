@@ -68,10 +68,36 @@ class ProfilUpdateManagerIntegrationTest extends TestCase
         $this->assertTrue($result);
     }
 
+    public function test_it_short_circuits_on_second_matching_rule(): void {
+        $user = $this->createMock(UserInterface::class);
+        $target = $this->createMock(DataObjectInterface::class);
+
+        $firstRule = $this->createMock(ProfileUpdateRuleInterface::class);
+        $firstRule->expects($this->once())
+            ->method('verify')
+            ->willReturn(false);
+
+        $secondRule = $this->createMock(ProfileUpdateRuleInterface::class);
+        $secondRule->expects($this->once())
+            ->method('verify')
+            ->willReturn(true);
+
+        $thirdRule = $this->createMock(ProfileUpdateRuleInterface::class);
+        $thirdRule->expects($this->never())
+            ->method('verify');
+
+        $manager = new ProfilUpdateManager([$firstRule, $secondRule, $thirdRule]);
+
+        $result = $manager->execute($user, $target);
+
+        $this->assertTrue($result);
+    }
+
     public function test_rules_are_loaded_in_correct_priority_order(): void
     {
         $rules = $this->manager->getRules();
 
+        $this->assertNotEmpty($rules);
         $this->assertInstanceOf(AdminRule::class, $rules[0]);
         $this->assertInstanceOf(SelfRule::class, $rules[1]);
     }
@@ -90,10 +116,5 @@ class ProfilUpdateManagerIntegrationTest extends TestCase
         $result = $this->manager->execute($user, $target);
 
         $this->assertFalse($result);
-    }
-
-    public function test_it_allows_access_when_role_matches(): void {
-
-
     }
 }

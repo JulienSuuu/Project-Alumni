@@ -156,7 +156,7 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
     public function updateSession(): void
     {
-        if(!Session::getInstance()->getOrNullFromUser('id') === $this->id) return;
+        if(Session::getInstance()->getOrNullFromUser('id') !== $this->id) return;
         Session::getInstance()->updateUserData(
             [
                 "id" => $this->id,
