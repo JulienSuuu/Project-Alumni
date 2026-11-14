@@ -77,6 +77,6 @@ class ControlleurRevision extends Controleur
 	public function actionGroupee()
 	{
 		$etat = $_POST['ids'] == 'accepter' ? EtatCandidature::ACCEPTE : EtatCandidature::REFUSE;
-		$this->candidatureService->gererDemande($_POST['ids'], $etat);
+		$this->candidatureService->gererDemandeGroupe($_POST['ids'], $etat);
 	}
 }
