@@ -3,21 +3,20 @@
 namespace WebApp\Controlleur;
 
 use Exception;
-use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Exceptions\ForbiddenException;
+use WebApp\Exceptions\InputException;
 use WebApp\Factory\ProfilFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
-use WebApp\Modele\DataObject\enum\Permission;
-use WebApp\Modele\DataObject\enum\PolicyAccess;
-use WebApp\Modele\DataObject\security\Profil\ProfileDto;
-use WebApp\Modele\Repository\base\JoinableRepository;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateurForm;
 use WebApp\Securite\ProfileUpdatePolicy;
 use WebApp\Services\UtilisateurService;
+use WebApp\Validator\FormValidator;
 
 #[All_Is_Granted]
 #[RequireActif]
@@ -28,7 +27,8 @@ class ControleurModification extends Controleur
     public function __construct(
         private UtilisateurService $service,
         private ProfilFactory $factory,
-        private ProfilUpdateManager $manager
+        private ProfilUpdateManager $manager,
+        private FormValidator $validator
     )
     {
         $this->controleurErreur = new ControleurErreur("layout.php");
@@ -40,7 +40,8 @@ class ControleurModification extends Controleur
     }
 
     #[GetMapping("/hub/utilisateur/profil/modifier")]
-    public function afficherModifierProfil(){
+    public function afficherModifierProfil(): void
+    {
         $id = $_GET['id'] ?? '';
         $oldData = Session::getInstance()->getOrNull("data_profil_modification");
         try {
@@ -64,7 +65,7 @@ class ControleurModification extends Controleur
 
         Session::getInstance()->unset("data_profil_modification");
 
-        $this->afficherVue('chemin', ['data'=> $oldData] ); //A MODIF
+        $this->afficherVue('Administrateur/modifierCompteUtilisateur.php', ['oldData'=> $oldData] ); //Formulaire à créer dans la tâche UI
     }
 
 
@@ -72,10 +73,33 @@ class ControleurModification extends Controleur
     public function modifierProfil()
     {
         $id = $_POST['id'] ?? '';
-        $data = $_POST;
-        // il faut vérifier les datas avant bien sûr.
+        $data = [
+            'id' => trim($_POST['id'] ?? ''),
+            'nom' => trim($_POST['nom'] ?? ''),
+            'prenom' => trim($_POST['prenom'] ?? ''),
+            'email' => trim($_POST['email'] ?? ''),
+            'numTel' => trim($_POST['numTel'] ?? ''),
+            'photoProfil' => $_POST['photoProfil'] ?? ''
+        ];
         try {
-            $user=$this->service->getUtilisateurById($id);
+            if($id === ''){
+                throw new InputException("Identifiant utilisateur manquant.");
+            }
+
+            $form = new ModificationUtilisateurForm();
+            $form->email = $data['email'];
+
+            $this->validator->validateWithException($form);
+
+            $user = $this->service->getUtilisateurById($id);
+
+            $target = $this->factory->createFromUser($user);
+            $currentUserId = Session::getInstance()->getOrNullFromUser('id');
+            $me = $this->service->getUtilisateurById($currentUserId);
+            if(!$this->manager->execute($me, $target)){
+                throw new ForbiddenException("Vous n'avez pas le droit de modifier ce profil.");
+            }
+
             $user->updateDetails($data);
             $this->service->updateUtilisateur($user);
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');

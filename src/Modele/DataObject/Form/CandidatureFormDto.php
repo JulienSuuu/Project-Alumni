@@ -2,9 +2,6 @@
 
 namespace WebApp\Modele\DataObject\Form;
 
-namespace WebApp\Modele\DataObject\Form;
-
-
 use WebApp\Attributes\form\DateRange;
 use WebApp\Attributes\form\Email;
 use WebApp\Attributes\form\Length;

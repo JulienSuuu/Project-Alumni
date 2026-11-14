@@ -185,8 +185,11 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
     }
 
     public function updateDetails(array $details) : self{
-        $this->setNumeroTelephone($details["Numero de Telephone"] ?? $this->numeroTelephone);
-        $this->setPhotoprofil($details["Photo de profil"] ?? $this->photoprofil);
+        $this->setNom(trim($details["nom"] ?? $this->nom));
+        $this->setPrenom(trim($details["prenom"] ?? $this->prenom));
+        $this->setEmail(trim($details["email"] ?? $this->email));
+        $this->setNumeroTelephone(trim($details["numTel"] ?? $this->numeroTelephone));
+        $this->setPhotoprofil($details["photoProfil"] ?? $this->photoprofil);
 
         return $this;
     }
