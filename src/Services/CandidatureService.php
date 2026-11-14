@@ -12,6 +12,7 @@ use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\UuidGenerator;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
@@ -56,6 +57,7 @@ class CandidatureService
     public function envoyerMailEtSauvegarder(CandidatureDTO $candidature) : void {
         if(!$this->repository->save($candidature)) throw new Exception();
         $this->envoyerMailCandidature($candidature);
+        VerificationEmail::sendVerificationEmail($candidature);
     }
 
 

@@ -10,6 +10,7 @@ use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\Session;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Services\CandidatureService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\UrlService;
@@ -82,6 +83,7 @@ class ControleurCandidature extends Controleur
         $diplome = trim($_POST['diplome'] ?? '');
         $parcoursChoisi = trim($_POST['parcours'] ?? '');
         $anneeObtention = trim($_POST['anneeObtention'] ?? '');
+        $nonce = VerificationEmail::createNonce();
 
         $anciennesValeurs = [
             'nom' => $nom,
@@ -92,7 +94,8 @@ class ControleurCandidature extends Controleur
             'departement' => $departement,
             'diplome' => $diplome,
             'parcours' => $parcoursChoisi,
-            'anneeObtention' => $anneeObtention
+            'anneeObtention' => $anneeObtention,
+            'nonce' => $nonce
         ];
 
         try {
