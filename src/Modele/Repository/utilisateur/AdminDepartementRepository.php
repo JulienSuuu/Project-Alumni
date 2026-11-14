@@ -61,7 +61,7 @@ class AdminDepartementRepository extends UtilisateurRepository
     {
         return [
             "idadmindep" => $entity->id,
-            "departementassocie" => $entity->nomDepartement
+            "departementassocie" => $entity->getNomDepartement()
         ];
     }
 
@@ -72,7 +72,7 @@ class AdminDepartementRepository extends UtilisateurRepository
     protected function formatMutableChildData(Entity $entity): array
     {
         return [
-            "departementassocie" => $entity->nomDepartement
+            "departementassocie" => $entity->getNomDepartement()
         ];
     }
 

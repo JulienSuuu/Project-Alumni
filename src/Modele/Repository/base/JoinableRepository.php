@@ -40,7 +40,7 @@ abstract class JoinableRepository extends Repository
 
             $pdo->commit();
             return true;
-        } catch (\PDOException $e) {
+        }catch (PDOException $e){
             $pdo->rollBack();
             throw $e;
         }
@@ -124,7 +124,8 @@ abstract class JoinableRepository extends Repository
             }
 
             $pdo->commit();
-        } catch (\PDOException $e) {
+
+        }catch (PDOException $e){
             $pdo->rollBack();
             throw $e;
         }

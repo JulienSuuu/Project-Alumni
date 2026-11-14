@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
+use DateMalformedStringException;
 use DateTime;
 use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
@@ -67,18 +68,23 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         ];
     }
 
+    /**
+     * @throws DateMalformedStringException
+     */
     public function updateDetails(array $details) : self
     {
         parent::updateDetails($details);
-        $this->setLienLinkedin($details["Profil LinkedIn"] ?? $this->lienLinkedin);
-        $this->setStatutActuel($details["Statut professionnel"] ?? $this->statutActuel);
-        $this->setDispoMentorat($details["Mentorat"] ?? $this->dispoMentorat);
-        $this->setDispoTemoignage($details["Témoignage"] ?? $this->dispoTemoignage);
-        $this->setDispoJury($details["Participation à des jurys"] ?? $this->dispoJury);
-        $this->setDispoRecrutement($details["Recrutement de stagiaires"] ?? $this->dispoRecrutement);
-        $this->setDateNaissance($details["Date de naissance"] ?? $this->dateNaissance);
-        $this->setNomUsage($details["nom d'usage"] ?? $this->nomUsage);
-        $this->setEmailSecondaire($details["Email secondaire"] ?? $this->emailSecondaire);
+        $this->setNumEtudiant($details["numEtudiant"] ?? $this->numEtudiant);
+        $this->setLienLinkedin($details["lienLinkedin"] ?? $this->lienLinkedin);
+        $this->setStatutActuel($details["statutPro"] ?? $this->statutActuel);
+        $this->setDispoMentorat(isset($details["disponibilites"]["mentorat"]));     // true si la case est cochée (elle apparait)
+        $this->setDispoTemoignage(isset($details["disponibilites"]["temoignage"])); // false si la case est décochée (elle n'apparait pas)
+        $this->setDispoJury(isset($details["disponibilites"]["jury"]));
+        $this->setDispoRecrutement(isset($details["disponibilites"]["recrutement"]));
+        $this->setDateNaissance(new DateTime($details["dateNaissance"]) ?? $this->dateNaissance);
+        $this->setNomUsage($details["nomUsage"] ?? $this->nomUsage);
+        $this->setEmailSecondaire($details["emailSecondaire"] ?? $this->emailSecondaire);
+
         return $this;
     }
 
@@ -206,7 +212,4 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
 
         return array_any($this->getNamedDepartements(), fn(string $d) => in_array($d, $departement, true));
     }
-
-
-
 }
