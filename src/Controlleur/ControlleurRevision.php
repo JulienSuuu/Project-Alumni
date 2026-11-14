@@ -33,7 +33,7 @@ class ControlleurRevision extends Controleur
 		return 'layout.php';
 	}
 
-	#[GetMapping("/candidature/revision")]
+	#[GetMapping("/revision/candidatures")]
 	#[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
 	#[RequireStates([EtatUtilisateur::ACTIF])]
 	public function reviserCandidatures(): void
@@ -76,7 +76,7 @@ class ControlleurRevision extends Controleur
 	#[PostMapping("/candidature/action-groupee")]
 	public function actionGroupee()
 	{
-		$etat = $_POST['ids'] == 'accepter' ? EtatCandidature::ACCEPTE : EtatCandidature::REFUSE;
-		$this->candidatureService->gererDemandeGroupe($_POST['ids'], $etat);
+		$etat = $_POST['action_type'] == 'accepter' ? EtatCandidature::ACCEPTE : EtatCandidature::REFUSE;
+		$this->candidatureService->gererDemandeGroupe($_POST['ids'] ?? [], $etat);
 	}
 }

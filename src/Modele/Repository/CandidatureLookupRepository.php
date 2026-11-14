@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\Repository;
 
+use PDO;
 use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
