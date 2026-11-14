@@ -11,10 +11,14 @@ class AdminDepartement extends Utilisateur implements DepartementAwareInterface
 {
 
     private ?Departement $departement = null;
-    readonly public string $nomDepartement;
+    private string $nomDepartement;
 
     private ?DepartementInjectorInterface $departementInjector;
 
+    public function getNomDepartement(): string
+    {
+        return $this->nomDepartement;
+    }
 
     public function __construct(BuilderDepartement $builder)
     {
@@ -26,7 +30,7 @@ class AdminDepartement extends Utilisateur implements DepartementAwareInterface
     function getDetails(): array
     {
         return [
-            "departements" => $this->nomDepartement
+            "departement" => $this->nomDepartement
         ];
     }
 
@@ -45,6 +49,14 @@ class AdminDepartement extends Utilisateur implements DepartementAwareInterface
 
     public function getNamedDepartements() : array {
         return [$this->nomDepartement];
+    }
+
+    public function updateDetails(array $details): Utilisateur
+    {
+        parent::updateDetails($details);
+        $this->nomDepartement = $details['departement'] ?? $this->nomDepartement;
+
+        return $this;
     }
 
     function hasDepartement(string|array $departement): bool
