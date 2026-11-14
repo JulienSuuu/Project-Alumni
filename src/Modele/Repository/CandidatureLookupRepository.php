@@ -4,6 +4,8 @@ namespace WebApp\Modele\Repository;
 
 use PDO;
 use WebApp\Attributes\component\Repository;
+use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 
@@ -36,6 +38,36 @@ class CandidatureLookupRepository
 
 		$stmt->execute();
 
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$result = [];
+
+		foreach ($candidatures as $candidature) {
+			$result[] = new CandidatureDTO(
+				$candidature['nomcandidat'],
+			    $candidature['prenomcandidat'],
+				$candidature['emailcandidat'],
+				$candidature['datenaissancecandidat'],
+				$candidature['numetudiantcandidat'],
+				$candidature['anneeobtentiondiplome'],
+				$candidature['datedepot'],
+				$candidature['datecloturation'],
+				$candidature['token'],
+				$candidature['diplomecandidat'],
+				$candidature['parcourscandidat'],
+				$this->etatFromString($candidature['etat']),
+				$candidature['id'],
+				);
+		}
+		return $result;
+	}
+
+	private function etatFromString(string $etat): ?EtatCandidature{
+		switch ($etat) {
+			default: return null;
+			case 'refusée' : return EtatCandidature::REFUSE;
+			case 'acceptée' : return EtatCandidature::ACCEPTE;
+			case 'en attente' : return EtatCandidature::ATTENTE;
+			case 'doublon' : return EtatCandidature::Doublon;
+		}
 	}
 }
