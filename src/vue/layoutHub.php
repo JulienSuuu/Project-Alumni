@@ -50,7 +50,7 @@ $emailUtilisateur = $sessionUser['mail'] ?? '';
                         <span>Accueil</span>
                     </a>
                     <?php if ($canReviewCandidatures): ?>
-                        <a class="navbar-item" href="<?= UrlService::generateUrl("hub", "candidatures") ?>">
+                        <a class="navbar-item" href="<?= UrlService::generateUrl("revision", "candidatures") ?>">
                             <span class="icon mr-1 has-text-primary"><i class="fas fa-folder-open"></i></span>
                             <span>Candidatures</span>
                         </a>
