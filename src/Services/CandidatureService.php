@@ -13,6 +13,7 @@ use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\UuidGenerator;
+use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
@@ -103,6 +104,16 @@ class CandidatureService
     public function envoyerMailRecuperation(CandidatureDTO $candidature) : void {
 
     }
+
+	public function gererDemande(int|string $idCandidature, EtatCandidature $etat) : void {
+		$this->repository->findByPrimaryKey($idCandidature)->setEtat($etat);
+	}
+
+	public function gererDemandeGroupe(array $ids, EtatCandidature $etat) : void {
+		foreach ($ids as $id) {
+			$this->repository->findByPrimaryKey($id)->setEtat($etat);
+		}
+	}
 
     /**
      * @throws RandomException
