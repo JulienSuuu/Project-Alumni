@@ -4,6 +4,7 @@ namespace WebApp\Controlleur;
 
 use Exception;
 use WebApp\Attributes\component\Controler;
+use WebApp\Attributes\component\Hydrator;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
@@ -12,15 +13,19 @@ use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\InputException;
 use WebApp\Exceptions\SessionExpireeException;
+use WebApp\Exceptions\ValidationException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\DroitRGPD;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\DataObject\Form\AuthentificationDtoForm;
+use WebApp\Modele\DataObject\Form\PasswordUpdateDtoForm;
 use WebApp\Modele\Repository\utilisateur\extension\DroitsRGPDRepository;
 use WebApp\Services\A2FService;
 use WebApp\Services\AuthService;
 use WebApp\Services\ConnexionService;
 use WebApp\Services\CookieService;
+use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Controler]
 class ControleurAuthentification extends Controleur
@@ -33,6 +38,7 @@ class ControleurAuthentification extends Controleur
         A2FService                            $a2fService,
         private readonly DroitsRGPDRepository $droitsRGPDRepository,
         private readonly ConnexionService     $connexionService,
+        private readonly FormHydrator $hydrator
     ){
         $this->authService = $authService;
         $this->a2fService = $a2fService;
@@ -42,11 +48,10 @@ class ControleurAuthentification extends Controleur
     #[PostMapping("/authentification/authentifier")]
     public function authentifier(): void
     {
-        $login = trim($_POST['login'] ?? '');
-        $password = $_POST['password'] ?? '';
+        $form = $this->hydrator->hydrate(AuthentificationDtoForm::class, $_POST);
 
         try {
-            $auth = $this->authService->verifier($login, $password);
+            $auth = $this->authService->verifier($form);
 
             match ($auth->etat) {
                 EtatUtilisateur::ARCHIVE => $this->gererArchivage($auth),
@@ -73,10 +78,15 @@ class ControleurAuthentification extends Controleur
 
             $this->connexionService->connectByAuth($auth);
             $this->redirectToHomePage();
-
-        } catch (Exception $e) {
+        }
+        catch (ValidationException $e) {
+            Session::getInstance()->set('errors', $e->errors);
+            Session::getInstance()->set('login_saisi', $form->login);
+            $this->redirectToConnexionPage();
+        }
+        catch (Exception $e) {
             Session::getInstance()->flash_error($e->getMessage());
-            Session::getInstance()->set('login_saisi', $login);
+            Session::getInstance()->set('login_saisi', $form->login);
             $this->redirectToConnexionPage();
         }
     }
@@ -174,28 +184,30 @@ class ControleurAuthentification extends Controleur
     public function afficherFormulaire(): void
     {
         $loginSaisi = Session::getInstance()->getOrNull('login_saisi') ?? '';
+        $errors = Session::getInstance()->getOrNull('errors') ?? [];
+
         Session::getInstance()->unset('login_saisi');
+        Session::getInstance()->unset('errors');
 
         $this->afficherVue('connexion/connexion.php', [
             'titre' => 'Connexion - Alumni IUT',
-            'loginSaisi' => $loginSaisi
+            'loginSaisi' => $loginSaisi,
+            'errors' => $errors
         ]);
     }
 
-    #[GetMapping("/authentification/motdepasse/confirmer")]
+    #[PostMapping("/authentification/motdepasse/confirmer")]
     public function changerMdp(): void
     {
-        $nouveauMdp = trim($_POST['nouveauMotDePasse'] ?? $_POST['nouveau'] ?? '');
-        $confirmation = trim($_POST['confirmation'] ?? '');
-
-        if (!empty($confirmation) && $nouveauMdp !== $confirmation) {
-            Session::getInstance()->flash_warning("Le mot de passe ne correspond pas.");
+        $form = $this->hydrator->hydrate(PasswordUpdateDtoForm::class, $_POST);
+        try {
+            $this->authService->validerChangementMdp($form);
+            $this->authService->genererEtStockerNouveauMotDePasse($form);
+            Session::getInstance()->updateUserData(['mot_de_passe_change' => true]);
             $this->redirectToHomePage();
         }
-
-        try {
-            $this->authService->changerMdp($nouveauMdp);
-            Session::getInstance()->updateUserData(['mot_de_passe_change' => true]);
+        catch (ValidationException $e){
+            Session::getInstance()->set('errors', $e->errors);
             $this->redirectToHomePage();
         }
         catch (CodeInvalideException | InputException $e) {
