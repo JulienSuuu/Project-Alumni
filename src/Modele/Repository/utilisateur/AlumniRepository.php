@@ -74,7 +74,7 @@ class AlumniRepository extends UtilisateurRepository
             "lienlinkedin" => $entity->getLienlinkedin(),
             "statutactuel" => $entity->getStatutActuel(),
             "dispomentorat"=> $entity->isDispomentorat(),
-            "dispotemoignage"=> $entity->isDispomentorat(),
+            "dispotemoignage"=> $entity->isDispoTemoignage(),
             "dispojury"=> $entity->isDispojury(),
             "disporecrutement"=> $entity->isDisporecrutement(),
             "datenaissance"=> $entity->getDatenaissance(),
