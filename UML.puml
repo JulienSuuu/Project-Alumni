@@ -482,7 +482,7 @@ namespace WebApp.Modele {
             + modifierParEntree(values : array) : void <<raises PDOException>>
             {static} + getPage(page : int, id : string, parPage : int = 10) : array
             {static} + getTotalUtilisateurs() : int
-            {static} + findRole(id : string) : Role|null
+            {static} + (id : string) : Role|null
             + findUtilisateurByEmail(email : string) : E
             # getEntityName() : string
             # getPrimaryKeyName() : string
