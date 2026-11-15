@@ -3,7 +3,7 @@
 use WebApp\Services\UrlService;
 require __DIR__."/../flash.php"
 ?>
-<form action="<?= UrlService::generateUrl("rgpd", "envoyer") ?>" method="POST">    <section class="modal-card-body">
+<form id="form" action="<?= UrlService::generateUrl("rgpd", "envoyer") ?>" method="POST">    <section class="modal-card-body">
         <div class="block">
             <div class="title has-text-centered is-1">Consentements RGPD</div>
 
@@ -124,8 +124,10 @@ require __DIR__."/../flash.php"
     </section>
 
     <footer class="modal-card-foot">
-        <div class="buttons">
+        <div id="btnSubmit" class="buttons">
             <button class="button is-dark" type="submit">Envoyer</button>
         </div>
     </footer>
+
+    <script type="module" src="/js/buttonSubmitMain.js"></script>
 </form>

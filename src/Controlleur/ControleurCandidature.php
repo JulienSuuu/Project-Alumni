@@ -10,10 +10,13 @@ use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\Session;
+use WebApp\Modele\DataObject\Form\CandidatureFormDto;
 use WebApp\Lib\VerificationEmail;
 use WebApp\Services\CandidatureService;
+use WebApp\Services\DepartementService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\UrlService;
+use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Controler]
 class ControleurCandidature extends Controleur
@@ -24,7 +27,9 @@ class ControleurCandidature extends Controleur
 
     function __construct(
         private CandidatureService $candidatureService,
+        private DepartementService $departementService,
         private ParcoursService $parcoursService,
+        private FormHydrator $hydrator
     )
     {
         $this->erreur = new ControleurErreur($this->getLayout());
@@ -40,18 +45,20 @@ class ControleurCandidature extends Controleur
     public function afficherFormulaire(): void
     {
         $erreurs = Session::getInstance()->getOrNull('erreurs_formulaire') ?? [];
-        $anciennesValeurs = Session::getInstance()->getOrNull('anciennes_valeurs') ?? [];
+        $anciennesValeurs = Session::getInstance()->getOrNull('oldCandidature') ?? new CandidatureFormDto();
 
-        Session::getInstance()->unset('anciennes_valeurs');
+        Session::getInstance()->unset('oldCandidature');
         Session::getInstance()->unset('erreurs_formulaire');
+
 
 
         $this->afficherVue('candidature/candidature.php', [
             'titre' => 'Candidature Spontanée',
-            'listeDiplomesJson' => json_encode($this->parcoursService->getDiplomesParDepartement()),
-            'listeParcoursJson' => json_encode($this->parcoursService->getParcoursParDiplome()),
+            'listeDepartementsJson' => $this->departementService->getDepartements(),
+            'listeDiplomesJson' => json_encode($this->parcoursService->getDiplomesParDepartement(), JSON_HEX_APOS | JSON_HEX_QUOT),
+            'listeParcoursJson' => json_encode($this->parcoursService->getParcoursParDiplome(), JSON_HEX_APOS | JSON_HEX_QUOT),
             'erreurs' => $erreurs,
-            'anciennesValeurs' => $anciennesValeurs
+            'oldCandidature' => $anciennesValeurs
         ]);
     }
 
@@ -74,32 +81,12 @@ class ControleurCandidature extends Controleur
     public function envoyerCandidature(): void
     {
 
-        $nom = trim($_POST['nom'] ?? '');
-        $prenom = trim($_POST['prenom'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $dateNaissance = trim($_POST['dateNaissance'] ?? '');
-        $numEtudiant = trim($_POST['numEtudiant'] ?? '');
-        $departement = trim($_POST['departement'] ?? '');
-        $diplome = trim($_POST['diplome'] ?? '');
-        $parcoursChoisi = trim($_POST['parcours'] ?? '');
-        $anneeObtention = trim($_POST['anneeObtention'] ?? '');
+        $candidatureForm = $this->hydrator->hydrate(CandidatureFormDto::class, $_POST);
         $nonce = VerificationEmail::createNonce();
 
-        $anciennesValeurs = [
-            'nom' => $nom,
-            'prenom' => $prenom,
-            'email' => $email,
-            'dateNaissance' => $dateNaissance,
-            'numEtudiant' => $numEtudiant,
-            'departement' => $departement,
-            'diplome' => $diplome,
-            'parcours' => $parcoursChoisi,
-            'anneeObtention' => $anneeObtention,
-            'nonce' => $nonce
-        ];
-
         try {
-            $dto = $this->candidatureService->verifier($anciennesValeurs);
+            $dto = $this->candidatureService->traiterValidationCandidature($candidatureForm);
+
             $this->candidatureService->envoyerMailEtSauvegarder($dto);
             Session::getInstance()->set("candidature_soumise", true);
             $this->redirect("candidature", "confirmation");
@@ -114,12 +101,12 @@ class ControleurCandidature extends Controleur
         }
         catch (CandidatureException $e){
             Session::getInstance()->set('erreurs_formulaire', $e->erreurs);
-            Session::getInstance()->set('anciennes_valeurs', $anciennesValeurs);
+            Session::getInstance()->set('oldCandidature', $candidatureForm);
             $this->redirect("candidature", "formulaire");
         }
         catch (\Exception $e){
             Session::getInstance()->set('erreurs_formulaire', ['global' => "Une erreur interne est survenue lors de l'enregistrement de votre candidature."]);
-            Session::getInstance()->set('anciennes_valeurs', $anciennesValeurs);
+            Session::getInstance()->set('oldCandidature', $candidatureForm);
 
             $this->redirect("candidature", "formulaire");
         }

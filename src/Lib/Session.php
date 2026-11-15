@@ -24,9 +24,7 @@ class Session
     {
         try {
             $user = $this->get("utilisateur");
-            foreach ($data as $key => $value) {
-               $user[$key] = $value;
-            }
+            $this->set("utilisateur", [...$user, ...$data]);
 
         }catch (DataNotFoundException $e){
             $this->set("utilisateur", $data);

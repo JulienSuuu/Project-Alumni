@@ -32,8 +32,8 @@ class CandidatureDTO implements Entity
         string                           $dateDepot,
         ?string                          $dateCloturation,
         readonly public string           $tokenAccess,
-        readonly public string           $diplome,
-        public readonly string           $nomparcours,
+        readonly public ?string           $diplome,
+        public readonly ?string           $nomparcours,
         private EtatCandidature          $etat = EtatCandidature::ATTENTE,
         readonly public ?int             $id = null
     )

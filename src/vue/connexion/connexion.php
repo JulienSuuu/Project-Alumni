@@ -7,25 +7,37 @@ use WebApp\Services\UrlService;
         <h1 class="title has-text-centered mb-5">Connexion</h1>
 
         <div class="box">
-            <form action="<?= UrlService::generateUrl("authentification", "authentifier") ?>" method="POST">
+            <form id="form" action="<?= UrlService::generateUrl("authentification", "authentifier") ?>" method="POST">
                 <div class="field">
                     <label class="label" for="login">Adresse email</label>
                     <div class="control has-icons-left">
-                        <input class="input" type="email" id="login" name="login" placeholder="prenom.nom@etu.umontpellier.fr" value="<?= htmlspecialchars($loginSaisi ?? '', ENT_QUOTES, 'UTF-8') ?>" maxlength="254" required>
+                        <input class="input <?= isset($errors['login']) ? 'is-danger' : '' ?>"
+                               type="email" id="login" name="login"
+                               placeholder="prenom.nom@etu.umontpellier.fr"
+                               value="<?= htmlspecialchars($loginSaisi ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                               maxlength="254" required>
                         <span class="icon is-small is-left">
                             <i class="fas fa-envelope"></i>
                         </span>
                     </div>
+                    <?php if (isset($errors['login'])): ?>
+                        <p class="help is-danger"><?= htmlspecialchars($errors['login'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
                 </div>
 
                 <div class="field">
                     <label class="label" for="password">Mot de passe</label>
                     <div class="control has-icons-left">
-                        <input class="input" type="password" id="password" name="password" placeholder="********" minlength="12" required>
+                        <input class="input <?= isset($errors['password']) ? 'is-danger' : '' ?>"
+                               type="password" id="password" name="password"
+                               placeholder="********" minlength="12" required>
                         <span class="icon is-small is-left">
                             <i class="fas fa-lock"></i>
                         </span>
                     </div>
+                    <?php if (isset($errors['password'])): ?>
+                        <p class="help is-danger"><?= htmlspecialchars($errors['password'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
                     <p class="help has-text-right mt-2">
                         <a href="#" class="has-text-grey">Mot de passe oublié ?</a>
                     </p>
@@ -33,7 +45,7 @@ use WebApp\Services\UrlService;
 
                 <div class="field mt-5">
                     <div class="control">
-                        <button class="button is-primary is-fullwidth" type="submit">
+                        <button id="btnSubmit" class="button is-primary is-fullwidth" type="submit">
                             Se connecter
                         </button>
                     </div>
@@ -50,4 +62,5 @@ use WebApp\Services\UrlService;
             </div>
         </div>
     </div>
+    <script type="module" src="/js/buttonSubmitMain.js"></script>
 </div>

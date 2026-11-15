@@ -51,6 +51,7 @@ class ControleurHub extends Controleur
 
         if (!$afficherModal && $utilisateur['etat'] === EtatUtilisateur::INVITE && $idUtilisateur !== null ) {
             $this->connexionService->updateUserState($idUtilisateur, EtatUtilisateur::ACTIF);
+            Session::getInstance()->updateUserData(["etat" => EtatUtilisateur::ACTIF]);
             $this->connexionService->updateDateConnexion($idUtilisateur);
         }
 

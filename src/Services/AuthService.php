@@ -7,10 +7,14 @@ use WebApp\Attributes\component\Service;
 use WebApp\Exceptions\CodeInvalideException;
 use WebApp\Exceptions\InactiviteException;
 use WebApp\Exceptions\InputException;
+use WebApp\Exceptions\ValidationException;
 use WebApp\Lib\MotDePasse;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\DataObject\Form\AuthentificationDtoForm;
+use WebApp\Modele\DataObject\Form\PasswordUpdateDtoForm;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
+use WebApp\Validator\FormValidator;
 
 #[Service]
 class AuthService
@@ -18,32 +22,21 @@ class AuthService
 
     private AuthRepository $repository;
 
-    public function __construct(AuthRepository $repository){
+    public function __construct(AuthRepository $repository, private FormValidator $validator){
         $this->repository = $repository;
     }
 
     /**
-     * @throws Exception
+     * @throws Exception|ValidationException
      */
-    public function verifier(string $login, string $password): AuthDto
+    public function verifier(AuthentificationDtoForm $form): AuthDto
     {
         $this->verifierBlocage();
-        if (empty($login) || empty($password)) {
-            throw new Exception("Veuillez renseigner votre adresse email et votre mot de passe.");
-        }
+        $this->validator->validateWithException($form);
 
-        if (!filter_var($login, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception("Le format de l'adresse email est invalide.");
-        }
+        $auth = $this->recupererAuth($form->login);
 
-        if (!$this->estFormatMotDePasseValide($password)) {
-            $this->enregistrerEchecConnexion();
-            throw new Exception("Le mot de passe ne respecte pas les critères de sécurité (12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial).");
-        }
-
-        $auth = $this->recupererAuth($login);
-
-        if (!$this->verifierMotDePasse($auth, $password)) {
+        if (!$this->verifierMotDePasse($auth, $form->password)) {
             $this->enregistrerEchecConnexion();
             throw new Exception("Identifiants incorrects.");
         }
@@ -101,19 +94,6 @@ class AuthService
         }
     }
 
-    public function estFormatMotDePasseValide(string $password): bool
-    {
-        if (mb_strlen($password) < 12) {
-            return false;
-        }
-        $aMajuscule = preg_match('/[A-Z]/', $password);
-        $aMinuscule = preg_match('/[a-z]/', $password);
-        $aChiffre = preg_match('/[0-9]/', $password);
-        $aSpecial = preg_match('/[^a-zA-Z0-9]/', $password);
-
-        return $aMajuscule && $aMinuscule && $aChiffre && $aSpecial;
-    }
-
     private function verifierMotDePasse(AuthDto $utilisateur, string $motDePasse): bool
     {
         if (MotDePasse::verifier($motDePasse, $utilisateur->password)) {
@@ -165,26 +145,25 @@ class AuthService
 
     /**
      * @throws InputException
+     * @throws ValidationException
      * @throws CodeInvalideException
      */
-    public function changerMdp(String $nouveau): void{
-        $utilisateur = $_SESSION['utilisateur']['id'] ?? $_SESSION['utilisateur_en_attente'] ?? null;
-        if(empty($nouveau)){
+    public function validerChangementMdp(PasswordUpdateDtoForm $form): void{
+        if(is_null($form->confirmation)){
             throw new InputException("Renseignez le nouveau mot de passe.");
         }
 
-        if($this->estFormatMotDePasseValide($nouveau)){
-
-            $nouveauMDPHache=MotDePasse::genereMDP($nouveau);
-
-            $this->repository->mettreAJourMDP($utilisateur, $nouveauMDPHache);
-
-            $_SESSION['utilisateur']['etat'] = EtatUtilisateur::ACTIF;
+        if($form->confirmation !== $form->nouveauMotDePasse){
+            throw new CodeInvalideException("Les deux mot de passe de corresponde pas");
         }
-        else {
-            throw new CodeInvalideException("Le mot de passe n'est pas au bon format");
-        }
+
+        $this->validator->validateWithException($form);
     }
 
+    public function genererEtStockerNouveauMotDePasse(PasswordUpdateDtoForm $form): void {
+        $utilisateur = $_SESSION['utilisateur']['id'] ?? $_SESSION['utilisateur_en_attente'] ?? null;
+        $nouveauMPD = MotDePasse::genereMDP($form->confirmation);
+        $this->repository->mettreAJourMDP($utilisateur, $nouveauMPD);
+    }
 
 }
