@@ -2,11 +2,10 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
+use DateMalformedStringException;
 use DateTime;
-use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
-use WebApp\Services\UtilisateurService;
 
 class Alumni extends Utilisateur implements DepartementAwareInterface
 {
@@ -57,18 +56,22 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         ];
     }
 
+    /**
+     * @throws DateMalformedStringException
+     */
     public function updateDetails(array $details) : self
     {
         parent::updateDetails($details);
-        $this->setLienLinkedin($details["Profil LinkedIn"] ?? $this->lienLinkedin);
-        $this->setStatutActuel($details["Statut professionnel"] ?? $this->statutActuel);
-        $this->setDispoMentorat($details["Mentorat"] ?? $this->dispoMentorat);
-        $this->setDispoTemoignage($details["Témoignage"] ?? $this->dispoTemoignage);
-        $this->setDispoJury($details["Participation à des jurys"] ?? $this->dispoJury);
-        $this->setDispoRecrutement($details["Recrutement de stagiaires"] ?? $this->dispoRecrutement);
-        $this->setDateNaissance($details["Date de naissance"] ?? $this->dateNaissance);
-        $this->setNomUsage($details["nom d'usage"] ?? $this->nomUsage);
-        $this->setEmailSecondaire($details["Email secondaire"] ?? $this->emailSecondaire);
+        $this->setNumEtudiant($details["numEtudiant"] ?? $this->numEtudiant);
+        $this->setLienLinkedin($details["lienLinkedin"] ?? $this->lienLinkedin);
+        $this->setStatutActuel($details["statutPro"] ?? $this->statutActuel);
+        $this->setDispoMentorat($details["disponibilites"]["mentorat"] ?? $this->dispoMentorat);
+        $this->setDispoTemoignage($details["disponibilites"]["temoignage"] ?? $this->dispoTemoignage);
+        $this->setDispoJury($details["disponibilites"]["jury"] ?? $this->dispoJury);
+        $this->setDispoRecrutement($details["disponibilites"]["recrutement"] ?? $this->dispoRecrutement);
+        $this->setDateNaissance(new DateTime($details["dateNaissance"]) ?? $this->dateNaissance);
+        $this->setNomUsage($details["nomUsage"] ?? $this->nomUsage);
+        $this->setEmailSecondaire($details["emailSecondaire"] ?? $this->emailSecondaire);
 
         return $this;
     }

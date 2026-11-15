@@ -78,9 +78,7 @@ abstract class UtilisateurRepository extends JoinableRepository
             "prenom",
             "email",
             "motdepasse",
-            "nomusage",
             "numtelephone",
-            "emailsecondaire",
             "photoprofil"
         ];
     }
