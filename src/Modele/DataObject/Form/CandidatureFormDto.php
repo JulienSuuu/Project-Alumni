@@ -6,6 +6,7 @@ use WebApp\Attributes\form\DateRange;
 use WebApp\Attributes\form\NotBlank;
 use WebApp\Attributes\form\OnlyNumber;
 use WebApp\Attributes\form\YearRange;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
 
 class CandidatureFormDto extends PersonForm
 {
