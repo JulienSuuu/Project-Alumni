@@ -46,7 +46,7 @@ class ControlleurRevision extends Controleur
 			$totalCandidatures = $this->candidatureRepository->getTotalCandidatures();
 			$totalPages = (int)ceil($totalCandidatures / $parPage);
 
-			self::afficherVue('candidature/reviserDemandes.php', [
+			$this->afficherVue('candidature/reviserDemandes.php', [
 				'titre' => 'Révision des candidatures',
 				'candidatures' => $candidatures,
 				'pageActuelle' => $pageActuelle,
@@ -65,12 +65,14 @@ class ControlleurRevision extends Controleur
 	public function accepterDemande()
 	{
 		$this->candidatureService->gererDemande($_POST['id'], EtatCandidature::ACCEPTE);
+		$this->reviserCandidatures();
 	}
 
 	#[PostMapping("/candidature/refuser")]
 	public function refuserDemande()
 	{
 		$this->candidatureService->gererDemande($_POST['id'], EtatCandidature::REFUSE);
+		$this->reviserCandidatures();
 	}
 
 	#[PostMapping("/candidature/action-groupee")]
@@ -78,5 +80,6 @@ class ControlleurRevision extends Controleur
 	{
 		$etat = $_POST['action_type'] == 'accepter' ? EtatCandidature::ACCEPTE : EtatCandidature::REFUSE;
 		$this->candidatureService->gererDemandeGroupe($_POST['ids'] ?? [], $etat);
+		$this->reviserCandidatures();
 	}
 }

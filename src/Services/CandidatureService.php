@@ -106,12 +106,14 @@ class CandidatureService
     }
 
 	public function gererDemande(int|string $idCandidature, EtatCandidature $etat) : void {
-		$this->repository->findByPrimaryKey($idCandidature)->setEtat($etat);
+		$candidature = $this->repository->findByPrimaryKey($idCandidature);
+		$candidature->setEtat($etat);
+		$this->repository->update($candidature);
 	}
 
 	public function gererDemandeGroupe(array $ids, EtatCandidature $etat) : void {
 		foreach ($ids as $id) {
-			$this->repository->findByPrimaryKey($id)->setEtat($etat);
+    		$this->gererDemande($id, $etat);
 		}
 	}
 
