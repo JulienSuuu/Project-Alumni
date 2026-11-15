@@ -15,6 +15,7 @@ class UtilisateurLookupRepository
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute(['id' => $id]);
         $value = $pdoStatement->fetch(PDO::FETCH_ASSOC);
+        if($value === false) return null;
         return Role::tryFrom($value["roleutilisateur"]);
     }
 
