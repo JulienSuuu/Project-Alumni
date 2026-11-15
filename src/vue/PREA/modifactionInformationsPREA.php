@@ -7,7 +7,7 @@ $dateMin = date('Y-m-d', strtotime('-100 years'));
 $anneeCourante = date('Y');
 ?>
 
-<h1 class="title has-text-centered mb-5">Modifications informations - PREA</h1>
+<h1 class="title has-text-centered mb-5">Modifications des informations - PREA</h1>
 
 <?php if (!empty($erreurs['global'])): ?>
     <div class="notification is-danger is-light">
@@ -16,7 +16,7 @@ $anneeCourante = date('Y');
 <?php endif; ?>
 
 <div class="box">
-    <form action="<?= UrlService::generateUrl("PREA", "afficherModificationInfos") ?>" method="POST">
+    <form action="<?= UrlService::generateUrl("modification", "modifierprofil") ?>" method="POST">
         <div class="columns">
             <div class="column">
                 <div class="field">
@@ -89,7 +89,7 @@ $anneeCourante = date('Y');
         <div class="field mt-5">
             <div class="control">
                 <button id="btnSubmit" class="button is-primary is-fullwidth" type="submit">
-                    Modifier ses informations
+                    Modifier les informations
                 </button>
             </div>
         </div>
