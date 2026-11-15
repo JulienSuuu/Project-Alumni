@@ -175,12 +175,11 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
 
     function getNamedDepartements(): array
     {
-        return [];
+        return (new \WebApp\Modele\Repository\AlumniParcoursRepository())->findDepartementsByAlumni($this->id);
     }
-
 
     function hasDepartement(string $departement): bool
     {
-        return false;
+        return in_array($departement, $this->getNamedDepartements(), true);
     }
 }
