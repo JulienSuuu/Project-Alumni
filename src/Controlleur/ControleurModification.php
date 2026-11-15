@@ -13,7 +13,10 @@ use WebApp\Exceptions\InputException;
 use WebApp\Factory\ProfilFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
-use WebApp\Modele\DataObject\Form\ModificationUtilisateurForm;
+use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartement;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationUtilisateurForm;
 use WebApp\Securite\ProfileUpdatePolicy;
 use WebApp\Services\UtilisateurService;
 use WebApp\Validator\FormValidator;
@@ -70,7 +73,7 @@ class ControleurModification extends Controleur
 
 
     #[PostMapping("/hub/utilisateur/profil/modifier")]
-    public function modifierProfil()
+    public function modifierProfil(): void
     {
         $id = $_POST['id'] ?? '';
         $data = [
@@ -79,19 +82,54 @@ class ControleurModification extends Controleur
             'prenom' => trim($_POST['prenom'] ?? ''),
             'email' => trim($_POST['email'] ?? ''),
             'numTel' => trim($_POST['numTel'] ?? ''),
-            'photoProfil' => $_POST['photoProfil'] ?? ''
+            'photoProfil' => trim($_POST['photoProfil'] ?? ''),
+            'dateNaissance' => trim($_POST['dateNaissance'] ?? ''),
+            'departement' => trim($_POST['departement'] ?? ''),
+            'numEtudiant' => trim($_POST['numEtudiant'] ?? ''),
+            'diplome' => trim($_POST['diplome'] ?? ''),
+            'parcours' => trim($_POST['parcours'] ?? ''),
+            'anneeObtention' => trim($_POST['anneeObtention'] ?? ''),
+            'statutPro' => trim($_POST['statutPro'] ?? ''),
+            'lienLinkedin' => trim($_POST['lienLinkedin'] ?? ''),
+            'emailSecondaire' => trim($_POST['emailSecondaire'] ?? ''),
+            'nomUsage' => trim($_POST['nomUsage'] ?? ''),
+            'disponibilites' => $_POST['disponibilites'] ?? [],
         ];
+
         try {
             if($id === ''){
                 throw new InputException("Identifiant utilisateur manquant.");
             }
 
-            $form = new ModificationUtilisateurForm();
+            $user = $this->service->getUtilisateurById($id);
+            $roleUser = $user->getRole();
+
+            if($roleUser == Role::Alumni){
+                $form = new ModificationAlumni();
+
+                $form->dateNaissance = $data['dateNaissance'];
+                $form->numEtudiant = $data['numEtudiant'];
+                $form->lienLinkedin = $data['lienLinkedin'];
+                $form->statutPro = $data['statutPro'];
+                $form->emailSecondaire = $data['emailSecondaire'];
+                $form->nomUsage = $data['nomUsage'];
+                $form->disponibilites = $data['disponibilites']; // dispo mentorat/jury/recrutement/temoignage
+
+            } elseif ($roleUser == Role::Departement) {
+                $form = new ModificationDepartement();
+                $form->departement = $data['departement'];
+
+            } else {
+                $form = new ModificationUtilisateurForm();
+            }
+
             $form->email = $data['email'];
+            $form->nom = $data['nom'];
+            $form->prenom = $data['prenom'];
+            $form->photoProfil = $data['photoProfil'];
+            $form->numTel = $data['numTel'];
 
             $this->validator->validateWithException($form);
-
-            $user = $this->service->getUtilisateurById($id);
 
             $target = $this->factory->createFromUser($user);
             $currentUserId = Session::getInstance()->getOrNullFromUser('id');
