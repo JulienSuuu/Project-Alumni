@@ -54,6 +54,7 @@ class CandidatureLookupRepository
 				$candidature['token'],
 				$candidature['diplomecandidat'],
 				$candidature['parcourscandidat'],
+                $candidature['nonce'],
 				$this->etatFromString($candidature['etat']),
 				$candidature['id'],
 				);

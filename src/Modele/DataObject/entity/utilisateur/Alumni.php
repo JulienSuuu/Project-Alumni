@@ -3,6 +3,7 @@
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
 use DateTime;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;

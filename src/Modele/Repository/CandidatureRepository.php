@@ -88,7 +88,9 @@ class CandidatureRepository extends Repository
     {
         return [
             "datecloturation",
-            "etat"
+            "etat",
+            "nonce",
+            "est_verifie"
         ];
     }
 
