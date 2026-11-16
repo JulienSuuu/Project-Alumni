@@ -10,6 +10,10 @@ use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 
+/**
+ * Repository portant sur l'association Alumni et Parcours (0,*-*)
+ * <p>Peut être injecté via l'interface {@link AlumniParcoursInjectorInterface}</p>
+ */
 #[RepositoryAttribute]
 class AlumniParcoursRepository extends Repository implements AlumniParcoursInjectorInterface
 {
@@ -17,7 +21,11 @@ class AlumniParcoursRepository extends Repository implements AlumniParcoursInjec
     {
     }
 
-
+    /**
+     * <p>Sauvegarde ou met à jour le nouveau parcours associé à l'alumni</p>
+     * @param AlumniParcours $entity les données
+     * @return bool
+     */
     public function saveOrUpdate(AlumniParcours $entity): bool
     {
         $sql = "INSERT INTO {$this->getEntityName()} (idalumni, nomparcours, anneeobtention) 
@@ -30,11 +38,22 @@ class AlumniParcoursRepository extends Repository implements AlumniParcoursInjec
         return $statement->execute($this->formatData($entity));
     }
 
+    /**
+     * <p>Cherche tous les parcours associé à l'alumni</p>
+     * @param string $idAlumni
+     * @return array
+     */
     public function findForAlumni(string $idAlumni): array
     {
         return $this->findByField("idalumni", $idAlumni);
     }
 
+    /**
+     * <p>Cherche tous les départements associé à un alumni</p>
+     * @param string $idAlumni
+     * @return array
+     */
+    #[\Deprecated]
     public function findDepartementsByAlumni(string $idAlumni): array
     {
         $sql = "SELECT DISTINCT p.nomdepartement 

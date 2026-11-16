@@ -8,6 +8,8 @@ use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
+ * Repository portant sur la table parcours
+ * <p>Peut être injecté via l'interface {@link ParcoursInjectorInterface\}</p>
  * @template-extends Repository<Parcours>
  */
 #[\WebApp\Attributes\component\Repository]

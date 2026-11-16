@@ -6,6 +6,7 @@ use PDO;
 use WebApp\Modele\DataObject\entity\base\Entity;
 
 /**
+ * Repository générique ayant les méthodes CRUD basique
  * @template E of Entity
  */
 abstract class Repository

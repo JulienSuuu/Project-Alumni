@@ -11,12 +11,15 @@ use WebApp\Modele\Repository\DepartementRepository;
 
 
 /**
+ * Repository portant sur l'association admindep et utilisateur (Héritage)
  * @template-extends UtilisateurRepository<AdminDepartement>
  */
 #[Repository]
 class AdminDepartementRepository extends UtilisateurRepository
 {
-
+    /**
+     * @param DepartementRepository $departementRepository le repository à injecter pour le département de l'admin
+     */
     public function __construct(private DepartementRepository $departementRepository)
     {}
 
