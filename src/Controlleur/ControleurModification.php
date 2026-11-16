@@ -3,7 +3,6 @@
 namespace WebApp\Controlleur;
 
 use Exception;
-use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
@@ -12,11 +11,6 @@ use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Factory\ProfilFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
-use WebApp\Modele\DataObject\enum\Permission;
-use WebApp\Modele\DataObject\enum\PolicyAccess;
-use WebApp\Modele\DataObject\security\Profil\ProfileDto;
-use WebApp\Modele\Repository\base\JoinableRepository;
-use WebApp\Securite\ProfileUpdatePolicy;
 use WebApp\Services\UtilisateurService;
 
 #[All_Is_Granted]
@@ -64,7 +58,7 @@ class ControleurModification extends Controleur
 
         Session::getInstance()->unset("data_profil_modification");
 
-        $this->afficherVue('chemin', ['data'=> $oldData] ); //A MODIF
+        $this->afficherVue('PREA/modifactionInformationsPREA.php', ['anciennesValeurs'=> $oldData] ); //A MODIF
     }
 
 

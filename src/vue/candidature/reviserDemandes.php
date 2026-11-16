@@ -165,7 +165,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
     </div>
 
     <div class="surface-card p-4 mb-4">
-        <form action="<?= UrlService::generateUrl("hub", "candidatures") ?>" method="GET">
+        <form action="<?= UrlService::generateUrl("revision", "candidatures") ?>" method="GET">
             <?php if (!UrlService::canAccessWithUri()): ?>
                 <input type="hidden" name="controlleur" value="hub">
                 <input type="hidden" name="action" value="candidatures">
@@ -464,7 +464,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
         </div>
 
         <div class="p-4 is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="border-top: 1px solid #E5E7EB; background-color: #F9FAFB; border-radius: 0 0 8px 8px;">
-            <form action="<?= UrlService::generateUrl("hub", "candidatures") ?>" method="GET" class="is-flex is-align-items-center">
+            <form action="<?= UrlService::generateUrl("revision", "candidatures") ?>" method="GET" class="is-flex is-align-items-center">
                 <?php if (!UrlService::canAccessWithUri()): ?>
                     <input type="hidden" name="controlleur" value="hub">
                     <input type="hidden" name="action" value="candidatures">
@@ -482,7 +482,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
                 </div>
             </form>
 
-            <form action="<?= UrlService::generateUrl("hub", "candidatures") ?>" method="GET" class="is-flex is-align-items-center">
+            <form action="<?= UrlService::generateUrl("revision", "candidatures") ?>" method="GET" class="is-flex is-align-items-center">
                 <?php if (!UrlService::canAccessWithUri()): ?>
                     <input type="hidden" name="controlleur" value="hub">
                     <input type="hidden" name="action" value="candidatures">
@@ -491,7 +491,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
                 <input type="hidden" name="statut" value="<?= htmlspecialchars($filtreStatut, ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="parPage" value="<?= htmlspecialchars((string)$parPage, ENT_QUOTES, 'UTF-8') ?>">
 
-                <a href="<?= UrlService::generateUrl("hub", "candidatures", ["page" => max(1, $pageActuelle - 1), "parPage" => $parPage, "recherche" => $recherche, "statut" => $filtreStatut]) ?>"
+                <a href="<?= UrlService::generateUrl("revision", "candidatures", ["page" => max(1, $pageActuelle - 1), "parPage" => $parPage, "recherche" => $recherche, "statut" => $filtreStatut]) ?>"
                    class="button is-small is-white mr-2" <?= $pageActuelle <= 1 ? 'disabled' : '' ?>>
                     ◄ Précédent
                 </a>
@@ -505,7 +505,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
 
                 <button type="submit" class="button is-small is-light mr-2">Aller</button>
 
-                <a href="<?= UrlService::generateUrl("hub", "candidatures", ["page" => min($totalPages, $pageActuelle + 1), "parPage" => $parPage, "recherche" => $recherche, "statut" => $filtreStatut]) ?>"
+                <a href="<?= UrlService::generateUrl("revision", "candidatures", ["page" => min($totalPages, $pageActuelle + 1), "parPage" => $parPage, "recherche" => $recherche, "statut" => $filtreStatut]) ?>"
                    class="button is-small is-white" <?= $pageActuelle >= $totalPages ? 'disabled' : '' ?>>
                     Suivant ►
                 </a>

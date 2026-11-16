@@ -8,10 +8,15 @@ use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
+
 #[Repository]
 class AlumniRepository extends UtilisateurRepository
 {
+
+    public function __construct(AlumniParcoursRepository $alumniParcoursRepository)
+    {}
 
     /**
      * @param string $nom
@@ -82,10 +87,10 @@ class AlumniRepository extends UtilisateurRepository
             "lienlinkedin" => $entity->getLienlinkedin(),
             "statutactuel" => $entity->getStatutActuel(),
             "dispomentorat"=> $entity->isDispomentorat(),
-            "dispotemoignage"=> $entity->isDispomentorat(),
-            "dispojury"=> $entity->isDispojury(),
-            "disporecrutement"=> $entity->isDisporecrutement(),
-            "datenaissance"=> $entity->getDatenaissance(),
+            "dispotemoignage"=> $entity->isDispotemoignage(),
+            "dispojury" => $entity->isDispojury(),
+            "disporecrutement" => $entity->isDisporecrutement(),
+            "datenaissance"=> $entity->getDatenaissance()->format("Y-m-d"),
             "nomusage"=> $entity->getNomusage(),
             "emailsecondaire"=> $entity->getEmailSecondaire(),
             "nonce"=>$entity->getNonce(),

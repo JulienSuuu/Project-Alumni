@@ -4,6 +4,7 @@ namespace WebApp\Modele\Repository\utilisateur\extension;
 
 use PDO;
 use WebApp\Attributes\component\Repository;
+use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 
@@ -15,6 +16,7 @@ class UtilisateurLookupRepository
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
         $pdoStatement->execute(['id' => $id]);
         $value = $pdoStatement->fetch(PDO::FETCH_ASSOC);
+        if($value === false) return null;
         return Role::tryFrom($value["roleutilisateur"]);
     }
 
@@ -29,7 +31,7 @@ class UtilisateurLookupRepository
      * @param int $page
      * @param string $id
      * @param int $parPage
-     * @return array
+     * @return UtilisateurData[]
      */
     public function getPage(int $page, string $id, int $parPage = 10): array
     {
@@ -46,6 +48,9 @@ class UtilisateurLookupRepository
 
         $stmt->execute();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(function ($element) {
+            return new UtilisateurData($element);
+        }, $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 }

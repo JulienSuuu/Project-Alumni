@@ -17,9 +17,6 @@ class CandidatureDTO implements Entity
     private string $nonce;
     private bool $est_verifie;
 
-
-    private ?Parcours $parcours = null;
-
     public function __construct(
         readonly public string           $nomCandidat,
         readonly public string           $prenomCandidat,
@@ -45,14 +42,6 @@ class CandidatureDTO implements Entity
         $nonce=$this->nonce;
         $this->est_verifie = false;
         $dateCloturation != null ? $this->dateCloturation = DateTime::createFromFormat('Y-m-d', $dateCloturation) : $this->dateCloturation = null;
-    }
-
-    function getParcours(): Parcours
-    {
-        if($this->parcours == null){
-            $this->parcours = (new ParcoursRepository())->findByPrimaryKey($this->nomparcours);
-        }
-        return $this->parcours;
     }
 
     function getEtat(): EtatCandidature

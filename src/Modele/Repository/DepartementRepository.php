@@ -4,13 +4,14 @@ namespace WebApp\Modele\Repository;
 
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\Departement;
+use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
  * @template-extends Repository<Departement>
  */
 #[\WebApp\Attributes\component\Repository]
-class DepartementRepository extends Repository
+class DepartementRepository extends Repository implements DepartementInjectorInterface
 {
 
     /**
