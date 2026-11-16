@@ -14,7 +14,7 @@ class CandidatureDTO implements Entity
     readonly public DateTime $anneeObtention;
     readonly public DateTime $dateDepot;
     private ?DateTime $dateCloturation;
-    private string $nonce;
+    private ?string $nonce;
     private bool $est_verifie;
 
     public function __construct(
@@ -29,7 +29,8 @@ class CandidatureDTO implements Entity
         readonly public string           $tokenAccess,
         readonly public ?string           $diplome,
         public readonly ?string           $nomparcours,
-        string                            $nonce,
+        ?string                            $nonce,
+        bool                               $est_verifie,
         private EtatCandidature          $etat = EtatCandidature::ATTENTE,
         readonly public ?int             $id = null,
 
@@ -38,9 +39,8 @@ class CandidatureDTO implements Entity
         $this->dateNaissance = DateTime::createFromFormat('Y-m-d', $dateNaissance);
         $this->anneeObtention = DateTime::createFromFormat('Y', $anneeObtention);
         $this->dateDepot = DateTime::createFromFormat('Y-m-d', $dateDepot);
-        $this->nonce = VerificationEmail::createNonce();
-        $nonce=$this->nonce;
-        $this->est_verifie = false;
+        $this->nonce = $nonce;
+        $this->est_verifie = $est_verifie ?? false;
         $dateCloturation != null ? $this->dateCloturation = DateTime::createFromFormat('Y-m-d', $dateCloturation) : $this->dateCloturation = null;
     }
 
@@ -79,12 +79,12 @@ class CandidatureDTO implements Entity
         $this->est_verifie = $est_verifie;
     }
 
-    public function getNonce(): string
+    public function getNonce(): ?string
     {
         return $this->nonce;
     }
 
-    public function setNonce(string $nonce): void
+    public function setNonce(?string $nonce): void
     {
         $this->nonce = $nonce;
     }

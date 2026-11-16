@@ -76,7 +76,19 @@ class MailerService implements MailerServiceInterface
         $nonce=$objet->getNonce();
         $sujet = "Confirmation de votre email";
         $enTete="Content-type:text/html;charset=UTF-8\r\n";
-        $url=UrlService::generateUrl("candidature", "verifierMail", params : ["nonce" => $nonce]);
+        $baseUrl = UrlService::baseUrl();
+        $url = $baseUrl . UrlService::generateUrl("candidature", "verifierMail", params : ["nonce" => $nonce]);
+        $corpEmail = "<a href=\"$url\">Validation de votre email</a>";
+        mail($destinataire, $sujet, $corpEmail, $enTete);
+    }
+
+    public static function verifierEmailUtilisateur(Entity $objet) : void {
+        $destinataire = $objet->getEmail();
+        $nonce=$objet->getNonce();
+        $sujet = "Confirmation de votre email";
+        $enTete="Content-type:text/html;charset=UTF-8\r\n";
+        $baseUrl = UrlService::baseUrl();
+        $url = $baseUrl . UrlService::generateUrl("utilisateur", "verifierMail", params : ["nonce" => $nonce]);
         $corpEmail = "<a href=\"$url\">Validation de votre email</a>";
         mail($destinataire, $sujet, $corpEmail, $enTete);
     }

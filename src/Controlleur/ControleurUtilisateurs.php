@@ -24,6 +24,8 @@ use WebApp\Validator\Hydrator\FormHydrator;
 class ControleurUtilisateurs extends Controleur
 {
 
+
+
     public function __construct(
         private UtilisateurService $service,
         private UserCreateFactoryDto $userFormFactory,
@@ -104,6 +106,19 @@ class ControleurUtilisateurs extends Controleur
             'departementsList' => $departementsList,
             'errors' => $errors
         ]);
+    }
+
+    #[GetMapping("/utilisateur/verifierMail")]
+    public function verifierMail(): void {
+        $nonce = $_GET['nonce'] ?? '';
+        try{
+            $this->service->verifierMail($nonce);
+            $this->afficherVue(
+                cheminVue: 'utilisateur/verifierMail.php',
+                parametres : ["titre"=> "Verification Mail"]);
+
+        }catch (\Exception $e){
+            print_r($e->getMessage());}
     }
 
 

@@ -4,6 +4,9 @@ namespace WebApp\Attributes\form;
 
 use Attribute;
 
+/**
+ * Attribut de vérification de formulaire portant sur les nombres
+ */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 class OnlyNumber extends FormConstraint
 {
@@ -14,6 +17,11 @@ class OnlyNumber extends FormConstraint
         parent::__construct($message);
     }
 
+    /**
+     * Vérifie que la valeur saisite est bien un nombre, respectant la taille autorisé si elle est spécifiée
+     * @param mixed $value
+     * @return bool
+     */
     public function isValid(mixed $value): bool
     {
         if ($value === null || $value === '') {

@@ -62,6 +62,7 @@ class CandidatureLookupRepository
 				$candidature['diplomecandidat'],
 				$candidature['parcourscandidat'],
                 $candidature['nonce'],
+                $candidature['est_verifie'],
 				$this->etatFromString($candidature['etat']),
 				$candidature['id'],
 				);

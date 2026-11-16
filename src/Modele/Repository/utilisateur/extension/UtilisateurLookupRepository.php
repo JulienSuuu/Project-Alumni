@@ -28,6 +28,17 @@ class UtilisateurLookupRepository
         return Role::tryFrom($value["roleutilisateur"]);
     }
 
+    public function findIdByNonce(string $nonce) : ?string {
+        $sql= "SELECT id FROM utilisateur WHERE nonce = :nonce";
+        $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $pdoStatement->execute(['nonce' => $nonce]);
+        $value = $pdoStatement->fetch(PDO::FETCH_ASSOC);
+        if($value === false) return null;
+        return $value["id"];
+    }
+
+
+
     /**
      * @return int le nombre total d'utilisateurs
      */

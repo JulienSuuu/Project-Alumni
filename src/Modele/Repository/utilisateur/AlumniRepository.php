@@ -53,12 +53,7 @@ class AlumniRepository extends UtilisateurRepository
         return $row;
     }
 
-    /**
-     * @throws Exception
-     */
-    public function findByNonce(string $nonce) : Entity{
-        return $this->findByKey("nonce", $nonce);
-    }
+
 
 
     protected function getChildEntityName(): string
@@ -68,7 +63,7 @@ class AlumniRepository extends UtilisateurRepository
 
     protected function getChildColumns(): array
     {
-        return ["idalumni", "numetudiant", "lienlinkedin", "statutactuel", "dispomentorat", "dispotemoignage", "dispojury", "disporecrutement", "datenaissance", "nomusage", "emailsecondaire", "nonce", "est_verifie"];
+        return ["idalumni", "numetudiant", "lienlinkedin", "statutactuel", "dispomentorat", "dispotemoignage", "dispojury", "disporecrutement", "datenaissance", "nomusage", "emailsecondaire"];
     }
 
     protected function getChildMutableColumns(): array
@@ -99,8 +94,6 @@ class AlumniRepository extends UtilisateurRepository
             "datenaissance"=> $entity->getDatenaissance()->format("Y-m-d"),
             "nomusage"=> $entity->getNomusage(),
             "emailsecondaire"=> $entity->getEmailSecondaire(),
-            "nonce"=>$entity->getNonce(),
-            "est_verifie"=>$entity->isEstVerifie(),
         ];
     }
 
@@ -121,8 +114,6 @@ class AlumniRepository extends UtilisateurRepository
             "datenaissance"=> $entity->getDatenaissance(),
             "nomusage"=> $entity->getNomusage(),
             "emailsecondaire"=> $entity->getEmailSecondaire(),
-            "nonce"=>$entity->getNonce(),
-            "est_verifie"=>$entity->isEstVerifie(),
         ];
     }
 

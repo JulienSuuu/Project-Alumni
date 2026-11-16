@@ -9,6 +9,7 @@ use WebApp\Factory\UserEntityFactory;
 use WebApp\Factory\UserRepositoryFactory;
 use WebApp\Lib\MotDePasse;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
+use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\UserCreation\AlumniCreateDtoForm;
@@ -66,19 +67,6 @@ readonly class UtilisateurService
      */
     public function updateUtilisateur(Utilisateur $user) : void {
         $this->getRepositoryByRole($user->getRole())?->update($user);
-        if($user->getRole()==Role::Alumni && $user->getNonce()!=null){
-            MailerService::sendVerificationEmail($user);
-        }
-    }
-
-    public function verifierEmail(string $nonce): void {
-        if(empty($nonce)) throw new Exception();
-        $repo = $this->factory->getRepositoryByRole(Role::Alumni);
-        $objet = $repo->findByNonce($nonce);
-        if($objet == null) throw new Exception();
-        $objet->setEstVerifie(true);
-        $objet->setNonce(null);
-        $repo->update($objet);
     }
 
     /**
@@ -107,6 +95,7 @@ readonly class UtilisateurService
 
             $this->alumniParcoursRepository->saveOrUpdate($alumniParcours);
         }
+        MailerService::verifierEmailUtilisateur($user);
 
         $this->sendCreateMail($user, $motDePasseClair);
     }
@@ -124,6 +113,17 @@ readonly class UtilisateurService
         $repository->delete($user);
 
         $this->sendDeleteMail($user);
+    }
+
+    public function verifierMail(string $nonce) : Entity {
+        if(empty($nonce)) throw new Exception();
+        $id = $this->repository->findIdByNonce($nonce);
+        if($id === null) throw new Exception();
+        $utilisateur = $this->getUtilisateurById($id);
+        $utilisateur->setEstVerifie(true);
+        $utilisateur->setNonce(null);
+        $this->updateUtilisateur($utilisateur);
+        return $utilisateur;
     }
 
 }
