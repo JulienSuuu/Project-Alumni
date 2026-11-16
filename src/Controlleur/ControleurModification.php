@@ -114,6 +114,10 @@ class ControleurModification extends Controleur
                 $form->emailSecondaire = $data['emailSecondaire'];
                 $form->nomUsage = $data['nomUsage'];
                 $form->disponibilites = $data['disponibilites']; // dispo mentorat/jury/recrutement/temoignage
+                $form->diplome = $data['diplome'];
+                $form->parcours = $data['parcours'];
+                $form->departement = $data['departement'];
+                $form->anneeObtention = $data['anneeObtention'];
 
             } elseif ($roleUser == Role::Departement) {
                 $form = new ModificationDepartement();

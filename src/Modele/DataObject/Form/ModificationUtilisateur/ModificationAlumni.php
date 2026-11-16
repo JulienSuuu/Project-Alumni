@@ -12,8 +12,6 @@ use WebApp\Modele\DataObject\Form\CandidatureFormDto;
 
 class ModificationAlumni extends CandidatureFormDto
 {
-    #[DateRange('-100 years', 'today', "La date de naissance doit être comprise entre il y a 100 ans et aujourd'hui.")]
-    public ?string $dateNaissance = null;
     #[Length(120)]
     public ?string $statutPro = null;
     #[Length(100)]
