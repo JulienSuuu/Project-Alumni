@@ -12,15 +12,15 @@ class DroitRGPD
     /**
      * @return int
      */
-    public function getIdUtilisateur(): int
+    public function getIdUtilisateur(): string
     {
         return $this->idUtilisateur;
     }
 
     /**
-     * @param int $id
+     * @param string $idU
      */
-    public function setIdUtilisateur(int $idU): void
+    public function setIdUtilisateur(string $idU): void
     {
         $this->idUtilisateur = $idU;
     }

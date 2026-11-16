@@ -98,7 +98,7 @@ class CandidatureService
     }
 
     public function envoyerMailCandidature(CandidatureDTO $candidature) : void {
-        $this->mailer->envoyerMailSuivieCandidature($candidature , $candidature->getParcours()->nomDepartement);
+        $this->mailer->envoyerMailSuivieCandidature($candidature , $this->parcoursService->getParcoursById($candidature->nomparcours)?->nomDepartement ?? "Inconnu");
     }
 
     public function envoyerMailRecuperation(CandidatureDTO $candidature) : void {

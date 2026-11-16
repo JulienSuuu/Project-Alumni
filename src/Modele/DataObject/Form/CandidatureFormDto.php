@@ -12,8 +12,9 @@ use WebApp\Attributes\form\NotBlank;
 use WebApp\Attributes\form\OnlyNumber;
 use WebApp\Attributes\form\PersonName;
 use WebApp\Attributes\form\YearRange;
+use WebApp\Modele\DataObject\Form\base\FormInterface;
 
-class CandidatureFormDto
+class CandidatureFormDto implements FormInterface
 {
     #[NotBlank(message: "Le nom est obligatoire.")]
     #[Length(50, "Le nom dépasse la limite autorisé de 50 caractères")]

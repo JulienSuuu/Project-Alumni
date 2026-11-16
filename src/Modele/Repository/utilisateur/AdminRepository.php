@@ -35,9 +35,15 @@ class AdminRepository extends UtilisateurRepository
         return "p.id = c.idadministrateur";
     }
 
+    /**
+     * @param AdminSysteme $entity
+     * @return array
+     */
     protected function formatChildData(Entity $entity): array
     {
-        return [];
+        return [
+            "idadministrateur" => $entity->id
+        ];
     }
 
     protected function formatMutableChildData(Entity $entity): array
