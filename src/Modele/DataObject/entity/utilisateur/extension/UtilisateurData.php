@@ -49,6 +49,11 @@ readonly class UtilisateurData
         return $this->getFromData("numtelephone") ?? null;
     }
 
+    public function isValidated() : bool
+    {
+        return $this->getFromData("est_verifie") ?? false;
+    }
+
     public function getTempInactivite(): ?string
     {
         $derniereConnexion = $this->getFromData("derniereconnexion");

@@ -216,6 +216,15 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
                                        style="color: #3182CE; text-decoration: underline;">
                                         <?= htmlspecialchars($utilisateur->getEmail(), ENT_QUOTES, 'UTF-8') ?>
                                     </a>
+                                    <?php if ($utilisateur->isValidated()): ?>
+                                        <span class="icon is-small has-text-success ml-1" title="Email vérifié">
+                                            <i class="fas fa-check"></i>
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="icon is-small has-text-danger ml-1" title="Email non vérifié">
+                                            <i class="fas fa-xmark"></i>
+                                        </span>
+                                    <?php endif; ?>
                                 </p>
                                 <p class="is-size-7 text-secondary-custom mt-1">
                                     Tél : <?= $utilisateur->getNumeroTelephone() !== null ? htmlspecialchars((string)$utilisateur->getNumeroTelephone(), ENT_QUOTES, 'UTF-8') : 'Non renseigné' ?>
