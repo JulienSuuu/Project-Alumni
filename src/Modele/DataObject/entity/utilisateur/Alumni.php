@@ -23,8 +23,6 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
     private DateTime $dateNaissance;
     private ?string $nomUsage;
     private ?string $emailSecondaire;
-    private string $nonce;
-    private bool $est_verifie;
 
     private ?AlumniParcoursInjectorInterface $injector;
 
@@ -206,25 +204,6 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
 
     }
 
-    public function getNonce(): string
-    {
-        return $this->nonce;
-    }
-
-    public function setNonce(string $nonce): void
-    {
-        $this->nonce = $nonce;
-    }
-
-    public function isEstVerifie(): bool
-    {
-        return $this->est_verifie;
-    }
-
-    public function setEstVerifie(bool $est_verifie): void
-    {
-        $this->est_verifie = $est_verifie;
-    }
 
 
 }

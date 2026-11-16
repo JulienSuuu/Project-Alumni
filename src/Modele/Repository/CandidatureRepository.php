@@ -24,8 +24,6 @@ class CandidatureRepository extends Repository
         return $this->findByKey("token", $tokenAccess);
     }
 
-
-
     /**
      *
      * @throws Exception

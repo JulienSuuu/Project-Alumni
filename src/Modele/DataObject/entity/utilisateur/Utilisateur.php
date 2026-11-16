@@ -64,7 +64,8 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
         $this->numeroTelephone = $builder->getTelephone();
         $this->photoprofil = $builder->getPhotoprofil();
-        $this->nonce= $builder->
+        $this->nonce= $builder->getNonce();
+        $this->est_verifie = $builder->isEstVerifie();
 	}
 
     public function getNom(): string
@@ -149,6 +150,26 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
     public function setPhotoprofil(?string $photoprofil): void
     {
         $this->photoprofil = $photoprofil;
+    }
+
+    public function getNonce(): ?string
+    {
+        return $this->nonce;
+    }
+
+    public function setNonce(?string $nonce): void
+    {
+        $this->nonce = $nonce;
+    }
+
+    public function isEstVerifie(): bool
+    {
+        return $this->est_verifie;
+    }
+
+    public function setEstVerifie(bool $est_verifie): void
+    {
+        $this->est_verifie = $est_verifie;
     }
 
 

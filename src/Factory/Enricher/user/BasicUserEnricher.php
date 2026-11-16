@@ -7,11 +7,13 @@ use WebApp\Attributes\component\Enricher;
 use WebApp\Factory\Enricher\base\UserEnricherInterface;
 use WebApp\Lib\MotDePasse;
 use WebApp\Lib\UuidGenerator;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
+use const http\Client\Curl\VERSIONS;
 
 #[Enricher]
 class BasicUserEnricher implements UserEnricherInterface
@@ -31,7 +33,11 @@ class BasicUserEnricher implements UserEnricherInterface
                 ->setEmail($user->email)
                 ->setPrenom($user->prenom)
                 ->setNom($user->nom)
-                ->setEtatUtilisateur(EtatUtilisateur::INVITE);
+                ->setEtatUtilisateur(EtatUtilisateur::INVITE)
+                ->setNonce(VerificationEmail::createNonce())
+                ->setEstVerifie(false);
+
+
         }
     }
 }
