@@ -5,6 +5,9 @@ namespace WebApp\Validator\Hydrator;
 use ReflectionClass;
 use WebApp\Attributes\component\Hydrator;
 
+/**
+ * Hydrate par réflection des données de formulaire en un objet typé
+ */
 class FormHydrator
 {
     /**
