@@ -39,7 +39,8 @@ abstract class UtilisateurRepository extends JoinableRepository
 	}
 
     /**
-     * @return E
+     * <p>Cherche l'utilisateur selon son email</p>
+     * @return E l'utilisateur
      * @throws Exception
      */
     function findUtilisateurByEmail(string $email): Utilisateur{
@@ -129,5 +130,10 @@ abstract class UtilisateurRepository extends JoinableRepository
         ];
     }
 
+    /**
+     * <p>Vérifie que le repository supporte le rôle associé (AdminSystem, Alumni...)</p>
+     * @param Role $role
+     * @return bool
+     */
     abstract function supports(Role $role): bool;
 }

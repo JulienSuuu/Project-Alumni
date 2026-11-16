@@ -9,7 +9,7 @@ use PDOStatement;
 use WebApp\Modele\DataObject\entity\base\Entity;
 
 /**
- * Classe générique gérant l'héritaage à deux niveaux
+ * Classe générique gérant l'héritage à deux niveaux
  * @template E of Entity
  * @template-extends Repository<E>
  */
