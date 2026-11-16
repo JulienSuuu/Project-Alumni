@@ -9,6 +9,7 @@ use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
+ * Repository portant sur la table Candidature
  * @template-extends Repository<CandidatureDTO>
  */
 #[\WebApp\Attributes\component\Repository]

@@ -8,6 +8,8 @@ use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
+ * Repository portant sur la table departement
+ * <p>Peut être injecté via l'interface {@link DepartementInjectorInterface}</p>
  * @template-extends Repository<Departement>
  */
 #[\WebApp\Attributes\component\Repository]
