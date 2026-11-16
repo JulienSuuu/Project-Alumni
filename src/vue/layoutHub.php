@@ -56,7 +56,7 @@ $emailUtilisateur = $sessionUser['mail'] ?? '';
                         </a>
                     <?php endif; ?>
                     <?php if ($isAdmin): ?>
-                        <a class="navbar-item" href="<?= UrlService::generateUrl("hub", "utilisateurs") ?>">
+                        <a class="navbar-item" href="<?= UrlService::generateUrl("admin", "utilisateurs") ?>">
                             <span class="icon mr-1 has-text-primary"><i class="fas fa-users"></i></span>
                             <span>Annuaire des utilisateurs</span>
                         </a>

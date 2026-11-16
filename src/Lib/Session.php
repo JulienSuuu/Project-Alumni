@@ -59,6 +59,18 @@ class Session
         return self::$instance;
     }
 
+
+    public function popOrNull(string $key): mixed
+    {
+        $data = $this->getOrNull($key);
+
+        if ($data !== null) {
+            $this->unset($key);
+        }
+
+        return $data;
+    }
+
     public function regenerate(): void
     {
         session_regenerate_id(true);

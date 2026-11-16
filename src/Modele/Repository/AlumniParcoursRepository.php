@@ -7,11 +7,17 @@ use WebApp\Attributes\component\Repository as RepositoryAttribute;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
+use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 
 #[RepositoryAttribute]
-class AlumniParcoursRepository extends Repository
+class AlumniParcoursRepository extends Repository implements AlumniParcoursInjectorInterface
 {
+    public function __construct(private ParcoursRepository $parcoursRepository)
+    {
+    }
+
+
     public function saveOrUpdate(AlumniParcours $entity): bool
     {
         $sql = "INSERT INTO {$this->getEntityName()} (idalumni, nomparcours, anneeobtention) 
@@ -24,7 +30,7 @@ class AlumniParcoursRepository extends Repository
         return $statement->execute($this->formatData($entity));
     }
 
-    public function findByAlumni(string $idAlumni): array
+    public function findForAlumni(string $idAlumni): array
     {
         return $this->findByField("idalumni", $idAlumni);
     }
@@ -48,7 +54,8 @@ class AlumniParcoursRepository extends Repository
         return new AlumniParcours(
             $data["idalumni"],
             $data["nomparcours"],
-            $data["anneeobtention"] ?? null
+            $data["anneeobtention"] ?? null,
+            $this->parcoursRepository
         );
     }
 

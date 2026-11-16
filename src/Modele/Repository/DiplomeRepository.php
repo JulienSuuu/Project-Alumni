@@ -4,6 +4,7 @@ namespace WebApp\Modele\Repository;
 
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\Diplome;
+use WebApp\Modele\Repository\base\Injector\DiplomeInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 
 
@@ -11,10 +12,8 @@ use WebApp\Modele\Repository\base\Repository;
  * @template-extends Repository<Diplome>
  */
 #[\WebApp\Attributes\component\Repository]
-class DiplomeRepository extends Repository
+class DiplomeRepository extends Repository implements DiplomeInjectorInterface
 {
-
-
     /**
      * @param array $data
      * @return Diplome

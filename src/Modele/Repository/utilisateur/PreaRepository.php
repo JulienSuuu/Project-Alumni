@@ -35,9 +35,15 @@ class PreaRepository extends UtilisateurRepository
         return "p.id = c.idprea";
     }
 
+    /**
+     * @param AdminPrea $entity
+     * @return array
+     */
     protected function formatChildData(Entity $entity): array
     {
-        return [];
+        return [
+            "idprea" => $entity->id,
+        ];
     }
 
     protected function formatMutableChildData(Entity $entity): array

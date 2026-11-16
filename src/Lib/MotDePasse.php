@@ -35,4 +35,16 @@ class MotDePasse
         $mdpPoivree = hash_hmac('sha256', $motDePasseClair, self::getInstance()->poivre);
         return password_verify($mdpPoivree, $hash);
     }
+
+    public static function genererMDPaleatoire(int $longueur = 20): string {
+        $caracteres = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+-=[]{}|;:,.<>?';
+        $max = strlen($caracteres) - 1;
+        $password = '';
+
+        for ($i = 0; $i < $longueur; $i++) {
+            $password .= $caracteres[random_int(0, $max)];
+        }
+
+        return $password;
+    }
 }

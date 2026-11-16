@@ -14,10 +14,6 @@ class CandidatureDTO implements Entity
     readonly public DateTime $dateDepot;
     private ?DateTime $dateCloturation;
 
-
-
-    private ?Parcours $parcours = null;
-
     public function __construct(
         readonly public string           $nomCandidat,
         readonly public string           $prenomCandidat,
@@ -39,14 +35,6 @@ class CandidatureDTO implements Entity
         $this->dateDepot = DateTime::createFromFormat('Y-m-d', $dateDepot);
 
         $dateCloturation != null ? $this->dateCloturation = DateTime::createFromFormat('Y-m-d', $dateCloturation) : $this->dateCloturation = null;
-    }
-
-    function getParcours(): Parcours
-    {
-        if($this->parcours == null){
-            $this->parcours = (new ParcoursRepository())->findByPrimaryKey($this->nomparcours);
-        }
-        return $this->parcours;
     }
 
     function getEtat(): EtatCandidature
