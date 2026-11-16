@@ -65,10 +65,10 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->setNumEtudiant($details["numEtudiant"] ?? $this->numEtudiant);
         $this->setLienLinkedin($details["lienLinkedin"] ?? $this->lienLinkedin);
         $this->setStatutActuel($details["statutPro"] ?? $this->statutActuel);
-        $this->setDispoMentorat($details["disponibilites"]["mentorat"] ?? $this->dispoMentorat);
-        $this->setDispoTemoignage($details["disponibilites"]["temoignage"] ?? $this->dispoTemoignage);
-        $this->setDispoJury($details["disponibilites"]["jury"] ?? $this->dispoJury);
-        $this->setDispoRecrutement($details["disponibilites"]["recrutement"] ?? $this->dispoRecrutement);
+        $this->setDispoMentorat(isset($details["disponibilites"]["mentorat"]) ?? $this->dispoMentorat);
+        $this->setDispoTemoignage(isset($details["disponibilites"]["temoignage"]) ?? $this->dispoTemoignage);
+        $this->setDispoJury(isset($details["disponibilites"]["jury"]) ?? $this->dispoJury);
+        $this->setDispoRecrutement(isset($details["disponibilites"]["recrutement"]) ?? $this->dispoRecrutement);
         $this->setDateNaissance(new DateTime($details["dateNaissance"]) ?? $this->dateNaissance);
         $this->setNomUsage($details["nomUsage"] ?? $this->nomUsage);
         $this->setEmailSecondaire($details["emailSecondaire"] ?? $this->emailSecondaire);
