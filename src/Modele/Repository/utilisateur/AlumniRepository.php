@@ -61,6 +61,11 @@ class AlumniRepository extends UtilisateurRepository
         return "alumni";
     }
 
+    protected function getChildPrimaryKeyName(): string
+    {
+        return "idalumni";
+    }
+
     protected function getChildColumns(): array
     {
         return ["idalumni", "numetudiant", "lienlinkedin", "statutactuel", "dispomentorat", "dispotemoignage", "dispojury", "disporecrutement", "datenaissance", "nomusage", "emailsecondaire"];
@@ -138,5 +143,4 @@ class AlumniRepository extends UtilisateurRepository
     {
         return $role === Role::Alumni;
     }
-
 }

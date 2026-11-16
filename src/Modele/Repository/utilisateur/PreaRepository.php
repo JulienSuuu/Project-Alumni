@@ -26,6 +26,11 @@ class PreaRepository extends UtilisateurRepository
         return ["idprea"];
     }
 
+    protected function getChildPrimaryKeyName(): string
+    {
+        return "idprea";
+    }
+
     protected function getChildMutableColumns(): array
     {
         return [];
