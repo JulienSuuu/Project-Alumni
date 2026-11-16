@@ -3,6 +3,7 @@
 namespace WebApp\Modele\Repository\base;
 
 use PDO;
+use PDOStatement;
 use WebApp\Modele\DataObject\entity\base\Entity;
 
 /**
@@ -11,47 +12,45 @@ use WebApp\Modele\DataObject\entity\base\Entity;
  */
 abstract class Repository
 {
-    /**
-     * sauvegarde une entité
-     * @param E $entity
-     * @return bool
-     */
-    function save(Entity $entity) : bool
+    public function save(Entity $entity): bool
     {
         $rawColumns = $this->getColumns();
-        $colums = join(", ", $rawColumns);
-        $values = "";
-        $size = count($rawColumns);
-        for ($i = 0; $i < $size; $i++) {
-            if($i+1==$size){
-                $values .= ":".$rawColumns[$i];
-            }else {
-                $values .= ":".$rawColumns[$i].",";
-            }
-        }
+        $columns = implode(", ", $rawColumns);
+        $values = ":" . implode(", :", $rawColumns);
 
-        $sql = "INSERT INTO {$this->getEntityName()} ($colums) VALUES ($values)";
+        $sql = "INSERT INTO {$this->getEntityName()} ($columns) VALUES ($values)";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
-        return $statement->execute($this->formatData($entity));
+
+        $this->bindValues($this->formatData($entity), $statement);
+
+        return $statement->execute();
     }
 
-    /**
-     * updates les champs modifiable d'une entité
-     * @param E $entity
-     * @return void
-     */
-    function update(Entity $entity): void
-    {
 
+    protected function bindValues(array $values, PdoStatement $statement): void
+    {
+        foreach ($values as $key => $value) {
+            $param = $key;
+            $type = match (true) {
+                is_bool($value) => \PDO::PARAM_BOOL,
+                is_int($value)  => \PDO::PARAM_INT,
+                is_null($value) => \PDO::PARAM_NULL,
+                default         => \PDO::PARAM_STR,
+            };
+            $statement->bindValue($param, $value, $type);
+        }
+    }
+
+    public function update(Entity $entity): void
+    {
         $rawColumns = $this->getMutableColumns();
 
-        if(empty($rawColumns)) return;
+        if (empty($rawColumns)) {
+            return;
+        }
 
-        $setClauses = array_map(function($col) {
-            return "{$col} = :{$col}";
-        }, $rawColumns);
-
+        $setClauses = array_map(fn($col) => "{$col} = :{$col}", $rawColumns);
         $request = implode(', ', $setClauses);
 
         $sql = "UPDATE {$this->getEntityName()} SET $request WHERE {$this->getPrimaryKeyName()} = :key";
@@ -59,7 +58,13 @@ abstract class Repository
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
 
-        $statement->execute(array_merge($this->formatMutableData($entity), ["key" => $this->getEntityPrimaryKey($entity) ]));
+        $data = array_merge(
+            $this->formatMutableData($entity),
+            ["key" => $this->getEntityPrimaryKey($entity)]
+        );
+
+        $this->bindValues($data, $statement);
+        $statement->execute();
     }
 
     /**
