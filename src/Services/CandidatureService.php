@@ -138,7 +138,8 @@ class CandidatureService
             $tokenAccess,
             diplome : $data->diplome,
             nomparcours: $data->parcours,
-            nonce: " ",
+            nonce: VerificationEmail::createNonce(),
+            est_verifie: false,
         );
     }
 

@@ -34,7 +34,6 @@ class CandidatureRepository extends Repository
     protected function create(array $data): Entity
     {
         $etat = EtatCandidature::tryFrom($data['etat']) ?? EtatCandidature::ATTENTE;
-        $nonce = " ";
         $numetudiant = is_null($data["numetudiantcandidat"]) ? null : (int) $data["numetudiantcandidat"];
         return new CandidatureDTO(
             $data["nomcandidat"],
@@ -48,7 +47,8 @@ class CandidatureRepository extends Repository
             $data["token"],
             $data["diplomecandidat"],
             $data["parcourscandidat"],
-            $nonce,
+            $data["nonce"],
+            (bool) $data["est_verifie"],
             $etat,
             $data["id"]
         );
@@ -126,6 +126,8 @@ class CandidatureRepository extends Repository
         return [
             "datecloturation"=> $entity->formatDateCloturation("Y-m-d"),
             "etat"=> $entity->getEtat()->value,
+            "nonce"=> $entity->getNonce(),
+            "est_verifie"=> $entity->isEstVerifie(),
         ];
     }
 
