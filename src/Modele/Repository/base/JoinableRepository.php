@@ -9,7 +9,7 @@ use PDOStatement;
 use WebApp\Modele\DataObject\entity\base\Entity;
 
 /**
- * Classe générique gérant l'héritaage à deux niveaux
+ * Classe générique gérant l'héritage à deux niveaux
  * @template E of Entity
  * @template-extends Repository<E>
  */
@@ -29,16 +29,18 @@ abstract class JoinableRepository extends Repository
             parent::save($entity);
 
             $childColumns = $this->getChildColumns();
-            $columns = implode(',', $childColumns);
-            $placeholders = implode(", ", array_map(fn($col) => ":$col", $childColumns));
+            $columns = implode(', ', $childColumns);
+            $placeholders = ":" . implode(", :", $childColumns);
 
             $sql = "INSERT INTO {$this->getChildEntityName()} ($columns) VALUES ($placeholders)";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute($this->formatChildData($entity));
+
+            $this->bindValues($this->formatChildData($entity), $stmt);
+            $stmt->execute();
 
             $pdo->commit();
             return true;
-        }catch (PDOException $e){
+        } catch (\PDOException $e) {
             $pdo->rollBack();
             throw $e;
         }
@@ -105,20 +107,24 @@ abstract class JoinableRepository extends Repository
             parent::update($entity);
 
             $rawMutableChildColumns = $this->getChildMutableColumns();
-            $setClauses = array_map(fn($col) => "{$col} = :{$col}", $rawMutableChildColumns);
-            $setRequest = implode(', ', $setClauses);
+            if (!empty($rawMutableChildColumns)) {
+                $setClauses = array_map(fn($col) => "{$col} = :{$col}", $rawMutableChildColumns);
+                $setRequest = implode(', ', $setClauses);
 
-            $sql = "UPDATE {$this->getChildEntityName()} SET $setRequest WHERE {$this->getPrimaryKeyName()} = :key";
-            $stmt = $pdo->prepare($sql);
+                $sql = "UPDATE {$this->getChildEntityName()} SET $setRequest WHERE {$this->getPrimaryKeyName()} = :key";
+                $stmt = $pdo->prepare($sql);
 
-            $stmt->execute(array_merge(
-                $this->formatMutableChildData($entity),
-                ["key" => $this->getEntityPrimaryKey($entity)]
-            ));
+                $data = array_merge(
+                    $this->formatMutableChildData($entity),
+                    ["key" => $this->getEntityPrimaryKey($entity)]
+                );
+
+                $this->bindValues($data, $stmt);
+                $stmt->execute();
+            }
 
             $pdo->commit();
-
-        }catch (PDOException $e){
+        } catch (\PDOException $e) {
             $pdo->rollBack();
             throw $e;
         }

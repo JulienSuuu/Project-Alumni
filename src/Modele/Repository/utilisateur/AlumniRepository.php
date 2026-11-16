@@ -10,15 +10,21 @@ use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
-
+/**
+ * Repository portant sur l'association Utilisateur et Alumni (héritage)
+ * @template-extends UtilisateurRepository<Alumni>
+ */
 #[Repository]
 class AlumniRepository extends UtilisateurRepository
 {
-
+    /**
+     * @param AlumniParcoursRepository $alumniParcoursRepository le repository à injecter à l'alumni pour le lazy loading
+     */
     public function __construct(AlumniParcoursRepository $alumniParcoursRepository)
     {}
 
     /**
+     * <p>Récupère les données ou null pour vérifier si un alumni existe déjà</p>
      * @param string $nom
      * @param string $prenom
      * @param string $dateNaissance

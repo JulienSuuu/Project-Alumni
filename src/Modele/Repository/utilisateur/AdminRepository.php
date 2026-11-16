@@ -9,6 +9,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAdmin;
 use WebApp\Modele\DataObject\enum\Role;
 
 /**
+ * Repository portant sur l'association administrateur et utilisateur (Héritage)
  * @template-extends UtilisateurRepository<AdminSysteme>
  */
 #[Repository]

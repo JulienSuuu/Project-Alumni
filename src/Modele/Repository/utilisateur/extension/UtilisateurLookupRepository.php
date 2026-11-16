@@ -5,12 +5,20 @@ namespace WebApp\Modele\Repository\utilisateur\extension;
 use PDO;
 use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
-
+/**
+ * Classe utilitaire de la la table utilisateur portant sur l'accès aux données des utilisateurs
+ */
 #[Repository]
 class UtilisateurLookupRepository
 {
+    /**
+     * <p>Cherche le rôle associé à un utilisateur pour instancier ensuite la bonne classe {@see Utilisateur}</p>
+     * @param string $id l'id de l'utilisateur
+     * @return Role|null
+     */
     public function findRole(string $id) : ?Role {
         $sql = "SELECT roleutilisateur FROM utilisateur WHERE id = :id";
         $pdoStatement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
@@ -20,6 +28,9 @@ class UtilisateurLookupRepository
         return Role::tryFrom($value["roleutilisateur"]);
     }
 
+    /**
+     * @return int le nombre total d'utilisateurs
+     */
     public function getTotalUtilisateurs(): int
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
@@ -28,10 +39,11 @@ class UtilisateurLookupRepository
     }
 
     /**
-     * @param int $page
-     * @param string $id
-     * @param int $parPage
-     * @return UtilisateurData[]
+     * <p>Récupère des utilisateurs selon le nombre d'utilisateur par page choisit à la page courante </p>
+     * @param int $page la page courante (ramener à -1)
+     * @param string $id l'utilisateur connecté à retiré de la liste
+     * @param int $parPage le nombre d'utilisateur par page
+     * @return UtilisateurData[] un wrapper des données
      */
     public function getPage(int $page, string $id, int $parPage = 10): array
     {

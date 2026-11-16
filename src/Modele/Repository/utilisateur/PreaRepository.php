@@ -9,6 +9,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderPrea;
 use WebApp\Modele\DataObject\enum\Role;
 
 /**
+ * Repository portant sur l'association prea et utilisateur (Héritage)
  * @template-extends UtilisateurRepository<AdminPrea>
  */
 #[Repository]

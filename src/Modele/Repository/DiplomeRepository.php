@@ -9,6 +9,8 @@ use WebApp\Modele\Repository\base\Repository;
 
 
 /**
+ * Repository portant sur la table Diplome
+ * <p>Peut être injecté via l'interface {@link DiplomeInjectorInterface}</p>
  * @template-extends Repository<Diplome>
  */
 #[\WebApp\Attributes\component\Repository]
