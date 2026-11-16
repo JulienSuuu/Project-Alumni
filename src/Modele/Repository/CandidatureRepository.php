@@ -113,9 +113,10 @@ class CandidatureRepository extends Repository
             "token"=> $entity->tokenAccess,
             "diplomecandidat"=> $entity->diplome,
             "parcourscandidat"=> $entity->nomparcours,
+            "etat"=> $entity->getEtat()->value,
             "nonce"=>$entity->getNonce(),
             "est_verifie"=>$entity->isEstVerifie(),
-            "etat"=> $entity->getEtat()->value,
+
             ];
     }
 
