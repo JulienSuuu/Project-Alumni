@@ -9,7 +9,7 @@ use WebApp\Attributes\component\Loader;
 class ComponentLoader
 {
     /**
-     * Scanne le dossier et retourne une map globale :
+     * Scanne le dossier et retourne une map globale par interface et trié selon la priorité de cette classe
      */
     public function scan(string $srcPath): array
     {
@@ -84,6 +84,12 @@ class ComponentLoader
         return $map;
     }
 
+    /**
+     * Méthode utilitaire permettant de récupérer le nom complet d'une classe ou d'une interface
+     * à partir d'un fichier PHP en analysant ses tokens, avec ou sans namespace.
+     * @param string $path Le chemin vers le fichier PHP à analyser.
+     * @return string|null Le nom complet de la classe (ex: "WebApp\Controleur\AdminControleur") ou null si aucune classe n'est trouvée.
+     */
     private function extractClassNameFromFile(string $path): ?string
     {
         $content = file_get_contents($path);

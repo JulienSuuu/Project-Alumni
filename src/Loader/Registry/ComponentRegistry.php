@@ -2,15 +2,31 @@
 
 namespace WebApp\Loader\Registry;
 
+use WebApp\Attributes\component\Component;
+use WebApp\Attributes\InjectArray;
 use WebApp\Loader\ComponentLoader;
 use WebApp\Securite\Handler\base\HandlerInterface;
 
+/**
+ * Classe enregistrant en cache les {@see Component} de l'application
+ */
 #[\WebApp\Attributes\component\Registry]
 readonly class ComponentRegistry implements Registry
 {
+    /**
+     * @param bool $isDebug mode dev|prod (si le chemin doit être analyser à chaque requête)
+     * @param string $srcPath le chemin à analyser
+     * @param string $cacheDir le dossier du cache
+     */
     public function __construct(private bool $isDebug, private string $srcPath, private string $cacheDir)
     {}
 
+    /**
+     * Met à jour le cache si le mode debug est activé
+     * Récupère le tableau visé par l'attribut {@see InjectArray}
+     * @param string $targetInterface
+     * @return array
+     */
     public function resolve(string $targetInterface = HandlerInterface::class): array {
         $cacheFile = $this->cacheDir . '/components_map.php';
 
