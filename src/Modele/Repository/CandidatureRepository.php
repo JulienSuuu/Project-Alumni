@@ -23,6 +23,8 @@ class CandidatureRepository extends Repository
         return $this->findByKey("token", $tokenAccess);
     }
 
+
+
     /**
      *
      * @throws Exception
@@ -31,6 +33,7 @@ class CandidatureRepository extends Repository
     protected function create(array $data): Entity
     {
         $etat = EtatCandidature::tryFrom($data['etat']) ?? EtatCandidature::ATTENTE;
+        $nonce = " ";
         $numetudiant = is_null($data["numetudiantcandidat"]) ? null : (int) $data["numetudiantcandidat"];
         return new CandidatureDTO(
             $data["nomcandidat"],
@@ -44,6 +47,7 @@ class CandidatureRepository extends Repository
             $data["token"],
             $data["diplomecandidat"],
             $data["parcourscandidat"],
+            $nonce,
             $etat,
             $data["id"]
         );
@@ -74,6 +78,9 @@ class CandidatureRepository extends Repository
             "diplomecandidat",
             "parcourscandidat",
             "etat",
+            "nonce",
+            "est_verifie",
+
         ];
     }
 
@@ -104,6 +111,8 @@ class CandidatureRepository extends Repository
             "token"=> $entity->tokenAccess,
             "diplomecandidat"=> $entity->diplome,
             "parcourscandidat"=> $entity->nomparcours,
+            "nonce"=>$entity->getNonce(),
+            "est_verifie"=>$entity->isEstVerifie(),
             "etat"=> $entity->getEtat()->value,
             ];
     }
@@ -114,5 +123,12 @@ class CandidatureRepository extends Repository
             "datecloturation"=> $entity->formatDateCloturation("Y-m-d"),
             "etat"=> $entity->getEtat()->value,
         ];
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function findByNonce(string $nonce) : Entity{
+        return $this->findByKey("nonce", $nonce);
     }
 }
