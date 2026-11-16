@@ -88,10 +88,10 @@ abstract class UtilisateurRepository extends JoinableRepository
             "prenom",
             "email",
             "motdepasse",
-            "nomusage",
             "numtelephone",
-            "emailsecondaire",
             "photoprofil",
+            "roleutilisateur",
+            "etatu",
             "nonce",
             "est_verifie",
         ];
@@ -140,6 +140,8 @@ abstract class UtilisateurRepository extends JoinableRepository
             "motdepasse" => $entity->getMotdepasse(),
             "numtelephone"=> $entity->getNumeroTelephone(),
             "photoprofil"=> $entity->getPhotoProfil(),
+            "roleutilisateur"=>$entity->getRole()->value,
+            "etatu"=> $entity->getEtat()->value,
             "nonce"=> $entity->getNonce(),
             "est_verifie"=> $entity->IsEstVerifie(),
         ];

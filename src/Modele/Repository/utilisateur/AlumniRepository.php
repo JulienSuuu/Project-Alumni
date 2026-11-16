@@ -116,7 +116,7 @@ class AlumniRepository extends UtilisateurRepository
             "dispotemoignage"=> $entity->isDispomentorat(),
             "dispojury"=> $entity->isDispojury(),
             "disporecrutement"=> $entity->isDisporecrutement(),
-            "datenaissance"=> $entity->getDatenaissance(),
+            "datenaissance"=> $entity->getDatenaissance()->format('Y-m-d'),
             "nomusage"=> $entity->getNomusage(),
             "emailsecondaire"=> $entity->getEmailSecondaire(),
         ];
