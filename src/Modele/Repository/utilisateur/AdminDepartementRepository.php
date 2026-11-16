@@ -21,6 +21,11 @@ class AdminDepartementRepository extends UtilisateurRepository
         return "admindep";
     }
 
+    protected function getChildPrimaryKeyName(): string
+    {
+        return "idadmindep";
+    }
+
     protected function getChildColumns(): array
     {
         return [

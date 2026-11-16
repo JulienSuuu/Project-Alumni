@@ -62,6 +62,11 @@ class AlumniRepository extends UtilisateurRepository
         return "p.id = c.idalumni";
     }
 
+    protected function getChildPrimaryKeyName(): string
+    {
+        return "idalumni";
+    }
+
     /**
      * @param Alumni $entity
      * @return array

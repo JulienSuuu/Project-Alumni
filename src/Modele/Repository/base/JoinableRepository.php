@@ -105,16 +105,19 @@ abstract class JoinableRepository extends Repository
             parent::update($entity);
 
             $rawMutableChildColumns = $this->getChildMutableColumns();
-            $setClauses = array_map(fn($col) => "{$col} = :{$col}", $rawMutableChildColumns);
-            $setRequest = implode(', ', $setClauses);
 
-            $sql = "UPDATE {$this->getChildEntityName()} SET $setRequest WHERE {$this->getPrimaryKeyName()} = :key";
-            $stmt = $pdo->prepare($sql);
+            if(!empty($rawMutableChildColumns)){
+                $setClauses = array_map(fn($col) => "{$col} = :{$col}", $rawMutableChildColumns);
+                $setRequest = implode(', ', $setClauses);
 
-            $stmt->execute(array_merge(
-                $this->formatMutableChildData($entity),
-                ["key" => $this->getEntityPrimaryKey($entity)]
-            ));
+                $sql = "UPDATE {$this->getChildEntityName()} SET $setRequest WHERE {$this->getChildPrimaryKeyName()} = :key";
+                $stmt = $pdo->prepare($sql);
+
+                $stmt->execute(array_merge(
+                    $this->formatMutableChildData($entity),
+                    ["key" => $this->getEntityPrimaryKey($entity)]
+                ));
+            }
 
             $pdo->commit();
 
@@ -142,6 +145,7 @@ abstract class JoinableRepository extends Repository
     }
 
     protected abstract function getChildEntityName(): string;
+    protected abstract function getChildPrimaryKeyName(): string;
     protected abstract function getChildColumns(): array;
     protected abstract function getChildMutableColumns(): array;
     protected abstract function getJoinCondition(): string;
