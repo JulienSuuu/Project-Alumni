@@ -30,6 +30,10 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
     private ?string $photoprofil;
 
+    private ?string $nonce;
+
+    private bool $est_verifie;
+
 
     function hasRole(Role $role): bool
     {return $this->role === $role;}
@@ -60,6 +64,7 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
         $this->numeroTelephone = $builder->getTelephone();
         $this->photoprofil = $builder->getPhotoprofil();
+        $this->nonce= $builder->
 	}
 
     public function getNom(): string
@@ -145,6 +150,10 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
     {
         $this->photoprofil = $photoprofil;
     }
+
+
+
+
 
     public function getInitiales(): string
     {

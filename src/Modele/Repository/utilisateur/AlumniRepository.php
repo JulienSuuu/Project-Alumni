@@ -121,8 +121,6 @@ class AlumniRepository extends UtilisateurRepository
             "datenaissance"=> $entity->getDatenaissance(),
             "nomusage"=> $entity->getNomusage(),
             "emailsecondaire"=> $entity->getEmailSecondaire(),
-            "nonce"=>$entity->getNonce(),
-            "est_verifie"=>$entity->isEstVerifie(),
         ];
     }
 

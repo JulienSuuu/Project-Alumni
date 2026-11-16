@@ -66,19 +66,6 @@ readonly class UtilisateurService
      */
     public function updateUtilisateur(Utilisateur $user) : void {
         $this->getRepositoryByRole($user->getRole())?->update($user);
-        if($user->getRole()==Role::Alumni && $user->getNonce()!=null){
-            MailerService::sendVerificationEmail($user);
-        }
-    }
-
-    public function verifierEmail(string $nonce): void {
-        if(empty($nonce)) throw new Exception();
-        $repo = $this->factory->getRepositoryByRole(Role::Alumni);
-        $objet = $repo->findByNonce($nonce);
-        if($objet == null) throw new Exception();
-        $objet->setEstVerifie(true);
-        $objet->setNonce(null);
-        $repo->update($objet);
     }
 
     /**

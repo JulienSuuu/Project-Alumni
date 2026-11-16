@@ -81,10 +81,6 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->setDateNaissance($details["Date de naissance"] ?? $this->dateNaissance);
         $this->setNomUsage($details["nom d'usage"] ?? $this->nomUsage);
         $this->setEmailSecondaire($details["Email secondaire"] ?? $this->emailSecondaire);
-        if($details["EmailSecondaire"]){
-            $this->nonce=VerificationEmail::createNonce();
-            $this->est_verifie=false;
-        }
         return $this;
     }
 
