@@ -4,6 +4,7 @@ namespace WebApp\Modele\DataObject\entity\utilisateur;
 
 use DateTime;
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Services\UtilisateurService;
@@ -22,6 +23,8 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
     private DateTime $dateNaissance;
     private ?string $nomUsage;
     private ?string $emailSecondaire;
+    private string $nonce;
+    private bool $est_verifie;
 
 
     public function __construct(BuilderAlumni $builder)
@@ -69,7 +72,10 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->setDateNaissance($details["Date de naissance"] ?? $this->dateNaissance);
         $this->setNomUsage($details["nom d'usage"] ?? $this->nomUsage);
         $this->setEmailSecondaire($details["Email secondaire"] ?? $this->emailSecondaire);
-
+        if($details["EmailSecondaire"]){
+            $this->nonce=VerificationEmail::createNonce();
+            $this->est_verifie=false;
+        }
         return $this;
     }
 
@@ -183,4 +189,26 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
     {
         return false;
     }
+
+    public function getNonce(): string
+    {
+        return $this->nonce;
+    }
+
+    public function setNonce(string $nonce): void
+    {
+        $this->nonce = $nonce;
+    }
+
+    public function isEstVerifie(): bool
+    {
+        return $this->est_verifie;
+    }
+
+    public function setEstVerifie(bool $est_verifie): void
+    {
+        $this->est_verifie = $est_verifie;
+    }
+
+
 }

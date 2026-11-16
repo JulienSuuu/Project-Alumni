@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\Repository\utilisateur;
 
+use Exception;
 use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
@@ -41,6 +42,13 @@ class AlumniRepository extends UtilisateurRepository
         return $row;
     }
 
+    /**
+     * @throws Exception
+     */
+    public function findByNonce(string $nonce) : Entity{
+        return $this->findByKey("nonce", $nonce);
+    }
+
 
     protected function getChildEntityName(): string
     {
@@ -49,7 +57,7 @@ class AlumniRepository extends UtilisateurRepository
 
     protected function getChildColumns(): array
     {
-        return ["idalumni", "numetudiant", "lienlinkedin", "statutactuel", "dispomentorat", "dispotemoignage", "dispojury", "disporecrutement", "datenaissance", "nomusage", "emailsecondaire"];
+        return ["idalumni", "numetudiant", "lienlinkedin", "statutactuel", "dispomentorat", "dispotemoignage", "dispojury", "disporecrutement", "datenaissance", "nomusage", "emailsecondaire", "nonce", "est_verifie"];
     }
 
     protected function getChildMutableColumns(): array
@@ -79,7 +87,9 @@ class AlumniRepository extends UtilisateurRepository
             "disporecrutement"=> $entity->isDisporecrutement(),
             "datenaissance"=> $entity->getDatenaissance(),
             "nomusage"=> $entity->getNomusage(),
-            "emailsecondaire"=> $entity->getEmailSecondaire()
+            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "nonce"=>$entity->getNonce(),
+            "est_verifie"=>$entity->isEstVerifie(),
         ];
     }
 
@@ -124,4 +134,5 @@ class AlumniRepository extends UtilisateurRepository
     {
         return $role === Role::Alumni;
     }
+
 }
