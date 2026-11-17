@@ -25,6 +25,10 @@ use WebApp\Services\base\MailerServiceInterface;
 use WebApp\Validator\FormValidator;
 use WebApp\Validator\Hydrator\FormHydrator;
 use function PHPUnit\Framework\isNull;
+use WebApp\Modele\DataObject\entity\AlumniParcours;
+use WebApp\Modele\Repository\AlumniParcoursRepository;
+use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
+use WebApp\Lib\MotDePasse;
 
 #[Service]
 class CandidatureService
@@ -33,9 +37,11 @@ class CandidatureService
     public function __construct(
         private CandidatureRepository $repository,
         private AlumniRepository $alumniRepository,
+        private AlumniParcoursRepository $alumniParcoursRepository,
         #[Inject(MailerService::class)] private MailerServiceInterface $mailer,
         private ParcoursService $parcoursService,
         private FormValidator $validator
+
     ){}
 
 
@@ -158,6 +164,90 @@ class CandidatureService
         $candidature->setNonce(null);
         $this->repository->update($candidature);
         return $candidature;
+    }
+
+    public function fusionnerDoublon(int $idCandidature): void
+    {
+        /** @var CandidatureDTO $candidature */
+        $candidature = $this->repository->findByPrimaryKey($idCandidature);
+        $existant = $this->trouverProfilExistant($candidature);
+
+        if ($existant === null || empty($existant['id'])) {
+            throw new DataNotFoundException("Aucun profil Alumni existant ne correspond à cette candidature pour la fusion.");
+        }
+
+        $idAlumni = (string)$existant['id'];
+        $annee = $candidature->anneeObtention->format('Y');
+
+        if (!empty($candidature->nomparcours)) {
+            $alumniParcours = new AlumniParcours($idAlumni, $candidature->nomparcours, $annee);
+            $this->alumniParcoursRepository->saveOrUpdate($alumniParcours);
+        }
+
+        $numEtudiant = $candidature->numEtudiant !== null ? (int)$candidature->numEtudiant : null;
+        $this->alumniRepository->completerProfilDepuisFusion($idAlumni, $candidature->email, $numEtudiant);
+
+        $candidature->setEtat(EtatCandidature::ACCEPTE);
+        $candidature->setDateCloturation(new DateTime('today'));
+        $this->repository->update($candidature);
+
+        $this->mailer->envoyerMailFusionDoublon(
+            $candidature->email,
+            $candidature->prenomCandidat,
+            (string)$candidature->diplome,
+            (string)$candidature->nomparcours
+        );
+    }
+
+    public function creerFicheDistincte(int $idCandidature): void
+    {
+        /** @var CandidatureDTO $candidature */
+        $candidature = $this->repository->findByPrimaryKey($idCandidature);
+
+        $motDePasseTemporaire = "Alumni" . random_int(1000, 9999) . "!aA";
+        $motDePasseHache = MotDePasse::genereMDP($motDePasseTemporaire);
+        $idNouvelAlumni = UuidGenerator::guidv4();
+        $numEtudiant = $candidature->numEtudiant !== null ? (int)$candidature->numEtudiant : null;
+
+        /** @var \WebApp\Modele\DataObject\entity\utilisateur\Alumni $nouvelAlumni */
+        $nouvelAlumni = (new BuilderAlumni())
+            ->setId($idNouvelAlumni)
+            ->setNom($candidature->nomCandidat)
+            ->setPrenom($candidature->prenomCandidat)
+            ->setEmail($candidature->email)
+            ->setMotdepasse($motDePasseHache)
+            ->setRole(Role::Alumni)
+            ->setEtatUtilisateur(EtatUtilisateur::INVITE)
+            ->setTelephone(null)
+            ->setPhotoprofil(null)
+            ->setNumEtudiant($numEtudiant)
+            ->setDateNaissance($candidature->dateNaissance)
+            ->setLienLinkedin(null)
+            ->setStatutActuel(null)
+            ->setNomUsage(null)
+            ->setEmailSecondaire(null)
+            ->build();
+
+        $this->alumniRepository->save($nouvelAlumni);
+
+        if (!empty($candidature->nomparcours)) {
+            $alumniParcours = new AlumniParcours(
+                $idNouvelAlumni,
+                $candidature->nomparcours,
+                $candidature->anneeObtention->format('Y')
+            );
+            $this->alumniParcoursRepository->saveOrUpdate($alumniParcours);
+        }
+
+        $candidature->setEtat(EtatCandidature::ACCEPTE);
+        $candidature->setDateCloturation(new DateTime('today'));
+        $this->repository->update($candidature);
+
+        $this->mailer->envoyerMailInvitationAlumni(
+            $candidature->email,
+            $candidature->prenomCandidat,
+            $motDePasseTemporaire
+        );
     }
 
 
