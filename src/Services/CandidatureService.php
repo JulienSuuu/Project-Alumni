@@ -128,22 +128,14 @@ class CandidatureService
 		$role = Role::Alumni;
 		$motDePasseClair = MotDePasse::genererMDPaleatoire();
 
-		$data = [
-			"parent_id" => "",
-			"nom" => $candidature->nomCandidat,
-			"prenom" => $candidature->prenomCandidat,
-			"email" => $candidature->email,
-			"motdepasse" => MotDePasse::genereMDP($motDePasseClair),
-			"roleutilisateur" => $role,
-			"etatu" => EtatUtilisateur::INVITE,
-			"est_verifie" => $candidature->isEstVerifie(),
-			"numtelephone" => "",
-			"photoprofil" => "",
-			"nonce" => ""
-		];
-
 		$alumni = (new BuilderAlumni())
-			->setData($data)
+			->setNom($candidature->nomCandidat)
+			->setPrenom($candidature->prenomCandidat)
+			->setEmail($candidature->email)
+			->setMotDePasse(MotDePasse::genereMDP($motDePasseClair))
+			->setRole($role)
+			->setEtatUtilisateur(EtatUtilisateur::INVITE)
+			->setEstVerifie($candidature->isEstVerifie())
 			->setNumEtudiant($candidature->numEtudiant)
 			->setDateNaissance($candidature->dateNaissance)
 			->build();
