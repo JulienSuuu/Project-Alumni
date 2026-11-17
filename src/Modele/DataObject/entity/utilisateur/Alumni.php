@@ -198,10 +198,13 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         }, $this->getAlumniParcours());
     }
 
-    function hasDepartement(string $departement): bool
+    function hasDepartement(string|array $departement): bool
     {
-        return array_any($this->getAlumniParcours(), fn($alumniParcours) => $alumniParcours->hasDepartement($departement));
+        if(is_string($departement)){
+            return in_array($departement, $this->getNamedDepartements());
+        }
 
+        return array_any($this->getNamedDepartements(), fn(string $d) => in_array($d, $departement, true));
     }
 
 

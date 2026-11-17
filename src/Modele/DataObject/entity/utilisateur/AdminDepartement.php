@@ -33,9 +33,12 @@ class AdminDepartement extends Utilisateur implements DepartementAwareInterface
     /**
      * @throws \Exception
      */
-    public function getDepartement(): Departement {
-        if($this->departement == null){
-            $this->departement = $this->departementInjector?->findByPrimaryKey($this->nomDepartement) ?? [];
+    public function getDepartement(): ?Departement {
+        if($this->departement == null && !empty($this->nomDepartement)) {
+            try {
+                $this->departement = $this->departementInjector?->findByPrimaryKey($this->nomDepartement) ?? [];
+            }catch (\Exception $e){
+            }
         }
         return $this->departement;
     }
@@ -44,8 +47,12 @@ class AdminDepartement extends Utilisateur implements DepartementAwareInterface
         return [$this->nomDepartement];
     }
 
-    function hasDepartement(string $departement): bool
+    function hasDepartement(string|array $departement): bool
     {
-        return $this->nomDepartement === $departement;
+        if(is_string($departement)){
+            return $this->nomDepartement === $departement;
+        };
+
+        return in_array($this->nomDepartement, $departement);
     }
 }
