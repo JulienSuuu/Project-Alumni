@@ -129,13 +129,17 @@ class CandidatureService
 		$motDePasseClair = MotDePasse::genererMDPaleatoire();
 
 		$data = [
+			"parent_id" => "",
 			"nom" => $candidature->nomCandidat,
 			"prenom" => $candidature->prenomCandidat,
 			"email" => $candidature->email,
 			"motdepasse" => MotDePasse::genereMDP($motDePasseClair),
-			"role" => $role,
+			"roleutilisateur" => $role,
 			"etatu" => EtatUtilisateur::INVITE,
-			"est_verifie" => $candidature->isEstVerifie()
+			"est_verifie" => $candidature->isEstVerifie(),
+			"numtelephone" => "",
+			"photoprofil" => "",
+			"nonce" => ""
 		];
 
 		$alumni = (new BuilderAlumni())
@@ -143,6 +147,8 @@ class CandidatureService
 			->setNumEtudiant($candidature->numEtudiant)
 			->setDateNaissance($candidature->dateNaissance)
 			->build();
+
+		$this->alumniRepository->save($alumni);
 
 		$this->mailer->sendCreateMail($alumni, $motDePasseClair);
 	}

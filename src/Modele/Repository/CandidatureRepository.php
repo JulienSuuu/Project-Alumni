@@ -181,7 +181,6 @@ class CandidatureRepository extends Repository
 		$stmt->bindValue(":id", $id, PDO::PARAM_INT);
 
 		$stmt->execute();
-
-		return $stmt->fetch(PDO::FETCH_ASSOC);
+		return $this->create($stmt->fetch(PDO::FETCH_ASSOC));
 	}
 }
