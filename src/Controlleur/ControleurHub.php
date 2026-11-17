@@ -72,9 +72,9 @@ class ControleurHub extends Controleur
             $role = $session['role'] ?? null;
             $id = $session['id'] ?? null;
             $profil = $this->utilisateurService->getRepositoryByRole($role)->findByPrimaryKey($id);
-            $this->afficherVue("profils/me.php", ['profil' => $profil, 'titre' => "Mon profil"]);
+            $this->afficherVue("utilisateur/profils/me.php", ['profil' => $profil, 'titre' => "Mon profil"]);
         }catch (\Exception $e){
-            Session::getInstance()->flash_error("une erreur est survenue lors de la recherhce de votre profil");
+            Session::getInstance()->flash_error("une erreur est survenue lors de la recherche de votre profil");
             $this->redirect("hub", "index");
         };
     }

@@ -10,6 +10,6 @@ interface DepartementAwareInterface
      * @return String[]
      */
     function getNamedDepartements() : array;
-    function hasDepartement(string $departement) : bool;
+    function hasDepartement(string|array $departement) : bool;
 
 }

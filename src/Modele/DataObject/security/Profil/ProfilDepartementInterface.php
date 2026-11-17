@@ -2,7 +2,9 @@
 
 namespace WebApp\Modele\DataObject\security\Profil;
 
-interface ProfilDepartementInterface extends ProfilInterface
+use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
+
+interface ProfilDepartementInterface extends ProfilInterface, DepartementAwareInterface
 {
-    function hasDepartement(array $departement) : bool;
+    function hasDepartement(array|string $departement) : bool;
 }

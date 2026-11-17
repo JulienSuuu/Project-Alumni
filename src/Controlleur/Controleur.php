@@ -3,16 +3,26 @@ namespace WebApp\Controlleur;
 
 use JetBrains\PhpStorm\NoReturn;
 use WebApp\Services\UrlService;
+use WebApp\Services\View;
 
 abstract class Controleur {
     abstract protected function getLayout(): string;
 
     protected function afficherVue(string $cheminVue, array $parametres = []): void
     {
-        extract($parametres);
-        $cheminCorpsVue = $cheminVue;
+        $dossierVues = __DIR__ . '/../vue';
+        $view = new View($dossierVues);
 
-        require __DIR__ . '/../vue/' . static::getLayout();
+        $parametres['view'] ??= $view;
+
+        $contenuCorps = $view->render($cheminVue, $parametres);
+
+        $parametres['contenuCorps'] = $contenuCorps;
+        $parametres['cheminCorpsVue'] = $cheminVue;
+
+        extract($parametres, EXTR_SKIP);
+
+        require $dossierVues . '/' . static::getLayout();
     }
 
     #[NoReturn]

@@ -12,8 +12,12 @@ readonly class ProfilDepartementDecorateur implements ProfilDepartementInterface
         private array $departements=[]
     ){}
 
-    public function hasDepartement(array $departement): bool
+    public function hasDepartement(array|string $departement): bool
     {
+        if(is_string($departement)){
+            return in_array($departement, $this->departements);
+        }
+
         return array_any($departement, fn(string $d) => in_array($d, $this->departements, true));
     }
 
@@ -23,5 +27,10 @@ readonly class ProfilDepartementDecorateur implements ProfilDepartementInterface
 
     public function hasRole(Role $role) : bool{
         return $this->profil->hasRole($role);
+    }
+
+    function getNamedDepartements(): array
+    {
+        return $this->departements;
     }
 }
