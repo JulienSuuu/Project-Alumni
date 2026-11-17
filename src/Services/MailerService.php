@@ -143,4 +143,44 @@ class MailerService implements MailerServiceInterface
 
         return $this->envoyer($utilisateur->getEmail(), $sujet, $message);
     }
+
+    public function envoyerMailFusionDoublon(string $destinataire, string $prenom, string $diplome, string $parcours): bool
+    {
+        $sujet = "Mise à jour de votre parcours Alumni IUT";
+        $urlConnexion = UrlService::baseUrl() . UrlService::generateUrl("authentification", "connexion");
+
+        $message = '
+    <div style="font-family: Arial, sans-serif; color: #202733; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #3182CE; margin-bottom: 20px;">Diplôme ajouté à votre profil Alumni</h2>
+        <p>Bonjour <strong>' . htmlspecialchars($prenom) . '</strong>,</p>
+        <p>Suite à l\'examen de votre demande, le diplôme <strong>' . htmlspecialchars(strtoupper($diplome) . ' ' . $parcours) . '</strong> a été rattaché à votre fiche Alumni existante.</p>
+        <p style="margin: 25px 0;">
+            <a href="' . htmlspecialchars($urlConnexion) . '" target="_blank" style="background-color: #3182CE; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold;">Accéder à mon compte</a>
+        </p>
+    </div>';
+
+        return $this->envoyer($destinataire, $sujet, $message);
+    }
+
+    public function envoyerMailInvitationAlumni(string $destinataire, string $prenom, string $motDePasseTemporaire): bool
+    {
+        $sujet = "Activation de votre compte Alumni IUT";
+        $urlConnexion = UrlService::baseUrl() . UrlService::generateUrl("authentification", "connexion");
+
+        $message = '
+    <div style="font-family: Arial, sans-serif; color: #202733; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #3182CE; margin-bottom: 20px;">Bienvenue sur le réseau Alumni IUT</h2>
+        <p>Bonjour <strong>' . htmlspecialchars($prenom) . '</strong>,</p>
+        <p>Votre candidature a été validée par le département. Votre compte Alumni a été créé avec les identifiants temporaires suivants :</p>
+        <p style="background-color: #F3F4F6; padding: 15px; border-radius: 6px;">
+            <strong>Identifiant :</strong> ' . htmlspecialchars($destinataire) . '<br>
+            <strong>Mot de passe temporaire :</strong> <code>' . htmlspecialchars($motDePasseTemporaire) . '</code>
+        </p>
+        <p style="margin: 25px 0;">
+            <a href="' . htmlspecialchars($urlConnexion) . '" target="_blank" style="background-color: #3182CE; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold;">Se connecter au portail</a>
+        </p>
+    </div>';
+
+        return $this->envoyer($destinataire, $sujet, $message);
+    }
 }

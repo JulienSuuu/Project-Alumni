@@ -26,14 +26,10 @@
 </head>
 <body>
 <main class="main-content section">
-    <div class="container is-max-desktop">
-        <div class="flash-fixed-container">
-            <?php require __DIR__ . "/flash.php"; ?>
-        </div>
-        <?php
-        require __DIR__ . "/{$cheminCorpsVue}";
-        ?>
+    <div class="flash-fixed-container">
+        <?php require __DIR__ . "/flash.php"; ?>
     </div>
+    <?php require __DIR__ . "/{$cheminCorpsVue}"; ?>
 </main>
 <footer class="footer footer-charte py-5 mt-auto">
     <div class="content has-text-centered is-size-7">

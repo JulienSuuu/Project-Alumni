@@ -32,7 +32,7 @@ class AlumniRepository extends UtilisateurRepository
      */
     public function findByNomPrenomDateNaissance(string $nom, string $prenom, string $dateNaissance): ?array
     {
-        $sql = "SELECT p.email, p.etatu FROM utilisateur p JOIN alumni c ON {$this->getJoinCondition()} WHERE p.nom = :nom AND p.prenom = :prenom AND c.datenaissance = :datenaissance";
+        $sql = "SELECT p.email, p.etatu FROM utilisateur p JOIN alumni c ON {$this->getJoinCondition()} WHERE LOWER(p.nom) = LOWER(:nom) AND LOWER(p.prenom) = LOWER(:prenom) AND c.datenaissance = :datenaissance";
 
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
@@ -142,5 +142,20 @@ class AlumniRepository extends UtilisateurRepository
     public function supports(Role $role): bool
     {
         return $role === Role::Alumni;
+    }
+
+    public function completerProfilDepuisFusion(string $idAlumni, string $emailCandidature, ?int $numEtudiant): void
+    {
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $sql = "UPDATE alumni 
+            SET emailsecondaire = COALESCE(NULLIF(emailsecondaire, ''), :emailSecondaire),
+                numetudiant = COALESCE(numetudiant, :numEtudiant)
+            WHERE idalumni = :idAlumni";
+
+        $statement = $pdo->prepare($sql);
+        $statement->bindValue(':emailSecondaire', $emailCandidature);
+        $statement->bindValue(':numEtudiant', $numEtudiant, $numEtudiant === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $statement->bindValue(':idAlumni', $idAlumni);
+        $statement->execute();
     }
 }

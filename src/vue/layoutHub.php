@@ -87,9 +87,7 @@ $emailUtilisateur = $sessionUser['mail'] ?? '';
     </nav>
 </header>
 <main class="main-content section">
-    <div class="container is-max-desktop">
-        <?php require __DIR__ . "/{$cheminCorpsVue}"; ?>
-    </div>
+    <?php require __DIR__ . "/{$cheminCorpsVue}"; ?>
 </main>
 <footer class="footer footer-charte py-5 mt-auto">
     <div class="content has-text-centered is-size-7">
