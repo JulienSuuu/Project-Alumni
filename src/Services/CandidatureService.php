@@ -14,6 +14,7 @@ use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
@@ -62,6 +63,7 @@ class CandidatureService
     public function envoyerMailEtSauvegarder(CandidatureDTO $candidature) : void {
         if(!$this->repository->save($candidature)) throw new Exception();
         $this->envoyerMailCandidature($candidature);
+        MailerService::sendVerificationEmail($candidature);
     }
 
 
@@ -98,7 +100,7 @@ class CandidatureService
     }
 
     public function envoyerMailCandidature(CandidatureDTO $candidature) : void {
-        $this->mailer->envoyerMailSuivieCandidature($candidature , $candidature->getParcours()->nomDepartement);
+        $this->mailer->envoyerMailSuivieCandidature($candidature , $this->parcoursService->getParcoursById($candidature->nomparcours)?->nomDepartement ?? "Inconnu");
     }
 
     public function envoyerMailRecuperation(CandidatureDTO $candidature) : void {
@@ -137,7 +139,9 @@ class CandidatureService
             null,
             $tokenAccess,
             diplome : $data->diplome,
-            nomparcours: $data->parcours
+            nomparcours: $data->parcours,
+            nonce: VerificationEmail::createNonce(),
+            est_verifie: false,
         );
     }
 
@@ -146,6 +150,16 @@ class CandidatureService
      */
     public function suivre(string $token) : CandidatureDTO {
         return $this->repository->findByTokenAccess($token);
+    }
+
+    public function verifierMail(string $nonce) : Entity {
+        if(empty($nonce)) throw new Exception();
+        $candidature = $this->repository->findByNonce($nonce);
+        if($candidature === null) throw new Exception();
+        $candidature->setEstVerifie(true);
+        $candidature->setNonce(null);
+        $this->repository->update($candidature);
+        return $candidature;
     }
 
 

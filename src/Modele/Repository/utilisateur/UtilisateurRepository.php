@@ -39,11 +39,19 @@ abstract class UtilisateurRepository extends JoinableRepository
 	}
 
     /**
-     * @return E
+     * <p>Cherche l'utilisateur selon son email</p>
+     * @return E l'utilisateur
      * @throws Exception
      */
     function findUtilisateurByEmail(string $email): Utilisateur{
         return $this->findByKey("email", $email, 'p');
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function findByNonce(string $nonce) : Entity{
+        return $this->findByKey("nonce", $nonce);
     }
 
     protected function getEntityName(): string
@@ -67,7 +75,9 @@ abstract class UtilisateurRepository extends JoinableRepository
             "numtelephone",
             "photoprofil",
             "roleutilisateur",
-            "etatu"
+            "etatu",
+            "nonce",
+            "est_verifie",
         ];
     }
 
@@ -78,10 +88,12 @@ abstract class UtilisateurRepository extends JoinableRepository
             "prenom",
             "email",
             "motdepasse",
-            "nomusage",
             "numtelephone",
-            "emailsecondaire",
-            "photoprofil"
+            "photoprofil",
+            "roleutilisateur",
+            "etatu",
+            "nonce",
+            "est_verifie",
         ];
     }
 
@@ -110,6 +122,8 @@ abstract class UtilisateurRepository extends JoinableRepository
             "photoprofil"=> $entity->getPhotoProfil(),
             "roleutilisateur"=>$entity->getRole()->value,
             "etatu"=> $entity->getEtat()->value,
+            "nonce"=> $entity->getNonce(),
+            "est_verifie"=> $entity->IsEstVerifie(),
         ];
     }
 
@@ -126,8 +140,17 @@ abstract class UtilisateurRepository extends JoinableRepository
             "motdepasse" => $entity->getMotdepasse(),
             "numtelephone"=> $entity->getNumeroTelephone(),
             "photoprofil"=> $entity->getPhotoProfil(),
+            "roleutilisateur"=>$entity->getRole()->value,
+            "etatu"=> $entity->getEtat()->value,
+            "nonce"=> $entity->getNonce(),
+            "est_verifie"=> $entity->IsEstVerifie(),
         ];
     }
 
+    /**
+     * <p>Vérifie que le repository supporte le rôle associé (AdminSystem, Alumni...)</p>
+     * @param Role $role
+     * @return bool
+     */
     abstract function supports(Role $role): bool;
 }

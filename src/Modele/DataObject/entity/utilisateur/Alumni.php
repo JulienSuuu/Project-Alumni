@@ -3,10 +3,11 @@
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
 use DateTime;
-use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Lib\VerificationEmail;
+use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
-use WebApp\Services\UtilisateurService;
+use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 
 class Alumni extends Utilisateur implements DepartementAwareInterface
 {
@@ -14,14 +15,21 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
     private ?int $numEtudiant;
     private ?string $lienLinkedin;
     private ?string $statutActuel;
-    private bool $dispoMentorat;
-    private bool $dispoTemoignage;
-    private bool $dispoJury;
-    private bool $dispoRecrutement;
+    private ?bool $dispoMentorat;
+    private ?bool $dispoTemoignage;
+    private ?bool $dispoJury;
+    private ?bool $dispoRecrutement;
 
     private DateTime $dateNaissance;
     private ?string $nomUsage;
     private ?string $emailSecondaire;
+
+    private ?AlumniParcoursInjectorInterface $injector;
+
+    /**
+     * @var AlumniParcours[]
+     */
+    private ?array $diplomes = null;
 
 
     public function __construct(BuilderAlumni $builder)
@@ -37,6 +45,8 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->dispoJury = $builder->isDispoJury();
         $this->dispoRecrutement = $builder->isDispoRecrutement();
         $this->emailSecondaire = $builder->getEmailSecondaire();
+
+        $this->injector = $builder->getAlumniParcoursInjector();
 
 
     }
@@ -69,7 +79,6 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->setDateNaissance($details["Date de naissance"] ?? $this->dateNaissance);
         $this->setNomUsage($details["nom d'usage"] ?? $this->nomUsage);
         $this->setEmailSecondaire($details["Email secondaire"] ?? $this->emailSecondaire);
-
         return $this;
     }
 
@@ -103,7 +112,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->statutActuel = $statutActuel;
     }
 
-    public function isDispoMentorat(): bool
+    public function isDispoMentorat(): ?bool
     {
         return $this->dispoMentorat;
     }
@@ -113,7 +122,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->dispoMentorat = $dispoMentorat;
     }
 
-    public function isDispoTemoignage(): bool
+    public function isDispoTemoignage(): ?bool
     {
         return $this->dispoTemoignage;
     }
@@ -123,7 +132,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->dispoTemoignage = $dispoTemoignage;
     }
 
-    public function isDispoJury(): bool
+    public function isDispoJury(): ?bool
     {
         return $this->dispoJury;
     }
@@ -133,7 +142,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->dispoJury = $dispoJury;
     }
 
-    public function isDispoRecrutement(): bool
+    public function isDispoRecrutement(): ?bool
     {
         return $this->dispoRecrutement;
     }
@@ -173,14 +182,28 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->emailSecondaire = $emailSecondaire;
     }
 
-    function getNamedDepartements(): array
-    {
-        return [];
+    /**
+     * @return AlumniParcours[]
+     */
+    function getAlumniParcours(): array {
+        if(is_null($this->diplomes)) $this->diplomes = $this->injector?->findForAlumni($this->id) ?? [];
+
+        return $this->diplomes;
     }
 
+    function getNamedDepartements(): array
+    {
+        return array_map(function($alumniParcours) {
+            return $alumniParcours->getParcours()->nomDepartement;
+        }, $this->getAlumniParcours());
+    }
 
     function hasDepartement(string $departement): bool
     {
-        return false;
+        return array_any($this->getAlumniParcours(), fn($alumniParcours) => $alumniParcours->hasDepartement($departement));
+
     }
+
+
+
 }

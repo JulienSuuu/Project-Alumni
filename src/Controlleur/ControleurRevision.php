@@ -2,6 +2,7 @@
 
 namespace WebApp\Controlleur;
 
+use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
@@ -16,7 +17,10 @@ use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Services\CandidatureService;
 use WebApp\Services\ParcoursService;
 
-class ControlleurRevision extends Controleur
+#[Controler]
+#[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+#[RequireStates([EtatUtilisateur::ACTIF])]
+class ControleurRevision extends Controleur
 {
 	private ControleurErreur $erreur;
 
@@ -30,12 +34,10 @@ class ControlleurRevision extends Controleur
 
 	protected function getLayout(): string
 	{
-		return 'layout.php';
+		return 'layoutHub.php';
 	}
 
 	#[GetMapping("/revision/candidatures")]
-	#[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
-	#[RequireStates([EtatUtilisateur::ACTIF])]
 	public function reviserCandidatures(): void
 	{
 		$pageActuelle = max(1, (int)($_GET['page'] ?? 1));

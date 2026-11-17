@@ -2,6 +2,8 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur\builder;
 use WebApp\Lib\UuidGenerator;
+use WebApp\Lib\VerificationEmail;
+use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
@@ -10,16 +12,18 @@ use WebApp\Modele\DataObject\enum\Role;
  * @template U of Utilisateur
  * @template B of BuilderUtilisateur
  */
-abstract class BuilderUtilisateur
+abstract class BuilderUtilisateur implements BuilderInterface
 {
-    private ?string $id;
-    private string $nom;
-    private string $prenom;
-    private string $email;
-    private string $motdepasse;
+    private ?string $id = null;
+    private ?string $nom = null;
+    private ?string $prenom = null;
+    private ?string $email = null;
+    private ?string $motdepasse = null;
 
-    private ?string $telephone;
-    private ?string $photoprofil;
+    private ?string $telephone = null;
+    private ?string $photoprofil = null;
+    private ?string $nonce  = null;
+    private bool $est_verifie = false;
 
     public function getId(): string
     {
@@ -43,7 +47,7 @@ abstract class BuilderUtilisateur
 
     public function getMotdepasse(): string
     {
-        return $this->motdepasse;
+        return $this->motdepasse ?? '';
     }
 
     public function getTelephone(): ?string
@@ -67,6 +71,18 @@ abstract class BuilderUtilisateur
     {
         return $this->etatUtilisateur;
     }
+
+    public function getNonce(): ?string
+    {
+        return $this->nonce;
+    }
+
+    public function isEstVerifie(): bool
+    {
+        return $this->est_verifie;
+    }
+
+
 
     private Role $role = Role::GUEST;
     private EtatUtilisateur $etatUtilisateur = EtatUtilisateur::ATTENTE;
@@ -124,12 +140,27 @@ abstract class BuilderUtilisateur
     public function setPhotoprofil(?string $photoprofil): BuilderUtilisateur
     {$this->photoprofil = $photoprofil;return $this->self();}
 
+    public function setNonce(?string $nonce): BuilderUtilisateur
+    {
+        $this->nonce = $nonce;return $this->self();
+    }
+
+    public function setEstVerifie(bool $est_verifie): BuilderUtilisateur
+    {
+        $this->est_verifie = $est_verifie;return $this->self();
+    }
+
+
+
     /**
      * @param Role|string $role
      * @return B
      */
     public function setRole(Role|string $role): BuilderUtilisateur
-    {$this->role = Role::tryFrom($role) ?? $role;return $this->self();}
+    {
+        $this->role = is_string($role) ? Role::tryFrom($role) : $role;
+
+        return $this->self();}
 
 
     /**
@@ -137,7 +168,7 @@ abstract class BuilderUtilisateur
      * @return B
      */
     public function setEtatUtilisateur(string|EtatUtilisateur $etatUtilisateur): BuilderUtilisateur
-    {$this->etatUtilisateur = EtatUtilisateur::tryFrom($etatUtilisateur) ?? $etatUtilisateur;return $this->self();}
+    {$this->etatUtilisateur = is_string($etatUtilisateur) ? EtatUtilisateur::tryFrom($etatUtilisateur) : $etatUtilisateur;return $this->self();}
 
 
     /**
@@ -154,7 +185,9 @@ abstract class BuilderUtilisateur
             ->setRole($data["roleutilisateur"])
             ->setEtatUtilisateur($data["etatu"])
             ->setTelephone($data["numtelephone"])
-            ->setPhotoprofil($data["photoprofil"]);
+            ->setPhotoprofil($data["photoprofil"])
+            ->setNonce($data["nonce"])
+            ->setEstVerifie((bool) $data["est_verifie"]);
     }
 
 
