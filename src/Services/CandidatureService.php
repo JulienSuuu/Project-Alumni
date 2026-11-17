@@ -105,12 +105,14 @@ class CandidatureService
 
     }
 
+	//Permet de gerer l'état d'une candidature
 	public function gererDemande(int|string $idCandidature, EtatCandidature $etat) : void {
 		$candidature = $this->repository->findByPrimaryKey($idCandidature);
 		$candidature->setEtat($etat);
 		$this->repository->update($candidature);
 	}
 
+	//Permet de gérer l'état de plusieurs candidatures en même temps
 	public function gererDemandeGroupe(array $ids, EtatCandidature $etat) : void {
 		foreach ($ids as $id) {
     		$this->gererDemande($id, $etat);
