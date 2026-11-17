@@ -12,12 +12,15 @@ use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
+use WebApp\Lib\MotDePasse;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\CandidatureFormDto;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Modele\Repository\utilisateur\AlumniRepository;
@@ -114,16 +117,39 @@ class CandidatureService
 
     }
 
+	//Permet de gerer l'état d'une candidature
 	public function gererDemande(int|string $idCandidature, EtatCandidature $etat) : void {
 		$candidature = $this->repository->findByPrimaryKey($idCandidature);
 		$candidature->setEtat($etat);
 		$this->repository->update($candidature);
 	}
 
+	//Permet de gérer l'état de plusieurs candidatures en même temps
 	public function gererDemandeGroupe(array $ids, EtatCandidature $etat) : void {
 		foreach ($ids as $id) {
     		$this->gererDemande($id, $etat);
 		}
+	}
+
+	public function gererCreationAlumni(CandidatureDTO $candidature) : void {
+		$role = Role::Alumni;
+		$motDePasseClair = MotDePasse::genererMDPaleatoire();
+
+		$alumni = (new BuilderAlumni())
+			->setNom($candidature->nomCandidat)
+			->setPrenom($candidature->prenomCandidat)
+			->setEmail($candidature->email)
+			->setMotDePasse(MotDePasse::genereMDP($motDePasseClair))
+			->setRole($role)
+			->setEtatUtilisateur(EtatUtilisateur::INVITE)
+			->setEstVerifie($candidature->isEstVerifie())
+			->setNumEtudiant($candidature->numEtudiant)
+			->setDateNaissance($candidature->dateNaissance)
+			->build();
+
+		$this->alumniRepository->save($alumni);
+
+		$this->mailer->sendCreateMail($alumni, $motDePasseClair);
 	}
 
     /**

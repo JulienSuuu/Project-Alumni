@@ -3,9 +3,11 @@
 namespace WebApp\Modele\Repository;
 
 use Exception;
+use PDO;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
+use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
@@ -135,4 +137,50 @@ class CandidatureRepository extends Repository
     public function findByNonce(string $nonce) : Entity{
         return $this->findByKey("nonce", $nonce);
     }
+
+	public function getTotalCandidatures(): int
+	{
+		$pdo = ConnexionBaseDeDonnees::getPdo();
+		$stmt = $pdo->query("SELECT COUNT(*) FROM candidature");
+		return (int) $stmt->fetchColumn();
+	}
+
+	/**
+	 * @param int $page
+	 * @param int $parPage
+	 * @return array
+	 */
+	public function getPage(int $page, int $parPage = 10): array
+	{
+		$offset = ($page - 1) * $parPage;
+
+		$pdo = ConnexionBaseDeDonnees::getPdo();
+
+		$sql = "SELECT * FROM candidature LIMIT :parPage OFFSET :offset";
+		$stmt = $pdo->prepare($sql);
+
+		$stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
+		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+		$stmt->execute();
+
+		$candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$result = [];
+
+		foreach ($candidatures as $candidature) {
+			$result[] = $this->create($candidature);
+		}
+		return $result;
+	}
+
+	public function getCandidatureById(int|string $id): CandidatureDTO{
+		$pdo = ConnexionBaseDeDonnees::getPdo();
+		$sql = "SELECT * FROM candidature WHERE id = :id";
+		$stmt = $pdo->prepare($sql);
+
+		$stmt->bindValue(":id", $id, PDO::PARAM_INT);
+
+		$stmt->execute();
+		return $this->create($stmt->fetch(PDO::FETCH_ASSOC));
+	}
 }
