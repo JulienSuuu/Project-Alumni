@@ -5,36 +5,34 @@ namespace WebApp\Services;
 use DateTime;
 use Exception;
 use Random\RandomException;
-use WebApp\Attributes\component\Hydrator;
 use WebApp\Attributes\component\Service;
 use WebApp\Attributes\Inject;
 use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
+use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\MotDePasse;
 use WebApp\Lib\UuidGenerator;
-use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Lib\VerificationEmail;
+use WebApp\Modele\DataObject\entity\AlumniParcours;
+use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\CandidatureFormDto;
+use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Modele\Repository\utilisateur\AlumniRepository;
 use WebApp\Services\base\MailerServiceInterface;
 use WebApp\Validator\FormValidator;
-use WebApp\Validator\Hydrator\FormHydrator;
-use WebApp\Modele\DataObject\entity\AlumniParcours;
-use WebApp\Modele\Repository\AlumniParcoursRepository;
-use WebApp\Exceptions\DataNotFoundException;
 
 #[Service]
 class CandidatureService
 {
-
     public function __construct(
         private CandidatureRepository $repository,
         private AlumniRepository $alumniRepository,
@@ -42,9 +40,7 @@ class CandidatureService
         #[Inject(MailerService::class)] private MailerServiceInterface $mailer,
         private ParcoursService $parcoursService,
         private FormValidator $validator
-
-    ){}
-
+    ) {}
 
     /**
      * @throws CandidatureException|RandomException
@@ -52,40 +48,35 @@ class CandidatureService
      * @throws DoubleInscriptionException
      * @throws Exception
      */
-    public function traiterValidationCandidature(CandidatureFormDto $dto) : CandidatureDTO {
-
+    public function traiterValidationCandidature(CandidatureFormDto $dto): CandidatureDTO
+    {
         $this->validerDonneesCandidature($dto);
-
         $candidature = $this->creerCandidature($dto);
-
         $this->verifierDoublon($candidature);
 
         return $candidature;
     }
 
-
     /**
      * @throws Exception
      */
-    public function envoyerMailEtSauvegarder(CandidatureDTO $candidature) : void {
-        if(!$this->repository->save($candidature)) throw new Exception();
+    public function envoyerMailEtSauvegarder(CandidatureDTO $candidature): void
+    {
+        if (!$this->repository->save($candidature)) {
+            throw new Exception("Erreur lors de la sauvegarde de la candidature.");
+        }
         $this->envoyerMailCandidature($candidature);
         MailerService::sendVerificationEmail($candidature);
     }
-
 
     /**
      * @throws DoubleInscriptionException
      * @throws SuspensionException
      * @throws ArchiveException
      */
-    public function verifierDoublon(CandidatureDTO $candidature): void {
-        $existant = $this->alumniRepository
-            ->findByNomPrenomDateNaissance(
-                $candidature->nomCandidat,
-                $candidature->prenomCandidat,
-                $candidature->dateNaissance->format("Y-m-d")
-            );
+    public function verifierDoublon(CandidatureDTO $candidature): void
+    {
+        $existant = $this->trouverProfilExistant($candidature);
 
         if ($existant === null) {
             return;
@@ -95,8 +86,8 @@ class CandidatureService
 
         match ($etat) {
             EtatUtilisateur::SUSPENDU->value => throw new SuspensionException("Votre compte est suspendu, vous ne pouvez pas créer de candidature"),
-            EtatUtilisateur::ARCHIVE->value => throw new ArchiveException("Votre compte est archivé, veuillez à faire une demande de récupération de compte"),
-            default=> null
+            EtatUtilisateur::ARCHIVE->value => throw new ArchiveException("Votre compte est archivé, veuillez faire une demande de récupération de compte"),
+            default => null
         };
 
         if (strcasecmp($existant["email"], $candidature->email) === 0) {
@@ -106,89 +97,6 @@ class CandidatureService
         $candidature->setEtat(EtatCandidature::Doublon);
     }
 
-    public function envoyerMailCandidature(CandidatureDTO $candidature) : void {
-        $this->mailer->envoyerMailSuivieCandidature($candidature , $this->parcoursService->getParcoursById($candidature->nomparcours)?->nomDepartement ?? "Inconnu");
-    }
-
-    public function envoyerMailRecuperation(CandidatureDTO $candidature) : void {
-
-    }
-
-	//Permet de gerer l'état d'une candidature
-	public function gererDemande(int|string $idCandidature, EtatCandidature $etat) : void {
-		$candidature = $this->repository->findByPrimaryKey($idCandidature);
-		$candidature->setEtat($etat);
-		$this->repository->update($candidature);
-	}
-
-	//Permet de gérer l'état de plusieurs candidatures en même temps
-	public function gererDemandeGroupe(array $ids, EtatCandidature $etat) : void {
-		foreach ($ids as $id) {
-    		$this->gererDemande($id, $etat);
-		}
-	}
-
-	public function gererCreationAlumni(CandidatureDTO $candidature) : void {
-		$role = Role::Alumni;
-		$motDePasseClair = MotDePasse::genererMDPaleatoire();
-
-		$alumni = (new BuilderAlumni())
-			->setNom($candidature->nomCandidat)
-			->setPrenom($candidature->prenomCandidat)
-			->setEmail($candidature->email)
-			->setMotDePasse(MotDePasse::genereMDP($motDePasseClair))
-			->setRole($role)
-			->setEtatUtilisateur(EtatUtilisateur::INVITE)
-			->setEstVerifie($candidature->isEstVerifie())
-			->setNumEtudiant($candidature->numEtudiant)
-			->setDateNaissance($candidature->dateNaissance)
-			->build();
-
-		$this->alumniRepository->save($alumni);
-
-		$this->mailer->sendCreateMail($alumni, $motDePasseClair);
-	}
-
-    /**
-     * @throws RandomException
-     */
-    private function creerCandidature(CandidatureFormDto $data) : CandidatureDTO {
-        $tokenAccess = UuidGenerator::guidv4();
-        $dateDepot = date("Y-m-d");
-
-        return new CandidatureDTO(
-            $data->nom,
-            $data->prenom,
-            $data->email,
-            $data->dateNaissance,
-            $data->numEtudiant,
-            $data->anneeObtention,
-            $dateDepot,
-            null,
-            $tokenAccess,
-            diplome : $data->diplome,
-            nomparcours: $data->parcours,
-            nonce: VerificationEmail::createNonce(),
-            est_verifie: false,
-        );
-    }
-
-    /**
-     * @throws \Exception
-     */
-    public function suivre(string $token) : CandidatureDTO {
-        return $this->repository->findByTokenAccess($token);
-    }
-
-    public function verifierMail(string $nonce) : Entity {
-        if(empty($nonce)) throw new Exception();
-        $candidature = $this->repository->findByNonce($nonce);
-        if($candidature === null) throw new Exception();
-        $candidature->setEstVerifie(true);
-        $candidature->setNonce(null);
-        $this->repository->update($candidature);
-        return $candidature;
-    }
     public function trouverProfilExistant(CandidatureDTO $candidature): ?array
     {
         return $this->alumniRepository->findByNomPrenomDateNaissance(
@@ -196,6 +104,56 @@ class CandidatureService
             $candidature->prenomCandidat,
             $candidature->dateNaissance->format("Y-m-d")
         );
+    }
+
+    public function envoyerMailCandidature(CandidatureDTO $candidature): void
+    {
+        $this->mailer->envoyerMailSuivieCandidature(
+            $candidature,
+            $this->parcoursService->getParcoursById($candidature->nomparcours)?->nomDepartement ?? "Inconnu"
+        );
+    }
+
+    public function envoyerMailRecuperation(CandidatureDTO $candidature): void
+    {
+    }
+
+    public function gererDemande(int|string $idCandidature, EtatCandidature $etat): void
+    {
+        $candidature = $this->repository->findByPrimaryKey($idCandidature);
+        $candidature->setEtat($etat);
+        $this->repository->update($candidature);
+    }
+
+    public function gererDemandeGroupe(array $ids, EtatCandidature $etat): void
+    {
+        foreach ($ids as $id) {
+            $this->gererDemande($id, $etat);
+        }
+    }
+
+    public function gererCreationAlumni(CandidatureDTO $candidature, ?string $motDePasseClair = null): Alumni
+    {
+        $role = Role::Alumni;
+        $motDePasseClair ??= MotDePasse::genererMDPaleatoire();
+        $numEtudiant = $candidature->numEtudiant !== null ? (int)$candidature->numEtudiant : null;
+
+        /** @var Alumni $alumni */
+        $alumni = (new BuilderAlumni())
+            ->setNom($candidature->nomCandidat)
+            ->setPrenom($candidature->prenomCandidat)
+            ->setEmail($candidature->email)
+            ->setMotdepasse(MotDePasse::genereMDP($motDePasseClair))
+            ->setRole($role)
+            ->setEtatUtilisateur(EtatUtilisateur::INVITE)
+            ->setEstVerifie($candidature->isEstVerifie())
+            ->setNumEtudiant($numEtudiant)
+            ->setDateNaissance($candidature->dateNaissance)
+            ->build();
+
+        $this->alumniRepository->save($alumni);
+
+        return $alumni;
     }
 
     public function fusionnerDoublon(int $idCandidature): void
@@ -236,35 +194,12 @@ class CandidatureService
         /** @var CandidatureDTO $candidature */
         $candidature = $this->repository->findByPrimaryKey($idCandidature);
 
-        $motDePasseTemporaire = "Alumni" . random_int(1000, 9999) . "!aA";
-        $motDePasseHache = MotDePasse::genereMDP($motDePasseTemporaire);
-        $idNouvelAlumni = UuidGenerator::guidv4();
-        $numEtudiant = $candidature->numEtudiant !== null ? (int)$candidature->numEtudiant : null;
-
-        /** @var \WebApp\Modele\DataObject\entity\utilisateur\Alumni $nouvelAlumni */
-        $nouvelAlumni = (new BuilderAlumni())
-            ->setId($idNouvelAlumni)
-            ->setNom($candidature->nomCandidat)
-            ->setPrenom($candidature->prenomCandidat)
-            ->setEmail($candidature->email)
-            ->setMotdepasse($motDePasseHache)
-            ->setRole(Role::Alumni)
-            ->setEtatUtilisateur(EtatUtilisateur::INVITE)
-            ->setTelephone(null)
-            ->setPhotoprofil(null)
-            ->setNumEtudiant($numEtudiant)
-            ->setDateNaissance($candidature->dateNaissance)
-            ->setLienLinkedin(null)
-            ->setStatutActuel(null)
-            ->setNomUsage(null)
-            ->setEmailSecondaire(null)
-            ->build();
-
-        $this->alumniRepository->save($nouvelAlumni);
+        $motDePasseTemporaire = MotDePasse::genererMDPaleatoire();
+        $nouvelAlumni = $this->gererCreationAlumni($candidature, $motDePasseTemporaire);
 
         if (!empty($candidature->nomparcours)) {
             $alumniParcours = new AlumniParcours(
-                $idNouvelAlumni,
+                $nouvelAlumni->id,
                 $candidature->nomparcours,
                 $candidature->anneeObtention->format('Y')
             );
@@ -275,13 +210,57 @@ class CandidatureService
         $candidature->setDateCloturation(new DateTime('today'));
         $this->repository->update($candidature);
 
-        $this->mailer->envoyerMailInvitationAlumni(
-            $candidature->email,
-            $candidature->prenomCandidat,
-            $motDePasseTemporaire
+        $this->mailer->sendCreateMail($nouvelAlumni, $motDePasseTemporaire);
+    }
+
+    /**
+     * @throws RandomException
+     */
+    private function creerCandidature(CandidatureFormDto $data): CandidatureDTO
+    {
+        $tokenAccess = UuidGenerator::guidv4();
+        $dateDepot = date("Y-m-d");
+
+        return new CandidatureDTO(
+            $data->nom,
+            $data->prenom,
+            $data->email,
+            $data->dateNaissance,
+            $data->numEtudiant,
+            $data->anneeObtention,
+            $dateDepot,
+            null,
+            $tokenAccess,
+            diplome: $data->diplome,
+            nomparcours: $data->parcours,
+            nonce: VerificationEmail::createNonce(),
+            est_verifie: false,
         );
     }
 
+    /**
+     * @throws Exception
+     */
+    public function suivre(string $token): CandidatureDTO
+    {
+        return $this->repository->findByTokenAccess($token);
+    }
+
+    public function verifierMail(string $nonce): Entity
+    {
+        if (empty($nonce)) {
+            throw new Exception();
+        }
+        $candidature = $this->repository->findByNonce($nonce);
+        if ($candidature === null) {
+            throw new Exception();
+        }
+        $candidature->setEstVerifie(true);
+        $candidature->setNonce(null);
+        $this->repository->update($candidature);
+
+        return $candidature;
+    }
 
     /**
      * @throws CandidatureException
@@ -304,7 +283,7 @@ class CandidatureService
             }
         }
 
-        if(!empty($erreurs)){
+        if (!empty($erreurs)) {
             throw new CandidatureException($erreurs);
         }
     }
