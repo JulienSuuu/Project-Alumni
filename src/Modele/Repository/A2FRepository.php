@@ -8,15 +8,13 @@ use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
- * Repository portant sur la table a2f_tokens (facteur à double authentification)
  * @template-extends Repository<A2FDto>*/
 #[\WebApp\Attributes\component\Repository]
 class A2FRepository extends Repository
 {
     /**
-     * <p>Cherche l'a2f selon l'id de l'utilisateur et le cookie de son navigateur</p>
-     * @param string $utilisateurId l'utilisateur
-     * @param string $appareil le token enregistré dans le cookie
+     * @param string $utilisateurId
+     * @param string $appareil
      * @return A2FDto
      * @throws \Exception
      */

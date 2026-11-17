@@ -31,7 +31,6 @@ class ServiceLoader
     }
 
     /**
-     * Récupère l'instance stocké ou généré par reflection
      * @throws \ReflectionException
      * @throws \Exception
      */
@@ -57,12 +56,6 @@ class ServiceLoader
         return $instance;
     }
 
-    /**
-     * Méthode de dernier recours si {@see Inject} n'est pas spécifié renvois la classe la plus prioritaire
-     * @param string $interfaceName
-     * @return string
-     * @throws \ReflectionException
-     */
     private function resolveInterfaceToConcrete(string $interfaceName): string
     {
         /**
@@ -74,7 +67,6 @@ class ServiceLoader
     }
 
     /**
-     * Instancie par réflection une classe et injecte ses dépendances par récursion
      * @param string $className
      * @return object
      * @throws \ReflectionException
@@ -126,7 +118,6 @@ class ServiceLoader
     }
 
     /**
-     * Instancie un tableau d'une interface avec les dépendances injecté par récursion
      * @throws Exception
      */
     private function resolveCollection(ReflectionParameter $parameter, string $className): array {

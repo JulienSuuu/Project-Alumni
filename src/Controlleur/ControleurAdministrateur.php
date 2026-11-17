@@ -53,33 +53,13 @@ class ControleurAdministrateur extends Controleur
     public function suspendre(): void
     {
         $id = $_GET["id"] ?? '';
-        $this->updateState($id, EtatUtilisateur::SUSPENDU);
-        $this->redirect("admin", "utilisateurs");
-    }
-
-    private function updateState(string $id, EtatUtilisateur $etat): void{
         if (!empty($id)) {
             try {
-                $utilisateur = $this->utilisateurService->getUtilisateurById($id);
-                if ($utilisateur->getEtat() !== EtatUtilisateur::INVITE) {
-                    $this->authRepository->updateState($id, $etat);
-                    Session::getInstance()->flash_success("le compte #$id a été $etat->value");
-                }else {
-                    Session::getInstance()->flash_warning("Le compte est en invité impossible de le modifier pour l'instant.");
-                }
-            }catch (DataNotFoundException $exception) {
-                Session::getInstance()->flash_error("Le compte #$id n'existe pas.");
+                $this->authRepository->updateState($id, EtatUtilisateur::SUSPENDU);
             } catch (\Exception $exception) {
-                Session::getInstance()->flash_error("Erreur interne");
             }
         }
-    }
-
-    #[GetMapping("/administrateur/utilisateur/archiver")]
-    public function archiver(): void {
-        $id = $_GET["id"] ?? '';
-        $this->updateState($id, EtatUtilisateur::ARCHIVE);
-        $this->redirect("admin", "utilisateurs");
+        $this->redirect("hub", "utilisateurs/profil", ["id" => $id]);
     }
 
     #[GetMapping("/administrateur/utilisateur/reactiver")]
@@ -89,14 +69,13 @@ class ControleurAdministrateur extends Controleur
         if (!empty($id)) {
             try {
                 $this->authRepository->updateState($id, EtatUtilisateur::ACTIF);
-                Session::getInstance()->flash_success("Le compte #$id a été réactivé.");
             } catch (\Exception $exception) {
             }
         }
-        $this->redirect("admin", "utilisateurs");
+        $this->redirect("hub", "utilisateurs/profil", ["id" => $id]);
     }
 
-    #[GetMapping("/admin/utilisateurs")]
+    #[GetMapping("/hub/utilisateurs")]
     public function gestionUtilisateur(): void
     {
         $pageActuelle = max(1, (int) ($_GET['page'] ?? 1));
@@ -109,7 +88,7 @@ class ControleurAdministrateur extends Controleur
             $totalUtilisateurs = $this->utilisateurRepository->getTotalUtilisateurs();
             $totalPages = (int) ceil($totalUtilisateurs / $parPage);
 
-            self::afficherVue('utilisateur/liste.php', [
+            self::afficherVue('Administrateur/gestionUtilisateur.php', [
                 'titre' => 'Liste des utilisateurs',
                 'utilisateurs' => $utilisateurs,
                 'pageActuelle' => $pageActuelle,

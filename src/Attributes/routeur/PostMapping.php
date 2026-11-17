@@ -2,9 +2,6 @@
 
 namespace WebApp\Attributes\routeur;
 
-/**
- * Attribut représentant une route https/https POST
- */
 #[\Attribute(\Attribute::TARGET_METHOD)]
 class PostMapping extends RouteMapping
 {

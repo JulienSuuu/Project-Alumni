@@ -2,29 +2,17 @@
 
 namespace WebApp\Modele\Repository\utilisateur;
 
-use Exception;
 use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
-/**
- * Repository portant sur l'association Utilisateur et Alumni (héritage)
- * @template-extends UtilisateurRepository<Alumni>
- */
 #[Repository]
 class AlumniRepository extends UtilisateurRepository
 {
-    /**
-     * @param AlumniParcoursRepository $alumniParcoursRepository le repository à injecter à l'alumni pour le lazy loading
-     */
-    public function __construct(AlumniParcoursRepository $alumniParcoursRepository)
-    {}
 
     /**
-     * <p>Récupère les données ou null pour vérifier si un alumni existe déjà</p>
      * @param string $nom
      * @param string $prenom
      * @param string $dateNaissance
@@ -54,16 +42,9 @@ class AlumniRepository extends UtilisateurRepository
     }
 
 
-
-
     protected function getChildEntityName(): string
     {
         return "alumni";
-    }
-
-    protected function getChildPrimaryKeyName(): string
-    {
-        return "idalumni";
     }
 
     protected function getChildColumns(): array
@@ -81,6 +62,11 @@ class AlumniRepository extends UtilisateurRepository
         return "p.id = c.idalumni";
     }
 
+    protected function getChildPrimaryKeyName(): string
+    {
+        return "idalumni";
+    }
+
     /**
      * @param Alumni $entity
      * @return array
@@ -93,12 +79,12 @@ class AlumniRepository extends UtilisateurRepository
             "lienlinkedin" => $entity->getLienlinkedin(),
             "statutactuel" => $entity->getStatutActuel(),
             "dispomentorat"=> $entity->isDispomentorat(),
-            "dispotemoignage"=> $entity->isDispotemoignage(),
-            "dispojury" => $entity->isDispojury(),
-            "disporecrutement" => $entity->isDisporecrutement(),
-            "datenaissance"=> $entity->getDatenaissance()->format("Y-m-d"),
+            "dispotemoignage"=> $entity->isDispoTemoignage(),
+            "dispojury"=> $entity->isDispojury(),
+            "disporecrutement"=> $entity->isDisporecrutement(),
+            "datenaissance"=> $entity->getDatenaissance()->format('Y-m-d'),
             "nomusage"=> $entity->getNomusage(),
-            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "emailsecondaire"=> $entity->getEmailSecondaire()
         ];
     }
 
@@ -113,18 +99,18 @@ class AlumniRepository extends UtilisateurRepository
             "lienlinkedin" => $entity->getLienlinkedin(),
             "statutactuel" => $entity->getStatutActuel(),
             "dispomentorat"=> $entity->isDispomentorat(),
-            "dispotemoignage"=> $entity->isDispomentorat(),
+            "dispotemoignage"=> $entity->isDispoTemoignage(),
             "dispojury"=> $entity->isDispojury(),
             "disporecrutement"=> $entity->isDisporecrutement(),
             "datenaissance"=> $entity->getDatenaissance()->format('Y-m-d'),
             "nomusage"=> $entity->getNomusage(),
-            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "emailsecondaire"=> $entity->getEmailSecondaire()
         ];
     }
 
     protected function create(array $data): Entity
     {
-        return (new BuilderAlumni())
+        return new BuilderAlumni()
             ->setData($data)
             ->setNumEtudiant( $data["numetudiant"] ?? null)
             ->setLienlinkedin($data["lienlinkedin"])

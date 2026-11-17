@@ -8,6 +8,6 @@ enum EtatUtilisateur : string
     case INVITE = "invité";
     case ACTIF = "actif";
     case INACTIF = "inactif";
-    case ARCHIVE = "archivé";
+    case ARCHIVE = "archive";
     case SUSPENDU = "suspendu";
 }

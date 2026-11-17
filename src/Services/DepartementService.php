@@ -18,26 +18,17 @@ class DepartementService
     public function __construct(private DepartementRepository $repository)
     {}
 
-
-    private function generateDepartements(){
-        if($this->departements === null){
+    public function getDepartements(): array {
+        if (is_null($this->departements)) {
             $this->departements = $this->repository->findAll();
         }
 
-        return $this->departements;
-    }
-
-    public function getDepartements(): array {
         $resultat = [];
-        foreach ($this->generateDepartements() as $departement) {
+        foreach ($this->departements as $departement) {
             $resultat[$departement->nomDepartement] = "{$departement->description}";
         }
 
         return $resultat;
-    }
-
-    public function getAllDepartements(): array {
-        return $this->generateDepartements();
     }
 
 

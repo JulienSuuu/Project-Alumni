@@ -4,7 +4,6 @@ namespace WebApp\Services;
 
 use http\Params;
 use WebApp\Attributes\component\Service;
-use WebApp\Lib\ConfigParser;
 
 #[Service]
 class UrlService
@@ -12,14 +11,25 @@ class UrlService
     private static  ?UrlService $instance = null;
     private bool $canAccessWithUri;
     private bool $routeSecurity;
-    private ?string $baseUrl;
+    private string $baseUrl;
 
 
     private function __construct(){
+        $file = parse_ini_file(__DIR__ ."/../Configuration/key.ini", true, INI_SCANNER_RAW);
 
-        $this->canAccessWithUri = ConfigParser::getInstance()->getCanAccessWithUri() ?? false;
-        $this->routeSecurity = ConfigParser::getInstance()->getSecurity() ?? true;
-        $this->baseUrl = ConfigParser::getInstance()->getBaseUrl();
+
+        if(isset($file["canAccessWithUri"])){
+            $this->canAccessWithUri = $file["canAccessWithUri"] === "true";
+        }else $this->canAccessWithUri = false;
+
+
+        if(isset($file["routeSecurity"])){
+            $this->routeSecurity = $file["routeSecurity"] === "true";
+        }else $this->routeSecurity = true;
+
+        if(isset($file["baseUrl"])){
+            $this->baseUrl = $file["baseUrl"];
+        }else $this->baseUrl = "";
     }
 
 
