@@ -3,6 +3,7 @@
 namespace WebApp\Modele\Repository;
 
 use Exception;
+use PDO;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
@@ -144,7 +145,12 @@ class CandidatureRepository extends Repository
 		$stmt->execute();
 
 		$candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$result = [];
 
-		return $this->create($candidatures);
+		foreach ($candidatures as $candidature) {
+			$result[] = $this->create($candidature);
+		}
+		return $result;
 	}
+
 }
