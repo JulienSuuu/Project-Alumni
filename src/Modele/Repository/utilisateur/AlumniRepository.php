@@ -10,6 +10,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
+use PDO;
 /**
  * Repository portant sur l'association Utilisateur et Alumni (héritage)
  * @template-extends UtilisateurRepository<Alumni>

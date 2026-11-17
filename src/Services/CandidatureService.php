@@ -24,11 +24,12 @@ use WebApp\Modele\Repository\utilisateur\AlumniRepository;
 use WebApp\Services\base\MailerServiceInterface;
 use WebApp\Validator\FormValidator;
 use WebApp\Validator\Hydrator\FormHydrator;
-use function PHPUnit\Framework\isNull;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Lib\MotDePasse;
+use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Modele\DataObject\enum\Role;
 
 #[Service]
 class CandidatureService
@@ -164,6 +165,14 @@ class CandidatureService
         $candidature->setNonce(null);
         $this->repository->update($candidature);
         return $candidature;
+    }
+    public function trouverProfilExistant(CandidatureDTO $candidature): ?array
+    {
+        return $this->alumniRepository->findByNomPrenomDateNaissance(
+            $candidature->nomCandidat,
+            $candidature->prenomCandidat,
+            $candidature->dateNaissance->format("Y-m-d")
+        );
     }
 
     public function fusionnerDoublon(int $idCandidature): void

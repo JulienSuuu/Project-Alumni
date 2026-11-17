@@ -1,3 +1,4 @@
+<?php /** @var string $cheminCorpsVue */ ?>
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>

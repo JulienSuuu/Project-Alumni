@@ -1,4 +1,5 @@
 <?php
+/** @var string $cheminCorpsVue */
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Services\UrlService;
 
