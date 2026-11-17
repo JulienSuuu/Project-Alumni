@@ -4,6 +4,9 @@ namespace WebApp\Modele\Repository\base;
 
 use PDO as PDO;
 
+/**
+ * La connexion à la base de données de l'application
+ */
 class ConnexionBaseDeDonnees
 {
 	private static ?ConnexionBaseDeDonnees $instance = null;

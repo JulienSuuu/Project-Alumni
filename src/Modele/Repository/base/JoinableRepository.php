@@ -9,7 +9,7 @@ use PDOStatement;
 use WebApp\Modele\DataObject\entity\base\Entity;
 
 /**
- * Classe générique gérant l'héritaage à deux niveaux
+ * Classe générique gérant l'héritage à deux niveaux
  * @template E of Entity
  * @template-extends Repository<E>
  */
@@ -29,16 +29,18 @@ abstract class JoinableRepository extends Repository
             parent::save($entity);
 
             $childColumns = $this->getChildColumns();
-            $columns = implode(',', $childColumns);
-            $placeholders = implode(", ", array_map(fn($col) => ":$col", $childColumns));
+            $columns = implode(', ', $childColumns);
+            $placeholders = ":" . implode(", :", $childColumns);
 
             $sql = "INSERT INTO {$this->getChildEntityName()} ($columns) VALUES ($placeholders)";
             $stmt = $pdo->prepare($sql);
-            $this->executeWithTypedParameters($stmt, $this->formatChildData($entity));
+
+            $this->bindValues($this->formatChildData($entity), $stmt);
+            $stmt->execute();
 
             $pdo->commit();
             return true;
-        }catch (PDOException $e){
+        } catch (\PDOException $e) {
             $pdo->rollBack();
             throw $e;
         }
@@ -105,24 +107,24 @@ abstract class JoinableRepository extends Repository
             parent::update($entity);
 
             $rawMutableChildColumns = $this->getChildMutableColumns();
-
-            if(!empty($rawMutableChildColumns)){
+            if (!empty($rawMutableChildColumns)) {
                 $setClauses = array_map(fn($col) => "{$col} = :{$col}", $rawMutableChildColumns);
                 $setRequest = implode(', ', $setClauses);
 
                 $sql = "UPDATE {$this->getChildEntityName()} SET $setRequest WHERE {$this->getChildPrimaryKeyName()} = :key";
                 $stmt = $pdo->prepare($sql);
 
-                $this->executeWithTypedParameters($stmt,
-                    array_merge(
+                $data = array_merge(
                     $this->formatMutableChildData($entity),
                     ["key" => $this->getEntityPrimaryKey($entity)]
-                ));
+                );
+
+                $this->bindValues($data, $stmt);
+                $stmt->execute();
             }
 
             $pdo->commit();
-
-        }catch (PDOException $e){
+        } catch (\PDOException $e) {
             $pdo->rollBack();
             throw $e;
         }
@@ -145,22 +147,8 @@ abstract class JoinableRepository extends Repository
         return $this->create($entity);
     }
 
-    private function executeWithTypedParameters(PDOStatement $statement, array $parameters) : void
-    {
-        foreach ($parameters as $key => $value){
-            $type = match (true) {
-                is_bool($value) => PDO::PARAM_BOOL,
-                is_int($value) => PDO::PARAM_INT,
-                is_null($value) => PDO::PARAM_NULL,
-                default => PDO::PARAM_STR,
-            };
-            $statement->bindValue(':' . $key, $value, $type);
-        }
-        $statement->execute();
-    }
-
-    protected abstract function getChildEntityName(): string;
     protected abstract function getChildPrimaryKeyName(): string;
+    protected abstract function getChildEntityName(): string;
     protected abstract function getChildColumns(): array;
     protected abstract function getChildMutableColumns(): array;
     protected abstract function getJoinCondition(): string;

@@ -3,7 +3,9 @@
 namespace WebApp\Services;
 
 use WebApp\Attributes\component\Service;
+use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Services\base\MailerServiceInterface;
 
 
@@ -67,5 +69,78 @@ class MailerService implements MailerServiceInterface
     ";
 
         return $this->envoyer($destinataire, $sujet, $message);
+    }
+
+    public static function sendVerificationEmail(Entity $objet) : void {
+        $destinataire = $objet->email;
+        $nonce=$objet->getNonce();
+        $sujet = "Confirmation de votre email";
+        $enTete="Content-type:text/html;charset=UTF-8\r\n";
+        $baseUrl = UrlService::baseUrl();
+        $url = $baseUrl . UrlService::generateUrl("candidature", "verifierMail", params : ["nonce" => $nonce]);
+        $corpEmail = "<a href=\"$url\">Validation de votre email</a>";
+        mail($destinataire, $sujet, $corpEmail, $enTete);
+    }
+
+    public static function verifierEmailUtilisateur(Entity $objet) : void {
+        $destinataire = $objet->getEmail();
+        $nonce=$objet->getNonce();
+        $sujet = "Confirmation de votre email";
+        $enTete="Content-type:text/html;charset=UTF-8\r\n";
+        $baseUrl = UrlService::baseUrl();
+        $url = $baseUrl . UrlService::generateUrl("utilisateur", "verifierMail", params : ["nonce" => $nonce]);
+        $corpEmail = "<a href=\"$url\">Validation de votre email</a>";
+        mail($destinataire, $sujet, $corpEmail, $enTete);
+    }
+
+    public function sendCreateMail(Utilisateur $utilisateur, string $motDePasseClair): bool
+    {
+        $sujet = "Création de votre compte - Plateforme ALUMNI";
+
+        $message = '
+    <div style="font-family: Arial, sans-serif; color: #333333; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #004085; margin-bottom: 20px;">Plateforme ALUMNI</h2>
+        
+        <p>Bonjour <strong>' . htmlspecialchars($utilisateur->getPrenom()) . ' ' . htmlspecialchars($utilisateur->getNom()) . '</strong>,</p>
+        
+        <p>Votre compte '. htmlspecialchars(strtolower($utilisateur->getRole()->name)) .' a été créé avec succès sur la plateforme. Voici vos informations de connexion provisoires :</p>
+        
+        <div style="background-color: #f8f9fa; border-left: 4px solid #0056b3; padding: 15px; margin: 20px 0;">
+            <p style="margin: 0 0 10px 0;"><strong>Login :</strong> ' . htmlspecialchars($utilisateur->getEmail()) . '</p>
+            <p style="margin: 0;"><strong>Mot de passe temporaire :</strong> <span style="font-family: monospace; background-color: #e9ecef; padding: 2px 6px; border-radius: 3px; font-weight: bold;">' . htmlspecialchars($motDePasseClair) . '</span></p>
+        </div>
+
+        <p>Nous vous conseillons de modifier votre mot de passe dès votre première connexion.</p>
+        
+        <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;">
+        
+        <p style="font-size: 14px; color: #333333;">Cordialement,<br><strong>L\'équipe PREA</strong></p>
+    </div>';
+
+        return $this->envoyer($utilisateur->getEmail(), $sujet, $message);
+    }
+
+    public function sendDeleteMail(Utilisateur $utilisateur): bool
+    {
+        $sujet = "Suppression de votre compte - Plateforme ALUMNI";
+
+        $message = '
+    <div style="font-family: Arial, sans-serif; color: #333333; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h2 style="color: #004085; margin-bottom: 20px;">Plateforme ALUMNI</h2>
+        
+        <p>Bonjour <strong>' . htmlspecialchars($utilisateur->getPrenom()) . ' ' . htmlspecialchars($utilisateur->getNom()) . '</strong>,</p>
+        
+        <p>Nous vous informons que votre compte associé à l\'adresse <strong>' . htmlspecialchars($utilisateur->getEmail()) . '</strong> a été supprimé de la plateforme.</p>
+        
+        <div style="background-color: #f8f9fa; border-left: 4px solid #dc3545; padding: 15px; margin: 20px 0;">
+            <p style="margin: 0; color: #721c24;">Si vous pensez qu\'il s\'agit d\'une erreur ou si vous avez des questions, veuillez contacter l\'administrateur du réseau.</p>
+        </div>
+        
+        <hr style="border: none; border-top: 1px solid #eaeaea; margin: 30px 0;">
+        
+        <p style="font-size: 14px; color: #333333;">Cordialement,<br><strong>L\'équipe PREA</strong></p>
+    </div>';
+
+        return $this->envoyer($utilisateur->getEmail(), $sujet, $message);
     }
 }

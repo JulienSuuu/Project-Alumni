@@ -9,6 +9,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAdmin;
 use WebApp\Modele\DataObject\enum\Role;
 
 /**
+ * Repository portant sur l'association administrateur et utilisateur (Héritage)
  * @template-extends UtilisateurRepository<AdminSysteme>
  */
 #[Repository]
@@ -20,14 +21,14 @@ class AdminRepository extends UtilisateurRepository
         return "administrateur";
     }
 
-    protected function getChildPrimaryKeyName(): string
-    {
-        return "idadministrateur";
-    }
-
     protected function getChildColumns(): array
     {
         return ["idadministrateur"];
+    }
+
+    protected function getChildPrimaryKeyName(): string
+    {
+        return "idadministrateur";
     }
 
     protected function getChildMutableColumns(): array
@@ -40,9 +41,15 @@ class AdminRepository extends UtilisateurRepository
         return "p.id = c.idadministrateur";
     }
 
+    /**
+     * @param AdminSysteme $entity
+     * @return array
+     */
     protected function formatChildData(Entity $entity): array
     {
-        return [];
+        return [
+            "idadministrateur" => $entity->id
+        ];
     }
 
     protected function formatMutableChildData(Entity $entity): array

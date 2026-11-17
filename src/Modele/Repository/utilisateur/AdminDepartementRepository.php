@@ -7,14 +7,21 @@ use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\DepartementRepository;
 
 
 /**
+ * Repository portant sur l'association admindep et utilisateur (Héritage)
  * @template-extends UtilisateurRepository<AdminDepartement>
  */
 #[Repository]
 class AdminDepartementRepository extends UtilisateurRepository
 {
+    /**
+     * @param DepartementRepository $departementRepository le repository à injecter pour le département de l'admin
+     */
+    public function __construct(private DepartementRepository $departementRepository)
+    {}
 
     protected function getChildEntityName(): string
     {
@@ -53,7 +60,8 @@ class AdminDepartementRepository extends UtilisateurRepository
     protected function formatChildData(Entity $entity): array
     {
         return [
-            "departementassocie" => $entity->getNomDepartement()
+            "idadmindep" => $entity->id,
+            "departementassocie" => $entity->nomDepartement
         ];
     }
 
@@ -64,7 +72,7 @@ class AdminDepartementRepository extends UtilisateurRepository
     protected function formatMutableChildData(Entity $entity): array
     {
         return [
-            "departementassocie" => $entity->getNomDepartement()
+            "departementassocie" => $entity->nomDepartement
         ];
     }
 
@@ -73,6 +81,7 @@ class AdminDepartementRepository extends UtilisateurRepository
         return (new BuilderDepartement())
             ->setData($data)
             ->setNomDepartement($data['departementassocie'])
+            ->setDepartementInjector($this->departementRepository)
             ->build();
     }
 
