@@ -6,6 +6,7 @@ use Exception;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
+use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
@@ -115,4 +116,35 @@ class CandidatureRepository extends Repository
             "etat"=> $entity->getEtat()->value,
         ];
     }
+
+	public function getTotalCandidatures(): int
+	{
+		$pdo = ConnexionBaseDeDonnees::getPdo();
+		$stmt = $pdo->query("SELECT COUNT(*) FROM candidature");
+		return (int) $stmt->fetchColumn();
+	}
+
+	/**
+	 * @param int $page
+	 * @param int $parPage
+	 * @return array
+	 */
+	public function getPage(int $page, int $parPage = 10): array
+	{
+		$offset = ($page - 1) * $parPage;
+
+		$pdo = ConnexionBaseDeDonnees::getPdo();
+
+		$sql = "SELECT * FROM candidature LIMIT :parPage OFFSET :offset";
+		$stmt = $pdo->prepare($sql);
+
+		$stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
+		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+		$stmt->execute();
+
+		$candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+		return $this->create($candidatures);
+	}
 }

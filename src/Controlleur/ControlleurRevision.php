@@ -22,7 +22,7 @@ class ControlleurRevision extends Controleur
 
 	function __construct(
 		private CandidatureService          $candidatureService,
-		private CandidatureLookupRepository $candidatureRepository,
+		private CandidatureRepository $candidatureRepository,
 	)
 	{
 		$this->erreur = new ControleurErreur($this->getLayout());
