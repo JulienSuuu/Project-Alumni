@@ -30,6 +30,10 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
     private ?string $photoprofil;
 
+    private ?string $nonce;
+
+    private bool $est_verifie;
+
 
     function hasRole(Role $role): bool
     {return $this->role === $role;}
@@ -60,6 +64,8 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
         $this->numeroTelephone = $builder->getTelephone();
         $this->photoprofil = $builder->getPhotoprofil();
+        $this->nonce= $builder->getNonce();
+        $this->est_verifie = $builder->isEstVerifie();
 	}
 
     public function getNom(): string
@@ -146,6 +152,30 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         $this->photoprofil = $photoprofil;
     }
 
+    public function getNonce(): ?string
+    {
+        return $this->nonce;
+    }
+
+    public function setNonce(?string $nonce): void
+    {
+        $this->nonce = $nonce;
+    }
+
+    public function isEstVerifie(): bool
+    {
+        return $this->est_verifie;
+    }
+
+    public function setEstVerifie(bool $est_verifie): void
+    {
+        $this->est_verifie = $est_verifie;
+    }
+
+
+
+
+
     public function getInitiales(): string
     {
         $nom = $this->getNom();
@@ -185,11 +215,8 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
     }
 
     public function updateDetails(array $details) : self{
-        $this->setNom(trim($details["nom"] ?? $this->nom));
-        $this->setPrenom(trim($details["prenom"] ?? $this->prenom));
-        $this->setEmail(trim($details["email"] ?? $this->email));
-        $this->setNumeroTelephone(trim($details["numTel"] ?? $this->numeroTelephone));
-        $this->setPhotoprofil($details["photoProfil"] ?? $this->photoprofil);
+        $this->setNumeroTelephone($details["Numero de Telephone"] ?? $this->numeroTelephone);
+        $this->setPhotoprofil($details["Photo de profil"] ?? $this->photoprofil);
 
         return $this;
     }

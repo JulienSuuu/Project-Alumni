@@ -5,6 +5,7 @@ namespace WebApp\Modele\DataObject\entity\utilisateur\builder;
 use DateTime;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
+use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 
 /**
  * @template-extends BuilderUtilisateur<Alumni, BuilderAlumni>
@@ -14,14 +15,16 @@ class BuilderAlumni extends BuilderUtilisateur
     private ?int $numEtudiant = null;
     private ?string $lienLinkedin = null;
     private ?string $statutActuel = null;
-    private bool $dispoMentorat = false;
-    private bool $dispoTemoignage = false;
-    private bool $dispoJury = false;
-    private bool $dispoRecrutement = false;
+    private ?bool $dispoMentorat = null;
+    private ?bool $dispoTemoignage = null;
+    private ?bool $dispoJury = null;
+    private ?bool $dispoRecrutement = null;
 
-    private DateTime $dateNaissance;
-    private ?string $nomUsage;
-    private ?string $emailSecondaire;
+    private ?DateTime $dateNaissance = null;
+    private ?string $nomUsage = null;
+    private ?string $emailSecondaire = null;
+
+    private ?AlumniParcoursInjectorInterface $injector = null;
 
     public function getNumEtudiant(): ?int
     {
@@ -72,7 +75,7 @@ class BuilderAlumni extends BuilderUtilisateur
 
     }
 
-    public function isDispoMentorat(): bool
+    public function isDispoMentorat(): ?bool
     {
         return $this->dispoMentorat;
     }
@@ -89,7 +92,7 @@ class BuilderAlumni extends BuilderUtilisateur
     }
 
 
-    public function isDispoTemoignage(): bool
+    public function isDispoTemoignage(): ?bool
     {
         return $this->dispoTemoignage;
     }
@@ -105,7 +108,7 @@ class BuilderAlumni extends BuilderUtilisateur
 
     }
 
-    public function isDispoJury(): bool
+    public function isDispoJury(): ?bool
     {
         return $this->dispoJury;
     }
@@ -121,7 +124,7 @@ class BuilderAlumni extends BuilderUtilisateur
 
     }
 
-    public function isDispoRecrutement(): bool
+    public function isDispoRecrutement(): ?bool
     {
         return $this->dispoRecrutement;
     }
@@ -148,9 +151,8 @@ class BuilderAlumni extends BuilderUtilisateur
      */
     public function setDateNaissance(string|DateTime $dateNaissance): BuilderUtilisateur
     {
-        $this->dateNaissance = date_create($dateNaissance) ?? $dateNaissance;
+        $this->dateNaissance = is_string($dateNaissance) ? date_create($dateNaissance) : $dateNaissance;
         return $this->self();
-
     }
 
     public function getNomUsage(): ?string
@@ -183,6 +185,15 @@ class BuilderAlumni extends BuilderUtilisateur
         $this->emailSecondaire = $emailSecondaire;
         return $this->self();
 
+    }
+
+    public function setAlumniParcoursInjector(AlumniParcoursInjectorInterface $injector): BuilderUtilisateur {
+        $this->injector = $injector;
+        return $this->self();
+    }
+
+    public function getAlumniParcoursInjector(): ?AlumniParcoursInjectorInterface {
+        return $this->injector;
     }
 
     function build(): Utilisateur

@@ -9,6 +9,7 @@ use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
+ * Repository portant sur la table Candidature
  * @template-extends Repository<CandidatureDTO>
  */
 #[\WebApp\Attributes\component\Repository]
@@ -44,6 +45,8 @@ class CandidatureRepository extends Repository
             $data["token"],
             $data["diplomecandidat"],
             $data["parcourscandidat"],
+            $data["nonce"],
+            (bool) $data["est_verifie"],
             $etat,
             $data["id"]
         );
@@ -74,6 +77,9 @@ class CandidatureRepository extends Repository
             "diplomecandidat",
             "parcourscandidat",
             "etat",
+            "nonce",
+            "est_verifie",
+
         ];
     }
 
@@ -81,7 +87,9 @@ class CandidatureRepository extends Repository
     {
         return [
             "datecloturation",
-            "etat"
+            "etat",
+            "nonce",
+            "est_verifie"
         ];
     }
 
@@ -105,6 +113,9 @@ class CandidatureRepository extends Repository
             "diplomecandidat"=> $entity->diplome,
             "parcourscandidat"=> $entity->nomparcours,
             "etat"=> $entity->getEtat()->value,
+            "nonce"=>$entity->getNonce(),
+            "est_verifie"=>$entity->isEstVerifie(),
+
             ];
     }
 
@@ -113,6 +124,15 @@ class CandidatureRepository extends Repository
         return [
             "datecloturation"=> $entity->formatDateCloturation("Y-m-d"),
             "etat"=> $entity->getEtat()->value,
+            "nonce"=> $entity->getNonce(),
+            "est_verifie"=> $entity->isEstVerifie(),
         ];
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function findByNonce(string $nonce) : Entity{
+        return $this->findByKey("nonce", $nonce);
     }
 }

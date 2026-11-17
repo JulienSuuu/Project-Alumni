@@ -5,8 +5,9 @@ namespace WebApp\Modele\DataObject\Form;
 use WebApp\Attributes\form\LengthMin;
 use WebApp\Attributes\form\NotBlank;
 use WebApp\Attributes\form\Regex;
+use WebApp\Modele\DataObject\Form\base\FormInterface;
 
-class PasswordUpdateDtoForm
+class PasswordUpdateDtoForm implements FormInterface
 {
     #[NotBlank]
     #[LengthMin(12, "Votre mot de passe doit contenir au minimum 12 caractères")]

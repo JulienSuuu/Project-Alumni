@@ -4,6 +4,9 @@ namespace WebApp\Attributes\form;
 
 use Attribute;
 
+/**
+ * Attribut de vérification de formulaire sur les mails
+ */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 class Email extends FormConstraint
 {

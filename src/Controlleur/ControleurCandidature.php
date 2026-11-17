@@ -11,6 +11,7 @@ use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\Form\CandidatureFormDto;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Services\CandidatureService;
 use WebApp\Services\DepartementService;
 use WebApp\Services\ParcoursService;
@@ -81,7 +82,6 @@ class ControleurCandidature extends Controleur
     {
 
         $candidatureForm = $this->hydrator->hydrate(CandidatureFormDto::class, $_POST);
-
         try {
             $dto = $this->candidatureService->traiterValidationCandidature($candidatureForm);
 
@@ -103,7 +103,7 @@ class ControleurCandidature extends Controleur
             $this->redirect("candidature", "formulaire");
         }
         catch (\Exception $e){
-            Session::getInstance()->set('erreurs_formulaire', ['global' => "Une erreur interne est survenue lors de l'enregistrement de votre candidature."]);
+            Session::getInstance()->set('erreurs_formulaire', ['global' => $e->getMessage()]);
             Session::getInstance()->set('oldCandidature', $candidatureForm);
 
             $this->redirect("candidature", "formulaire");
@@ -120,6 +120,18 @@ class ControleurCandidature extends Controleur
                 cheminVue: 'candidature/suivie.php',
                 parametres: ["titre" => "Suivi de candidature", "candidature" => $candidature]
             );
+        }catch (\Exception $e){$this->erreur->notFound($e->getMessage());}
+    }
+
+    #[GetMapping("/candidature/verifierMail")]
+    public function verifierMail(): void {
+        $nonce = $_GET['nonce'] ?? '';
+        try{
+            $candidature = $this->candidatureService->verifierMail($nonce);
+            $this->afficherVue(
+                cheminVue: 'candidature/verifierMail.php',
+                parametres : ["titre"=> "Verification Mail"]);
+
         }catch (\Exception $e){$this->erreur->notFound($e->getMessage());}
     }
 }
