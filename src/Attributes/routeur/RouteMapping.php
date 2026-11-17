@@ -4,9 +4,6 @@ namespace WebApp\Attributes\routeur;
 
 use Attribute;
 
-/**
- * Attribut représentant une route http/https
- */
 #[Attribute(Attribute::TARGET_METHOD)]
 abstract class RouteMapping
 {

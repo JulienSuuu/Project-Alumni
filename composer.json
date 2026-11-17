@@ -9,7 +9,6 @@
     },
   "require": {
     "ext-mbstring": "*",
-    "ext-ctype": "*",
-    "ext-pdo": "*"
+    "ext-ctype": "*"
   }
 }

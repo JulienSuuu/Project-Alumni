@@ -4,7 +4,6 @@ namespace WebApp\Modele\DataObject\entity\utilisateur\builder;
 
 use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
-use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 
 /**
  * @template-extends BuilderUtilisateur<AdminDepartement, BuilderDepartement>
@@ -12,7 +11,6 @@ use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 class BuilderDepartement extends BuilderUtilisateur
 {
     private string $nomDepartement;
-    private ?DepartementInjectorInterface $departementInjector = null;
 
     /**
      * @param string $nomDepartement
@@ -25,15 +23,6 @@ class BuilderDepartement extends BuilderUtilisateur
 
     public function getNomDepartement(): string{
         return $this->nomDepartement;
-    }
-
-    public function setDepartementInjector(DepartementInjectorInterface $injector): BuilderUtilisateur {
-        $this->departementInjector = $injector;
-        return $this->self();
-    }
-
-    public function getDepartementInjector(): ?DepartementInjectorInterface {
-        return $this->departementInjector;
     }
 
     function build(): Utilisateur

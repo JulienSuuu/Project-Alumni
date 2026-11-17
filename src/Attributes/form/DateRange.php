@@ -5,17 +5,9 @@ namespace WebApp\Attributes\form;
 use Attribute;
 use DateTime;
 
-/**
- * Attribut de vérification de formulaire sur une période de date
- */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 class DateRange extends FormConstraint
 {
-    /**
-     * @param string $min le minimum (-100 years, -1 day...)
-     * @param string $max le maximum (today...)
-     * @param string $message
-     */
     public function __construct(
         public string $min = '',
         public string $max = '',
@@ -24,12 +16,6 @@ class DateRange extends FormConstraint
         parent::__construct($message);
     }
 
-    /**
-     * Vérifie si la période choisit est entre les deux bornes
-     * @param mixed $value
-     * @return bool
-     * @throws \DateMalformedStringException
-     */
     public function isValid(mixed $value): bool
     {
         if ($value === null || $value === '') {

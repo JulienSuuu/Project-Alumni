@@ -78,4 +78,14 @@ class ControleurHub extends Controleur
             $this->redirect("hub", "index");
         };
     }
+
+    #[GetMapping("/hub/candidatures")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    #[RequireStates([EtatUtilisateur::ACTIF])]
+    public function reviserCandidatures(): void
+    {
+        $this->afficherVue("candidature/reviserDemandes.php", [
+            'titre' => 'Révision des candidatures'
+        ]);
+    }
 }

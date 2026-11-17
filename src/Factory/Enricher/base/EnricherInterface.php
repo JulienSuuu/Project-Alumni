@@ -5,11 +5,10 @@ namespace WebApp\Factory\Enricher\base;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\base\DataObjectInterface;
 use WebApp\Modele\DataObject\entity\base\Entity;
-use WebApp\Modele\DataObject\Form\base\FormInterface;
 
 
 /**
- * @template E of object
+ * @template E of Entity
  * @template B of BuilderInterface
  */
 interface EnricherInterface
@@ -19,6 +18,6 @@ interface EnricherInterface
      * @param B $builder
      * @return void
      */
-    function enrich(object $user, BuilderInterface $builder) : void;
+    function enrich(Entity $user, BuilderInterface $builder) : void;
 
 }

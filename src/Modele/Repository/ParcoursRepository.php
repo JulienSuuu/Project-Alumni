@@ -4,37 +4,21 @@ namespace WebApp\Modele\Repository;
 
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\Parcours;
-use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
- * Repository portant sur la table parcours
- * <p>Peut être injecté via l'interface {@link ParcoursInjectorInterface\}</p>
  * @template-extends Repository<Parcours>
  */
 #[\WebApp\Attributes\component\Repository]
-class ParcoursRepository extends Repository implements ParcoursInjectorInterface
+class ParcoursRepository extends Repository
 {
-
-    public function __construct(private DepartementRepository $departementRepository, private DiplomeRepository $diplomeRepository)
-    {
-    }
-
-
     /**
      * @param array $data
      * @return Parcours
      */
     protected function create(array $data): Entity
     {
-        return new Parcours(
-            $data["nomparcours"],
-            $data["nomdepartement"],
-            $data["diplomeparcours"],
-            $data["description"],
-            $this->departementRepository,
-            $this->diplomeRepository
-        );
+        return new Parcours($data["nomparcours"], $data["nomdepartement"], $data["diplomeparcours"], $data["description"]);
     }
 
     protected function getEntityName(): string

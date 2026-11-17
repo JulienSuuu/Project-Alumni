@@ -54,19 +54,4 @@ class ParcoursService
         return $resultat;
     }
 
-    /**
-     * @return Parcours[]
-     */
-    public function getParcours() : array {
-        return $this->generateParcours();
-    }
-
-    public function getParcoursById(string $id) : ?Parcours{
-        try {
-            return $this->repository->findByPrimaryKey($id) ?? null;
-        }catch (\Exception $e){
-            return null;
-        }
-    }
-
 }

@@ -5,7 +5,7 @@ namespace WebApp\Attributes;
 use WebApp\Loader\ServiceLoader;
 
 /**
- * Attribut spécifiant la classe à injecter dans les paramètres, si la propriété visé une interface @see ServiceLoader
+ * Spécifie la classe à injecter dans les paramètres @see ServiceLoader
  */
 #[\Attribute(\Attribute::TARGET_PARAMETER)]
 class Inject

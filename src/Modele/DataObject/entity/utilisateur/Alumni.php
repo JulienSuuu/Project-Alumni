@@ -2,12 +2,10 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
+use DateMalformedStringException;
 use DateTime;
-use WebApp\Lib\VerificationEmail;
-use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
-use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 
 class Alumni extends Utilisateur implements DepartementAwareInterface
 {
@@ -15,21 +13,14 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
     private ?int $numEtudiant;
     private ?string $lienLinkedin;
     private ?string $statutActuel;
-    private ?bool $dispoMentorat;
-    private ?bool $dispoTemoignage;
-    private ?bool $dispoJury;
-    private ?bool $dispoRecrutement;
+    private bool $dispoMentorat;
+    private bool $dispoTemoignage;
+    private bool $dispoJury;
+    private bool $dispoRecrutement;
 
     private DateTime $dateNaissance;
     private ?string $nomUsage;
     private ?string $emailSecondaire;
-
-    private ?AlumniParcoursInjectorInterface $injector;
-
-    /**
-     * @var AlumniParcours[]
-     */
-    private ?array $diplomes = null;
 
 
     public function __construct(BuilderAlumni $builder)
@@ -45,8 +36,6 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->dispoJury = $builder->isDispoJury();
         $this->dispoRecrutement = $builder->isDispoRecrutement();
         $this->emailSecondaire = $builder->getEmailSecondaire();
-
-        $this->injector = $builder->getAlumniParcoursInjector();
 
 
     }
@@ -67,18 +56,23 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         ];
     }
 
+    /**
+     * @throws DateMalformedStringException
+     */
     public function updateDetails(array $details) : self
     {
         parent::updateDetails($details);
-        $this->setLienLinkedin($details["Profil LinkedIn"] ?? $this->lienLinkedin);
-        $this->setStatutActuel($details["Statut professionnel"] ?? $this->statutActuel);
-        $this->setDispoMentorat($details["Mentorat"] ?? $this->dispoMentorat);
-        $this->setDispoTemoignage($details["Témoignage"] ?? $this->dispoTemoignage);
-        $this->setDispoJury($details["Participation à des jurys"] ?? $this->dispoJury);
-        $this->setDispoRecrutement($details["Recrutement de stagiaires"] ?? $this->dispoRecrutement);
-        $this->setDateNaissance($details["Date de naissance"] ?? $this->dateNaissance);
-        $this->setNomUsage($details["nom d'usage"] ?? $this->nomUsage);
-        $this->setEmailSecondaire($details["Email secondaire"] ?? $this->emailSecondaire);
+        $this->setNumEtudiant($details["numEtudiant"] ?? $this->numEtudiant);
+        $this->setLienLinkedin($details["lienLinkedin"] ?? $this->lienLinkedin);
+        $this->setStatutActuel($details["statutPro"] ?? $this->statutActuel);
+        $this->setDispoMentorat(isset($details["disponibilites"]["mentorat"]));     // true si la case est cochée (elle apparait)
+        $this->setDispoTemoignage(isset($details["disponibilites"]["temoignage"])); // false si la case est décochée (elle n'apparait pas)
+        $this->setDispoJury(isset($details["disponibilites"]["jury"]));
+        $this->setDispoRecrutement(isset($details["disponibilites"]["recrutement"]));
+        $this->setDateNaissance(new DateTime($details["dateNaissance"]) ?? $this->dateNaissance);
+        $this->setNomUsage($details["nomUsage"] ?? $this->nomUsage);
+        $this->setEmailSecondaire($details["emailSecondaire"] ?? $this->emailSecondaire);
+
         return $this;
     }
 
@@ -112,7 +106,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->statutActuel = $statutActuel;
     }
 
-    public function isDispoMentorat(): ?bool
+    public function isDispoMentorat(): bool
     {
         return $this->dispoMentorat;
     }
@@ -122,7 +116,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->dispoMentorat = $dispoMentorat;
     }
 
-    public function isDispoTemoignage(): ?bool
+    public function isDispoTemoignage(): bool
     {
         return $this->dispoTemoignage;
     }
@@ -132,7 +126,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->dispoTemoignage = $dispoTemoignage;
     }
 
-    public function isDispoJury(): ?bool
+    public function isDispoJury(): bool
     {
         return $this->dispoJury;
     }
@@ -142,7 +136,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->dispoJury = $dispoJury;
     }
 
-    public function isDispoRecrutement(): ?bool
+    public function isDispoRecrutement(): bool
     {
         return $this->dispoRecrutement;
     }
@@ -182,28 +176,14 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->emailSecondaire = $emailSecondaire;
     }
 
-    /**
-     * @return AlumniParcours[]
-     */
-    function getAlumniParcours(): array {
-        if(is_null($this->diplomes)) $this->diplomes = $this->injector?->findForAlumni($this->id) ?? [];
-
-        return $this->diplomes;
-    }
-
     function getNamedDepartements(): array
     {
-        return array_map(function($alumniParcours) {
-            return $alumniParcours->getParcours()->nomDepartement;
-        }, $this->getAlumniParcours());
+        return [];
     }
+
 
     function hasDepartement(string $departement): bool
     {
-        return array_any($this->getAlumniParcours(), fn($alumniParcours) => $alumniParcours->hasDepartement($departement));
-
+        return false;
     }
-
-
-
 }

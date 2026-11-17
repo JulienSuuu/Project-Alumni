@@ -9,7 +9,6 @@ use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderPrea;
 use WebApp\Modele\DataObject\enum\Role;
 
 /**
- * Repository portant sur l'association prea et utilisateur (Héritage)
  * @template-extends UtilisateurRepository<AdminPrea>
  */
 #[Repository]
@@ -21,14 +20,14 @@ class PreaRepository extends UtilisateurRepository
         return "prea";
     }
 
-    protected function getChildColumns(): array
-    {
-        return ["idprea"];
-    }
-
     protected function getChildPrimaryKeyName(): string
     {
         return "idprea";
+    }
+
+    protected function getChildColumns(): array
+    {
+        return ["idprea"];
     }
 
     protected function getChildMutableColumns(): array
@@ -41,15 +40,9 @@ class PreaRepository extends UtilisateurRepository
         return "p.id = c.idprea";
     }
 
-    /**
-     * @param AdminPrea $entity
-     * @return array
-     */
     protected function formatChildData(Entity $entity): array
     {
-        return [
-            "idprea" => $entity->id,
-        ];
+        return [];
     }
 
     protected function formatMutableChildData(Entity $entity): array

@@ -2,9 +2,6 @@
 
 namespace WebApp\Attributes\routeur;
 
-/**
- * Attribut représentant une route http/https GET
- */
 #[\Attribute(\Attribute::TARGET_METHOD)]
 class GetMapping extends RouteMapping
 {
