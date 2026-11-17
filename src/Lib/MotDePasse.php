@@ -3,17 +3,10 @@
 class MotDePasse
 {
     private static ?MotDePasse $instance = null;
-    private string $poivre = "M7UKGv9fkptxwbSmZvlr1U";
-
+    private string $poivre;
     public function __construct()
     {
-        $cheminIni = __DIR__ . '/../../Configuration/mdp.ini';
-        if (file_exists($cheminIni)) {
-            $mdp = parse_ini_file($cheminIni, false, INI_SCANNER_RAW);
-            if (isset($mdp['poivre'])) {
-                $this->poivre = $mdp['poivre'];
-            }
-        }
+        $this->poivre = ConfigParser::getInstance()->getPoivre();
     }
 
     public static function getInstance(): MotDePasse
