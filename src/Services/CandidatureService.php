@@ -12,12 +12,15 @@ use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
+use WebApp\Lib\MotDePasse;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
+use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\CandidatureFormDto;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Modele\Repository\utilisateur\AlumniRepository;
@@ -119,6 +122,29 @@ class CandidatureService
 		foreach ($ids as $id) {
     		$this->gererDemande($id, $etat);
 		}
+	}
+
+	public function gererCreationAlumni(CandidatureDTO $candidature) : void {
+		$role = Role::Alumni;
+		$motDePasseClair = MotDePasse::genererMDPaleatoire();
+
+		$data = [
+			"nom" => $candidature->nomCandidat,
+			"prenom" => $candidature->prenomCandidat,
+			"email" => $candidature->email,
+			"motdepasse" => MotDePasse::genereMDP($motDePasseClair),
+			"role" => $role,
+			"etatu" => EtatUtilisateur::INVITE,
+			"est_verifie" => $candidature->isEstVerifie()
+		];
+
+		$alumni = (new BuilderAlumni())
+			->setData($data)
+			->setNumEtudiant($candidature->numEtudiant)
+			->setDateNaissance($candidature->dateNaissance)
+			->build();
+
+		$this->mailer->sendCreateMail($alumni, $motDePasseClair);
 	}
 
     /**
