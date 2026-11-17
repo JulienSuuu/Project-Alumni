@@ -34,7 +34,7 @@ abstract class JoinableRepository extends Repository
 
             $sql = "INSERT INTO {$this->getChildEntityName()} ($columns) VALUES ($placeholders)";
             $stmt = $pdo->prepare($sql);
-            $stmt->execute($this->formatChildData($entity));
+            $this->executeWithTypedParameters($stmt, $this->formatChildData($entity));
 
             $pdo->commit();
             return true;
@@ -113,7 +113,8 @@ abstract class JoinableRepository extends Repository
                 $sql = "UPDATE {$this->getChildEntityName()} SET $setRequest WHERE {$this->getChildPrimaryKeyName()} = :key";
                 $stmt = $pdo->prepare($sql);
 
-                $stmt->execute(array_merge(
+                $this->executeWithTypedParameters($stmt,
+                    array_merge(
                     $this->formatMutableChildData($entity),
                     ["key" => $this->getEntityPrimaryKey($entity)]
                 ));
@@ -142,6 +143,20 @@ abstract class JoinableRepository extends Repository
         }
 
         return $this->create($entity);
+    }
+
+    private function executeWithTypedParameters(PDOStatement $statement, array $parameters) : void
+    {
+        foreach ($parameters as $key => $value){
+            $type = match (true) {
+                is_bool($value) => PDO::PARAM_BOOL,
+                is_int($value) => PDO::PARAM_INT,
+                is_null($value) => PDO::PARAM_NULL,
+                default => PDO::PARAM_STR,
+            };
+            $statement->bindValue(':' . $key, $value, $type);
+        }
+        $statement->execute();
     }
 
     protected abstract function getChildEntityName(): string;
