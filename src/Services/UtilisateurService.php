@@ -3,11 +3,13 @@
 namespace WebApp\Services;
 
 use WebApp\Attributes\Inject;
+use Exception;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Factory\UserEntityFactory;
 use WebApp\Factory\UserRepositoryFactory;
 use WebApp\Lib\MotDePasse;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
+use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\UserCreation\AlumniCreateDtoForm;
@@ -93,6 +95,7 @@ readonly class UtilisateurService
 
             $this->alumniParcoursRepository->saveOrUpdate($alumniParcours);
         }
+        MailerService::verifierEmailUtilisateur($user);
 
         $this->sendCreateMail($user, $motDePasseClair);
     }
@@ -110,6 +113,17 @@ readonly class UtilisateurService
         $repository->delete($user);
 
         $this->sendDeleteMail($user);
+    }
+
+    public function verifierMail(string $nonce) : Entity {
+        if(empty($nonce)) throw new Exception();
+        $id = $this->repository->findIdByNonce($nonce);
+        if($id === null) throw new Exception();
+        $utilisateur = $this->getUtilisateurById($id);
+        $utilisateur->setEstVerifie(true);
+        $utilisateur->setNonce(null);
+        $this->updateUtilisateur($utilisateur);
+        return $utilisateur;
     }
 
 }

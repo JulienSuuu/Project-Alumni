@@ -111,7 +111,7 @@ abstract class JoinableRepository extends Repository
                 $setClauses = array_map(fn($col) => "{$col} = :{$col}", $rawMutableChildColumns);
                 $setRequest = implode(', ', $setClauses);
 
-                $sql = "UPDATE {$this->getChildEntityName()} SET $setRequest WHERE {$this->getPrimaryKeyName()} = :key";
+                $sql = "UPDATE {$this->getChildEntityName()} SET $setRequest WHERE {$this->getChildPrimaryKeyName()} = :key";
                 $stmt = $pdo->prepare($sql);
 
                 $data = array_merge(
@@ -147,6 +147,7 @@ abstract class JoinableRepository extends Repository
         return $this->create($entity);
     }
 
+    protected abstract function getChildPrimaryKeyName(): string;
     protected abstract function getChildEntityName(): string;
     protected abstract function getChildColumns(): array;
     protected abstract function getChildMutableColumns(): array;

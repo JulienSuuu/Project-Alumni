@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\Repository\utilisateur;
 
+use Exception;
 use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
@@ -53,9 +54,16 @@ class AlumniRepository extends UtilisateurRepository
     }
 
 
+
+
     protected function getChildEntityName(): string
     {
         return "alumni";
+    }
+
+    protected function getChildPrimaryKeyName(): string
+    {
+        return "idalumni";
     }
 
     protected function getChildColumns(): array
@@ -90,7 +98,7 @@ class AlumniRepository extends UtilisateurRepository
             "disporecrutement" => $entity->isDisporecrutement(),
             "datenaissance"=> $entity->getDatenaissance()->format("Y-m-d"),
             "nomusage"=> $entity->getNomusage(),
-            "emailsecondaire"=> $entity->getEmailSecondaire()
+            "emailsecondaire"=> $entity->getEmailSecondaire(),
         ];
     }
 
@@ -108,9 +116,9 @@ class AlumniRepository extends UtilisateurRepository
             "dispotemoignage"=> $entity->isDispomentorat(),
             "dispojury"=> $entity->isDispojury(),
             "disporecrutement"=> $entity->isDisporecrutement(),
-            "datenaissance"=> $entity->getDatenaissance(),
+            "datenaissance"=> $entity->getDatenaissance()->format('Y-m-d'),
             "nomusage"=> $entity->getNomusage(),
-            "emailsecondaire"=> $entity->getEmailSecondaire()
+            "emailsecondaire"=> $entity->getEmailSecondaire(),
         ];
     }
 

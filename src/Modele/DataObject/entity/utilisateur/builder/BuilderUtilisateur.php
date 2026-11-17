@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur\builder;
 use WebApp\Lib\UuidGenerator;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
@@ -21,6 +22,8 @@ abstract class BuilderUtilisateur implements BuilderInterface
 
     private ?string $telephone = null;
     private ?string $photoprofil = null;
+    private ?string $nonce  = null;
+    private bool $est_verifie = false;
 
     public function getId(): string
     {
@@ -68,6 +71,18 @@ abstract class BuilderUtilisateur implements BuilderInterface
     {
         return $this->etatUtilisateur;
     }
+
+    public function getNonce(): ?string
+    {
+        return $this->nonce;
+    }
+
+    public function isEstVerifie(): bool
+    {
+        return $this->est_verifie;
+    }
+
+
 
     private Role $role = Role::GUEST;
     private EtatUtilisateur $etatUtilisateur = EtatUtilisateur::ATTENTE;
@@ -125,6 +140,18 @@ abstract class BuilderUtilisateur implements BuilderInterface
     public function setPhotoprofil(?string $photoprofil): BuilderUtilisateur
     {$this->photoprofil = $photoprofil;return $this->self();}
 
+    public function setNonce(?string $nonce): BuilderUtilisateur
+    {
+        $this->nonce = $nonce;return $this->self();
+    }
+
+    public function setEstVerifie(bool $est_verifie): BuilderUtilisateur
+    {
+        $this->est_verifie = $est_verifie;return $this->self();
+    }
+
+
+
     /**
      * @param Role|string $role
      * @return B
@@ -158,7 +185,9 @@ abstract class BuilderUtilisateur implements BuilderInterface
             ->setRole($data["roleutilisateur"])
             ->setEtatUtilisateur($data["etatu"])
             ->setTelephone($data["numtelephone"])
-            ->setPhotoprofil($data["photoprofil"]);
+            ->setPhotoprofil($data["photoprofil"])
+            ->setNonce($data["nonce"])
+            ->setEstVerifie((bool) $data["est_verifie"]);
     }
 
 

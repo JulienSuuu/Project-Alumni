@@ -3,6 +3,7 @@
 namespace WebApp\Modele\DataObject\entity;
 
 use DateTime;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\Repository\ParcoursRepository;
@@ -13,6 +14,8 @@ class CandidatureDTO implements Entity
     readonly public DateTime $anneeObtention;
     readonly public DateTime $dateDepot;
     private ?DateTime $dateCloturation;
+    private ?string $nonce;
+    private bool $est_verifie;
 
     public function __construct(
         readonly public string           $nomCandidat,
@@ -26,14 +29,18 @@ class CandidatureDTO implements Entity
         readonly public string           $tokenAccess,
         readonly public ?string           $diplome,
         public readonly ?string           $nomparcours,
+        ?string                            $nonce,
+        bool                               $est_verifie,
         private EtatCandidature          $etat = EtatCandidature::ATTENTE,
-        readonly public ?int             $id = null
+        readonly public ?int             $id = null,
+
     )
     {
         $this->dateNaissance = DateTime::createFromFormat('Y-m-d', $dateNaissance);
         $this->anneeObtention = DateTime::createFromFormat('Y', $anneeObtention);
         $this->dateDepot = DateTime::createFromFormat('Y-m-d', $dateDepot);
-
+        $this->nonce = $nonce;
+        $this->est_verifie = $est_verifie ?? false;
         $dateCloturation != null ? $this->dateCloturation = DateTime::createFromFormat('Y-m-d', $dateCloturation) : $this->dateCloturation = null;
     }
 
@@ -61,4 +68,29 @@ class CandidatureDTO implements Entity
     function formatDateNaissance(string $format ): string{
         return $this->dateNaissance->format($format);
     }
+
+    public function isEstVerifie(): bool
+    {
+        return $this->est_verifie;
+    }
+
+    public function setEstVerifie(bool $est_verifie): void
+    {
+        $this->est_verifie = $est_verifie;
+    }
+
+    public function getNonce(): ?string
+    {
+        return $this->nonce;
+    }
+
+    public function setNonce(?string $nonce): void
+    {
+        $this->nonce = $nonce;
+    }
+
+
+
+
+
 }

@@ -3,6 +3,7 @@
 namespace WebApp\Services;
 
 use WebApp\Attributes\component\Service;
+use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Services\base\MailerServiceInterface;
@@ -68,6 +69,28 @@ class MailerService implements MailerServiceInterface
     ";
 
         return $this->envoyer($destinataire, $sujet, $message);
+    }
+
+    public static function sendVerificationEmail(Entity $objet) : void {
+        $destinataire = $objet->email;
+        $nonce=$objet->getNonce();
+        $sujet = "Confirmation de votre email";
+        $enTete="Content-type:text/html;charset=UTF-8\r\n";
+        $baseUrl = UrlService::baseUrl();
+        $url = $baseUrl . UrlService::generateUrl("candidature", "verifierMail", params : ["nonce" => $nonce]);
+        $corpEmail = "<a href=\"$url\">Validation de votre email</a>";
+        mail($destinataire, $sujet, $corpEmail, $enTete);
+    }
+
+    public static function verifierEmailUtilisateur(Entity $objet) : void {
+        $destinataire = $objet->getEmail();
+        $nonce=$objet->getNonce();
+        $sujet = "Confirmation de votre email";
+        $enTete="Content-type:text/html;charset=UTF-8\r\n";
+        $baseUrl = UrlService::baseUrl();
+        $url = $baseUrl . UrlService::generateUrl("utilisateur", "verifierMail", params : ["nonce" => $nonce]);
+        $corpEmail = "<a href=\"$url\">Validation de votre email</a>";
+        mail($destinataire, $sujet, $corpEmail, $enTete);
     }
 
     public function sendCreateMail(Utilisateur $utilisateur, string $motDePasseClair): bool

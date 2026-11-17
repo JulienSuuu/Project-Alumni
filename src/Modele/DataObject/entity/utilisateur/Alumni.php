@@ -3,6 +3,7 @@
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
 use DateTime;
+use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
@@ -78,7 +79,6 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->setDateNaissance($details["Date de naissance"] ?? $this->dateNaissance);
         $this->setNomUsage($details["nom d'usage"] ?? $this->nomUsage);
         $this->setEmailSecondaire($details["Email secondaire"] ?? $this->emailSecondaire);
-
         return $this;
     }
 
@@ -203,4 +203,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         return array_any($this->getAlumniParcours(), fn($alumniParcours) => $alumniParcours->hasDepartement($departement));
 
     }
+
+
+
 }
