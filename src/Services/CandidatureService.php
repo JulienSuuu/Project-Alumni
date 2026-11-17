@@ -29,10 +29,7 @@ use WebApp\Validator\FormValidator;
 use WebApp\Validator\Hydrator\FormHydrator;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\Repository\AlumniParcoursRepository;
-use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
-use WebApp\Lib\MotDePasse;
 use WebApp\Exceptions\DataNotFoundException;
-use WebApp\Modele\DataObject\enum\Role;
 
 #[Service]
 class CandidatureService
