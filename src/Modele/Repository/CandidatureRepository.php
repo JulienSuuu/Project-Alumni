@@ -153,4 +153,15 @@ class CandidatureRepository extends Repository
 		return $result;
 	}
 
+	public function getCandidatureById(int|string $id): CandidatureDTO{
+		$pdo = ConnexionBaseDeDonnees::getPdo();
+		$sql = "SELECT * FROM candidature WHERE id = :id";
+		$stmt = $pdo->prepare($sql);
+
+		$stmt->bindValue(":id", $id, PDO::PARAM_INT);
+
+		$stmt->execute();
+
+		return $stmt->fetch(PDO::FETCH_ASSOC);
+	}
 }
