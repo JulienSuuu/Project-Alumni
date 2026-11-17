@@ -175,7 +175,7 @@ abstract class BuilderUtilisateur implements BuilderInterface
      * @param array $data
      * @return B
      */
-    public function setData(array $data) : BuilderUtilisateur{
+    public function setDataFromDb(array $data) : BuilderUtilisateur{
         return $this->self()
             ->setId($data["parent_id"])
             ->setNom($data["nom"])

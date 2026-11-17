@@ -167,7 +167,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
     <div class="surface-card p-4 mb-4">
         <form action="<?= UrlService::generateUrl("revision", "candidatures") ?>" method="GET">
             <?php if (!UrlService::canAccessWithUri()): ?>
-                <input type="hidden" name="controlleur" value="hub">
+                <input type="hidden" name="controlleur" value="revision">
                 <input type="hidden" name="action" value="candidatures">
             <?php endif; ?>
             <input type="hidden" name="parPage" value="<?= htmlspecialchars((string)$parPage, ENT_QUOTES, 'UTF-8') ?>">
@@ -466,7 +466,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
         <div class="p-4 is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="border-top: 1px solid #E5E7EB; background-color: #F9FAFB; border-radius: 0 0 8px 8px;">
             <form action="<?= UrlService::generateUrl("revision", "candidatures") ?>" method="GET" class="is-flex is-align-items-center">
                 <?php if (!UrlService::canAccessWithUri()): ?>
-                    <input type="hidden" name="controlleur" value="hub">
+                    <input type="hidden" name="controlleur" value="revision">
                     <input type="hidden" name="action" value="candidatures">
                 <?php endif; ?>
                 <input type="hidden" name="recherche" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>">
@@ -484,7 +484,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
 
             <form action="<?= UrlService::generateUrl("revision", "candidatures") ?>" method="GET" class="is-flex is-align-items-center">
                 <?php if (!UrlService::canAccessWithUri()): ?>
-                    <input type="hidden" name="controlleur" value="hub">
+                    <input type="hidden" name="controlleur" value="revision">
                     <input type="hidden" name="action" value="candidatures">
                 <?php endif; ?>
                 <input type="hidden" name="recherche" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>">

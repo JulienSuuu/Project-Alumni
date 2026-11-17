@@ -79,7 +79,7 @@ class AdminDepartementRepository extends UtilisateurRepository
     protected function create(array $data): Entity
     {
         return (new BuilderDepartement())
-            ->setData($data)
+            ->setDataFromDb($data)
             ->setNomDepartement($data['departementassocie'])
             ->setDepartementInjector($this->departementRepository)
             ->build();

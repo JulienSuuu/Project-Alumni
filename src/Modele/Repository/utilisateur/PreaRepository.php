@@ -60,7 +60,7 @@ class PreaRepository extends UtilisateurRepository
     protected function create(array $data): Entity
     {
         return (new BuilderPrea())
-            ->setData($data)
+            ->setDataFromDb($data)
             ->build();
     }
 

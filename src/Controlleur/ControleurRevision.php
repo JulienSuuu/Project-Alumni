@@ -26,7 +26,7 @@ class ControleurRevision extends Controleur
 
 	function __construct(
 		private CandidatureService          $candidatureService,
-		private CandidatureLookupRepository $candidatureRepository,
+		private CandidatureRepository $candidatureRepository,
 	)
 	{
 		$this->erreur = new ControleurErreur($this->getLayout());
@@ -67,6 +67,7 @@ class ControleurRevision extends Controleur
 	public function accepterDemande()
 	{
 		$this->candidatureService->gererDemande($_POST['id'], EtatCandidature::ACCEPTE);
+		$this->candidatureService->gererCreationAlumni($this->candidatureRepository->getCandidatureById($_POST['id']));
 		$this->reviserCandidatures();
 	}
 
