@@ -14,15 +14,17 @@ class ConfigParser
 
     private array $config;
     private static ?ConfigParser $instance = null;
-    private function __construct(){
-        $file = parse_ini_file(__DIR__ . "/../Configuration/ConfigApp.ini");
-        if($file === false){
+    private function __construct()
+    {
+        $file = parse_ini_file(__DIR__ . "/../Configuration/ConfigApp.ini", false, INI_SCANNER_TYPED);
+        if ($file === false) {
             return;
         }
+
         $this->config = $file;
-        $this->security = !isset($file["routeSecurity"]) || $file["routeSecurity"] === "true";
-        $this->canAccessWithUri = isset($file["canAccessWithUri"]) && $file["canAccessWithUri"] === "true";
-        $this->isDebug = isset($file["isDebug"]) && $file["isDebug"] === "true";
+        $this->security = (bool) ($file["routeSecurity"] ?? true);
+        $this->canAccessWithUri = (bool) ($file["canAccessWithUri"] ?? false);
+        $this->isDebug = (bool) ($file["isDebug"] ?? false);
         $this->baseUrl = $file["baseUrl"] ?? null;
         $this->poivre = $file["poivre"] ?? null;
     }
