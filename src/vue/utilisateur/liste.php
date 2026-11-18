@@ -129,8 +129,8 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
                     </div>
                 </div>
                 <div class="column is-3">
-                    <select name="role" aria-label="Filtrer par rôle">
-                        <select name="role">
+                    <div class="select is-fullwidth">
+                        <select name="role" aria-label="Filtrer par rôle">
                             <option value="">Tous les rôles</option>
                             <option value="AdminSystem" <?= $filtreRole === 'Admin' ? 'selected' : '' ?>>Administrateur</option>
                             <option value="Alumni" <?= $filtreRole === 'Alumni' ? 'selected' : '' ?>>Alumni</option>

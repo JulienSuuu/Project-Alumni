@@ -25,7 +25,6 @@ class ControleurRevision extends Controleur
         private CandidatureService $candidatureService,
         private CandidatureLookupRepository $candidatureRepository,
     ) {
-        $this->erreur = new ControleurErreur($this->getLayout());
     }
 
     protected function getLayout(): string
