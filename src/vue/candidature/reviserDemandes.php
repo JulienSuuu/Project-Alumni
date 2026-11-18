@@ -14,6 +14,25 @@ $totalCandidatures = $totalCandidatures ?? count($candidatures);
 $totalPages = $totalPages ?? max(1, (int)ceil($totalCandidatures / max(1, $parPage)));
 $recherche = $recherche ?? trim($_GET['recherche'] ?? '');
 $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
+$tri = $tri ?? ($_GET['tri'] ?? 'date');
+$ordre = $ordre ?? ($_GET['ordre'] ?? 'DESC');
+
+$genererLienTri = function (string $colonne) use ($parPage, $recherche, $filtreStatut, $tri, $ordre): string {
+    $nouvelOrdre = ($tri === $colonne && $ordre === 'ASC') ? 'DESC' : 'ASC';
+    return UrlService::generateUrl("revision", "candidatures", [
+            'page' => 1,
+            'parPage' => $parPage,
+            'recherche' => $recherche,
+            'statut' => $filtreStatut,
+            'tri' => $colonne,
+            'ordre' => $nouvelOrdre
+    ]);
+};
+
+$iconeTri = function (string $colonne) use ($tri, $ordre): string {
+    if ($tri !== $colonne) return '▲▼';
+    return $ordre === 'ASC' ? '▲' : '▼';
+};
 ?>
 
 <style>
@@ -132,6 +151,41 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
 <div class="container is-max-desktop">
     <?php require __DIR__ . "/../flash.php"; ?>
 
+    <?php
+    $erreurModale = \WebApp\Lib\Session::getInstance()->popOrNull("erreur_modale_candidature");
+    ?>
+    <?php if (!empty($erreurModale)): ?>
+        <dialog id="modalErreurCandidature" class="dossier-modal has-text-left">
+            <div class="p-4 is-flex is-justify-content-space-between is-align-items-center" style="border-bottom: 1px solid #E5E7EB; background-color: #FDE8E8;">
+                <h3 class="title is-5 mb-0" style="color: #9B1C1C;">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Action impossible — Email déjà utilisé
+                </h3>
+                <button type="button" class="delete" onclick="document.getElementById('modalErreurCandidature').close()"></button>
+            </div>
+            <div class="p-5">
+                <p class="has-text-weight-medium" style="color: #202733; white-space: pre-line;">
+                    <?= htmlspecialchars($erreurModale, ENT_QUOTES, 'UTF-8') ?>
+                </p>
+                <p class="is-size-7 text-secondary-custom mt-3">
+                    Aucune modification n'a été envoyée à la base de données. Vous pouvez refuser ce dossier en doublon ou fusionner son parcours depuis la fiche concernée.
+                </p>
+            </div>
+            <div class="p-4 is-flex is-justify-content-flex-end" style="border-top: 1px solid #E5E7EB; background-color: #F9FAFB;">
+                <button type="button" class="button is-small btn-danger-custom has-text-weight-semibold" onclick="document.getElementById('modalErreurCandidature').close()">
+                    Compris
+                </button>
+            </div>
+        </dialog>
+        <script>
+            (function () {
+                const modal = document.getElementById('modalErreurCandidature');
+                if (modal && typeof modal.showModal === 'function') {
+                    modal.showModal();
+                }
+            })();
+        </script>
+    <?php endif; ?>
+
     <span class="tag is-info is-light has-text-weight-bold mb-2">ESPACE DÉPARTEMENT & ADMINISTRATION</span>
     <div class="is-flex is-justify-content-space-between is-align-items-center mb-5">
         <h1 class="title is-3 mb-0" style="color: #202733;">Gestion des demandes de candidature</h1>
@@ -148,11 +202,14 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
                 <input type="hidden" name="action" value="candidatures">
             <?php endif; ?>
             <input type="hidden" name="parPage" value="<?= htmlspecialchars((string)$parPage, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="tri" value="<?= htmlspecialchars($tri, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="ordre" value="<?= htmlspecialchars($ordre, ENT_QUOTES, 'UTF-8') ?>">
 
             <div class="columns is-variable is-2 is-vcentered">
                 <div class="column is-7">
                     <div class="control has-icons-left">
                         <input class="input" type="text" name="recherche"
+                               aria-label="Rechercher une candidature"
                                placeholder="Recherche rapide nom, prénom, email, n° étudiant..."
                                value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>">
                         <span class="icon is-small is-left">
@@ -162,8 +219,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
                 </div>
                 <div class="column is-3">
                     <div class="select is-fullwidth">
-                        <select name="statut">
-                            <option value="">Tous les statuts</option>
+                        <select name="statut" aria-label="Filtrer par statut" onchange="this.form.submit()">                            <option value="">Tous les statuts</option>
                             <option value="<?= EtatCandidature::ATTENTE->value ?>" <?= $filtreStatut === EtatCandidature::ATTENTE->value ? 'selected' : '' ?>>
                                 En attente
                             </option>
@@ -226,10 +282,22 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
                 <thead class="table-header-custom">
                 <tr>
                     <th style="width: 45px;"></th>
-                    <th class="has-text-centered">CANDIDAT <span class="sort-arrows">▲▼</span></th>
-                    <th class="has-text-centered">CURSUS & DIPLÔME <span class="sort-arrows">▲▼</span></th>
+                    <th class="has-text-centered">
+                        <a href="<?= htmlspecialchars($genererLienTri('candidat'), ENT_QUOTES, 'UTF-8') ?>" style="color: inherit; text-decoration: none;">
+                            CANDIDAT <span class="sort-arrows"><?= $iconeTri('candidat') ?></span>
+                        </a>
+                    </th>
+                    <th class="has-text-centered">
+                        <a href="<?= htmlspecialchars($genererLienTri('cursus'), ENT_QUOTES, 'UTF-8') ?>" style="color: inherit; text-decoration: none;">
+                            CURSUS & DIPLÔME <span class="sort-arrows"><?= $iconeTri('cursus') ?></span>
+                        </a>
+                    </th>
                     <th class="has-text-centered">CONTACT & NAISSANCE</th>
-                    <th class="has-text-centered">STATUT DOSSIER <span class="sort-arrows">▲▼</span></th>
+                    <th class="has-text-centered">
+                        <a href="<?= htmlspecialchars($genererLienTri('statut'), ENT_QUOTES, 'UTF-8') ?>" style="color: inherit; text-decoration: none;">
+                            STATUT DOSSIER <span class="sort-arrows"><?= $iconeTri('statut') ?></span>
+                        </a>
+                    </th>
                     <th class="has-text-centered">ACTIONS</th>
                 </tr>
                 </thead>
@@ -280,6 +348,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
                         <tr>
                             <td class="is-vcentered has-text-centered">
                                 <input type="checkbox" name="ids[]" form="formActionsGroupees"
+                                       aria-label="Sélectionner la candidature"
                                        value="<?= htmlspecialchars((string)$candidature->id, ENT_QUOTES, 'UTF-8') ?>"
                                        class="row-checkbox" style="width: 16px; height: 16px;">
                             </td>
@@ -459,8 +528,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
                 <input type="hidden" name="statut" value="<?= htmlspecialchars($filtreStatut, ENT_QUOTES, 'UTF-8') ?>">
                 <span class="is-size-7 text-secondary-custom mr-2">Afficher par page :</span>
                 <div class="select is-small">
-                    <select name="parPage" onchange="this.form.submit()">
-                        <option value="10" <?= $parPage === 10 ? 'selected' : '' ?>>10</option>
+                    <select name="parPage" aria-label="Nombre de candidatures par page" onchange="this.form.submit()">                        <option value="10" <?= $parPage === 10 ? 'selected' : '' ?>>10</option>
                         <option value="25" <?= $parPage === 25 ? 'selected' : '' ?>>25</option>
                         <option value="50" <?= $parPage === 50 ? 'selected' : '' ?>>50</option>
                     </select>
@@ -481,6 +549,7 @@ $filtreStatut = $filtreStatut ?? ($_GET['statut'] ?? '');
                 </a>
                 <span class="is-size-7 text-secondary-custom mr-2">Page</span>
                 <input class="input is-small mr-2 has-text-centered" type="number" name="page"
+                       aria-label="Numéro de page"
                        min="1" max="<?= htmlspecialchars((string)$totalPages, ENT_QUOTES, 'UTF-8') ?>"
                        value="<?= htmlspecialchars((string)$pageActuelle, ENT_QUOTES, 'UTF-8') ?>"
                        style="width: 55px;">

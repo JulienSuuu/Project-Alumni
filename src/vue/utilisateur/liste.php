@@ -19,63 +19,55 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
 ?>
 
 <style>
-    body {
-        background-color: #F3F4F6;
-        color: #202733;
+    .button.is-warning {
+        background-color: var(--color-cyan, #0089BF) !important;
+        border-color: transparent !important;
+        color: #FFFFFF !important;
+        font-weight: 600;
     }
-    .container.is-max-desktop {
-        max-width: 1200px;
+    .button.is-warning:hover {
+        background-color: #006F9B !important;
+        color: #FFFFFF !important;
     }
-    .surface-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    .button.is-dark {
+        background-color: var(--color-text-muted, #536173) !important;
+        border-color: transparent !important;
+        color: #FFFFFF !important;
+        font-weight: 600;
     }
-    .btn-primary-custom {
-        background-color: #3182CE;
-        color: #FFFFFF;
-        border: none;
-    }
-    .btn-primary-custom:hover {
-        background-color: #2B6CB0;
-        color: #FFFFFF;
-    }
-    .btn-danger-custom {
-        background-color: #EF2D4D;
-        color: #FFFFFF;
-        border: none;
-    }
-    .btn-danger-custom:hover {
-        background-color: #D91E3E;
-        color: #FFFFFF;
+    .button.is-dark:hover {
+        background-color: #3E4C5E !important;
+        color: #FFFFFF !important;
     }
     .table-header-custom th {
         background-color: #F9FAFB;
-        color: #536173;
-        font-size: 0,75rem;
+        color: var(--color-text-muted);
+        font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0,03em;
-        border-bottom: 1px solid #E5E7EB;
+        letter-spacing: 0.03em;
+        border-bottom: 1px solid var(--color-border);
         white-space: nowrap;
         vertical-align: middle;
-        padding: 0,75rem 0,5rem;
+        padding: 0.75rem 0.5rem;
     }
     .table tbody td {
-        padding: 0,85rem 0,5rem;
+        padding: 0.85rem 0.5rem;
     }
     .sort-arrows {
-        font-size: 0,65rem;
-        color: #536173;
+        font-size: 0.65rem;
+        color: var(--color-text-muted);
         margin-left: 4px;
         vertical-align: middle;
     }
     .text-secondary-custom {
-        color: #536173;
+        color: var(--color-text-muted);
     }
     .nowrap-cell {
         white-space: nowrap;
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .actions-wrapper {
         display: inline-flex;
@@ -86,14 +78,16 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
     }
     dialog.user-modal {
         border: none;
-        border-radius: 8px;
+        border-radius: var(--radius-card);
         padding: 0;
         max-width: 500px;
         width: 92%;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0,18);
+        margin: auto;
+        white-space: normal;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
     }
     dialog.user-modal::backdrop {
-        background: rgba(32, 39, 51, 0,45);
+        background: rgba(32, 39, 51, 0.45);
     }
 </style>
 
@@ -126,6 +120,7 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
                 <div class="column is-7">
                     <div class="control has-icons-left">
                         <input class="input" type="text" name="recherche"
+                               aria-label="Rechercher par nom, prénom, email"
                                placeholder="Rechercher par nom, prénom, email..."
                                value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>">
                         <span class="icon is-small is-left">
@@ -134,7 +129,7 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
                     </div>
                 </div>
                 <div class="column is-3">
-                    <div class="select is-fullwidth">
+                    <select name="role" aria-label="Filtrer par rôle">
                         <select name="role">
                             <option value="">Tous les rôles</option>
                             <option value="AdminSystem" <?= $filtreRole === 'Admin' ? 'selected' : '' ?>>Administrateur</option>
@@ -298,7 +293,7 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
 
                                     <div class="p-5">
                                         <p class="mb-3">Êtes-vous sûr de vouloir supprimer définitivement le compte de :</p>
-                                        <p class="has-text-weight-bold mb-4" style="color: #202733; font-size: 1,05rem;">
+                                        <p class="has-text-weight-bold mb-4" style="color: #202733; font-size: 1.05rem;">
                                             <?= htmlspecialchars($utilisateur->getPrenom() . ' ' . $utilisateur->getNom(), ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars($utilisateur->getEmail(), ENT_QUOTES, 'UTF-8') ?>) ?
                                         </p>
                                         <div class="notification is-danger is-light is-size-7 mb-0">
@@ -337,8 +332,9 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
 
                 <span class="is-size-7 text-secondary-custom mr-2">Afficher par page :</span>
                 <div class="select is-small">
-                    <select name="parPage" onchange="this.form.submit()">
-                        <option value="10" <?= $parPage === 10 ? 'selected' : '' ?>>10</option>
+                    <select name="parPage" aria-label="Nombre d'utilisateurs par page" onchange="this.form.submit()">
+
+                    <option value="10" <?= $parPage === 10 ? 'selected' : '' ?>>10</option>
                         <option value="25" <?= $parPage === 25 ? 'selected' : '' ?>>25</option>
                         <option value="50" <?= $parPage === 50 ? 'selected' : '' ?>>50</option>
                     </select>
@@ -361,6 +357,7 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
 
                 <span class="is-size-7 text-secondary-custom mr-2">Page</span>
                 <input class="input is-small mr-2 has-text-centered" type="number" name="page"
+                       aria-label="Numéro de page"
                        min="1" max="<?= htmlspecialchars((string)$totalPages, ENT_QUOTES, 'UTF-8') ?>"
                        value="<?= htmlspecialchars((string)$pageActuelle, ENT_QUOTES, 'UTF-8') ?>"
                        style="width: 55px;">

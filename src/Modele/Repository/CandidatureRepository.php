@@ -138,40 +138,78 @@ class CandidatureRepository extends Repository
         return $this->findByKey("nonce", $nonce);
     }
 
-	public function getTotalCandidatures(): int
-	{
-		$pdo = ConnexionBaseDeDonnees::getPdo();
-		$stmt = $pdo->query("SELECT COUNT(*) FROM candidature");
-		return (int) $stmt->fetchColumn();
-	}
+    private function construireWhere(string $recherche, string $statut, array &$params): string
+    {
+        $conditions = [];
 
-	/**
-	 * @param int $page
-	 * @param int $parPage
-	 * @return array
-	 */
-	public function getPage(int $page, int $parPage = 10): array
-	{
-		$offset = ($page - 1) * $parPage;
+        if ($recherche !== '') {
+            $conditions[] = "CONCAT_WS(' ', nomcandidat, prenomcandidat, emailcandidat, CAST(numetudiantcandidat AS TEXT)) ILIKE :recherche";
+            $params[':recherche'] = '%' . $recherche . '%';
+        }
 
-		$pdo = ConnexionBaseDeDonnees::getPdo();
+        if ($statut !== '') {
+            $conditions[] = "etat = :statut";
+            $params[':statut'] = $statut;
+        }
 
-		$sql = "SELECT * FROM candidature LIMIT :parPage OFFSET :offset";
-		$stmt = $pdo->prepare($sql);
+        return empty($conditions) ? '' : ' WHERE ' . implode(' AND ', $conditions);
+    }
 
-		$stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
-		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+    public function getTotalCandidatures(string $recherche = '', string $statut = ''): int
+    {
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $params = [];
+        $whereSql = $this->construireWhere($recherche, $statut, $params);
 
-		$stmt->execute();
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM candidature" . $whereSql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val);
+        }
+        $stmt->execute();
 
-		$candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
-		$result = [];
+        return (int) $stmt->fetchColumn();
+    }
 
-		foreach ($candidatures as $candidature) {
-			$result[] = $this->create($candidature);
-		}
-		return $result;
-	}
+    public function getPage(
+        int $page,
+        int $parPage = 10,
+        string $recherche = '',
+        string $statut = '',
+        string $tri = 'date',
+        string $ordre = 'DESC'
+    ): array {
+        $offset = ($page - 1) * $parPage;
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+
+        $params = [];
+        $whereSql = $this->construireWhere($recherche, $statut, $params);
+
+        $ordreSql = strtoupper($ordre) === 'ASC' ? 'ASC' : 'DESC';
+        $orderBySql = match ($tri) {
+            'candidat' => "ORDER BY LOWER(prenomcandidat) $ordreSql, LOWER(nomcandidat) $ordreSql",
+            'cursus' => "ORDER BY LOWER(diplomecandidat) $ordreSql, LOWER(parcourscandidat) $ordreSql, anneeobtentiondiplome $ordreSql",
+            'statut' => "ORDER BY etat $ordreSql, datedepot DESC",
+            default => "ORDER BY datedepot $ordreSql, id $ordreSql"
+        };
+
+        $sql = "SELECT * FROM candidature $whereSql $orderBySql LIMIT :parPage OFFSET :offset";
+        $stmt = $pdo->prepare($sql);
+
+        foreach ($params as $key => $val) {
+            $stmt->bindValue($key, $val);
+        }
+        $stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $result = [];
+
+        foreach ($candidatures as $candidature) {
+            $result[] = $this->create($candidature);
+        }
+        return $result;
+    }
 
 	public function getCandidatureById(int|string $id): CandidatureDTO{
 		$pdo = ConnexionBaseDeDonnees::getPdo();

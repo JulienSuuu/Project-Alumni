@@ -68,35 +68,6 @@ class CandidatureService
         $this->envoyerMailCandidature($candidature);
         MailerService::sendVerificationEmail($candidature);
     }
-
-    /**
-     * @throws DoubleInscriptionException
-     * @throws SuspensionException
-     * @throws ArchiveException
-     */
-    public function verifierDoublon(CandidatureDTO $candidature): void
-    {
-        $existant = $this->trouverProfilExistant($candidature);
-
-        if ($existant === null) {
-            return;
-        }
-
-        $etat = $existant["etatu"];
-
-        match ($etat) {
-            EtatUtilisateur::SUSPENDU->value => throw new SuspensionException("Votre compte est suspendu, vous ne pouvez pas créer de candidature"),
-            EtatUtilisateur::ARCHIVE->value => throw new ArchiveException("Votre compte est archivé, veuillez faire une demande de récupération de compte"),
-            default => null
-        };
-
-        if (strcasecmp($existant["email"], $candidature->email) === 0) {
-            throw new DoubleInscriptionException("Un compte existe déjà avec cet email. Veuillez utiliser la récupération de compte.");
-        }
-
-        $candidature->setEtat(EtatCandidature::Doublon);
-    }
-
     public function trouverProfilExistant(CandidatureDTO $candidature): ?array
     {
         return $this->alumniRepository->findByNomPrenomDateNaissance(
@@ -116,44 +87,6 @@ class CandidatureService
 
     public function envoyerMailRecuperation(CandidatureDTO $candidature): void
     {
-    }
-
-    public function gererDemande(int|string $idCandidature, EtatCandidature $etat): void
-    {
-        $candidature = $this->repository->findByPrimaryKey($idCandidature);
-        $candidature->setEtat($etat);
-        $this->repository->update($candidature);
-    }
-
-    public function gererDemandeGroupe(array $ids, EtatCandidature $etat): void
-    {
-        foreach ($ids as $id) {
-            $this->gererDemande($id, $etat);
-        }
-    }
-
-    public function gererCreationAlumni(CandidatureDTO $candidature, ?string $motDePasseClair = null): Alumni
-    {
-        $role = Role::Alumni;
-        $motDePasseClair ??= MotDePasse::genererMDPaleatoire();
-        $numEtudiant = $candidature->numEtudiant !== null ? (int)$candidature->numEtudiant : null;
-
-        /** @var Alumni $alumni */
-        $alumni = (new BuilderAlumni())
-            ->setNom($candidature->nomCandidat)
-            ->setPrenom($candidature->prenomCandidat)
-            ->setEmail($candidature->email)
-            ->setMotdepasse(MotDePasse::genereMDP($motDePasseClair))
-            ->setRole($role)
-            ->setEtatUtilisateur(EtatUtilisateur::INVITE)
-            ->setEstVerifie($candidature->isEstVerifie())
-            ->setNumEtudiant($numEtudiant)
-            ->setDateNaissance($candidature->dateNaissance)
-            ->build();
-
-        $this->alumniRepository->save($alumni);
-
-        return $alumni;
     }
 
     public function fusionnerDoublon(int $idCandidature): void
@@ -188,29 +121,114 @@ class CandidatureService
             (string)$candidature->nomparcours
         );
     }
+    public function verifierDoublon(CandidatureDTO $candidature): void
+    {
+        if ($this->alumniRepository->emailExiste($candidature->email)) {
+            throw new DoubleInscriptionException("Un compte existe déjà avec l'adresse email « {$candidature->email} ». Veuillez utiliser la récupération de compte.");
+        }
 
-    public function creerFicheDistincte(int $idCandidature): void
+        $existant = $this->trouverProfilExistant($candidature);
+
+        if ($existant === null) {
+            return;
+        }
+
+        $etat = $existant["etatu"];
+
+        match ($etat) {
+            EtatUtilisateur::SUSPENDU->value => throw new SuspensionException("Votre compte est suspendu, vous ne pouvez pas créer de candidature"),
+            EtatUtilisateur::ARCHIVE->value => throw new ArchiveException("Votre compte est archivé, veuillez faire une demande de récupération de compte"),
+            default => null
+        };
+
+        $candidature->setEtat(EtatCandidature::Doublon);
+    }
+
+    public function gererDemande(int|string $idCandidature, EtatCandidature $etat): void
     {
         /** @var CandidatureDTO $candidature */
         $candidature = $this->repository->findByPrimaryKey($idCandidature);
 
-        $motDePasseTemporaire = MotDePasse::genererMDPaleatoire();
-        $nouvelAlumni = $this->gererCreationAlumni($candidature, $motDePasseTemporaire);
+        if ($etat === EtatCandidature::ACCEPTE) {
+            if ($this->alumniRepository->emailExiste($candidature->email)) {
+                throw new DoubleInscriptionException(
+                    "Impossible de valider le dossier de {$candidature->prenomCandidat} {$candidature->nomCandidat} : un compte existe déjà avec l'adresse email « {$candidature->email} »."
+                );
+            }
 
-        if (!empty($candidature->nomparcours)) {
-            $alumniParcours = new AlumniParcours(
-                $nouvelAlumni->id,
-                $candidature->nomparcours,
-                $candidature->anneeObtention->format('Y')
+            $motDePasseTemporaire = MotDePasse::genererMDPaleatoire();
+            $nouvelAlumni = $this->gererCreationAlumni($candidature, $motDePasseTemporaire);
+
+            if (!empty($candidature->nomparcours)) {
+                $alumniParcours = new AlumniParcours(
+                    $nouvelAlumni->id,
+                    $candidature->nomparcours,
+                    $candidature->anneeObtention->format('Y')
+                );
+                $this->alumniParcoursRepository->saveOrUpdate($alumniParcours);
+            }
+
+            $this->mailer->envoyerMailInvitationAlumni(
+                $candidature->email,
+                $candidature->prenomCandidat,
+                $motDePasseTemporaire
             );
-            $this->alumniParcoursRepository->saveOrUpdate($alumniParcours);
         }
 
-        $candidature->setEtat(EtatCandidature::ACCEPTE);
+        $candidature->setEtat($etat);
         $candidature->setDateCloturation(new DateTime('today'));
         $this->repository->update($candidature);
+    }
+    public function creerFicheDistincte(int $idCandidature): void
+    {
+        $this->gererDemande($idCandidature, EtatCandidature::ACCEPTE);
+    }
 
-        $this->mailer->sendCreateMail($nouvelAlumni, $motDePasseTemporaire);
+    public function gererDemandeGroupe(array $ids, EtatCandidature $etat): void
+    {
+        $erreursEmails = [];
+
+        foreach ($ids as $id) {
+            try {
+                $this->gererDemande($id, $etat);
+            } catch (DoubleInscriptionException $e) {
+                $erreursEmails[] = $e->getMessage();
+            }
+        }
+
+        if (!empty($erreursEmails)) {
+            throw new DoubleInscriptionException(implode("\n", $erreursEmails));
+        }
+    }
+
+    public function gererCreationAlumni(CandidatureDTO $candidature, ?string $motDePasseClair = null): Alumni
+    {
+        if ($this->alumniRepository->emailExiste($candidature->email)) {
+            throw new DoubleInscriptionException(
+                "Impossible de créer le compte : l'adresse email « {$candidature->email} » est déjà utilisée par un autre utilisateur."
+            );
+        }
+
+        $role = Role::Alumni;
+        $motDePasseClair ??= MotDePasse::genererMDPaleatoire();
+        $numEtudiant = $candidature->numEtudiant !== null ? (int)$candidature->numEtudiant : null;
+
+        /** @var Alumni $alumni */
+        $alumni = (new BuilderAlumni())
+            ->setNom($candidature->nomCandidat)
+            ->setPrenom($candidature->prenomCandidat)
+            ->setEmail($candidature->email)
+            ->setMotdepasse(MotDePasse::genereMDP($motDePasseClair))
+            ->setRole($role)
+            ->setEtatUtilisateur(EtatUtilisateur::INVITE)
+            ->setEstVerifie($candidature->isEstVerifie())
+            ->setNumEtudiant($numEtudiant)
+            ->setDateNaissance($candidature->dateNaissance)
+            ->build();
+
+        $this->alumniRepository->save($alumni);
+
+        return $alumni;
     }
 
     /**

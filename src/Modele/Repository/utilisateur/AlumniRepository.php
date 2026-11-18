@@ -33,8 +33,7 @@ class AlumniRepository extends UtilisateurRepository
      */
     public function findByNomPrenomDateNaissance(string $nom, string $prenom, string $dateNaissance): ?array
     {
-        $sql = "SELECT p.email, p.etatu FROM utilisateur p JOIN alumni c ON {$this->getJoinCondition()} WHERE LOWER(p.nom) = LOWER(:nom) AND LOWER(p.prenom) = LOWER(:prenom) AND c.datenaissance = :datenaissance";
-
+        $sql = "SELECT p.id, p.email, p.etatu FROM utilisateur p JOIN alumni c ON {$this->getJoinCondition()} WHERE LOWER(p.nom) = LOWER(:nom) AND LOWER(p.prenom) = LOWER(:prenom) AND c.datenaissance = :datenaissance";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
         $statement->execute([
@@ -158,5 +157,15 @@ class AlumniRepository extends UtilisateurRepository
         $statement->bindValue(':numEtudiant', $numEtudiant, $numEtudiant === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $statement->bindValue(':idAlumni', $idAlumni);
         $statement->execute();
+    }
+
+    public function emailExiste(string $email): bool
+    {
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $sql = "SELECT 1 FROM utilisateur WHERE LOWER(email) = LOWER(:email) LIMIT 1";
+        $statement = $pdo->prepare($sql);
+        $statement->execute([':email' => trim($email)]);
+
+        return (bool)$statement->fetchColumn();
     }
 }

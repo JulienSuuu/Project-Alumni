@@ -1,5 +1,9 @@
 <?php
-/** @var string $cheminCorpsVue */
+/**
+ * @var string $cheminCorpsVue
+ * @var string $contenuCorps
+ * @var string|null $titre
+ */
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Services\UrlService;
 
@@ -89,7 +93,8 @@ $emailUtilisateur = $sessionUser['mail'] ?? '';
 </header>
 <main class="main-content section">
     <div class="container is-max-desktop">
-        <?= $view->render($cheminCorpsVue, $parametres) ?>
+        <?php require __DIR__ . "/flash.php"; ?>
+        <?= $contenuCorps ?>
     </div>
 </main>
 <footer class="footer footer-charte py-5 mt-auto">
