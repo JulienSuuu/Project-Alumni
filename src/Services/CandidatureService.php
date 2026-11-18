@@ -149,6 +149,15 @@ class CandidatureService
         /** @var CandidatureDTO $candidature */
         $candidature = $this->repository->findByPrimaryKey($idCandidature);
 
+		/*
+		 * On ne veut pas pouvoir modifier l'état d'une candidature
+		 * si elle est déjà acceptée ou refusée
+		 */
+		if($candidature->getEtat() === EtatCandidature::ACCEPTE
+		    || $candidature->getEtat() === EtatCandidature::REFUSE) {
+			return;
+		}
+
         if ($etat === EtatCandidature::ACCEPTE) {
             if ($this->alumniRepository->emailExiste($candidature->email)) {
                 throw new DoubleInscriptionException(
