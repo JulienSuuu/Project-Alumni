@@ -6,6 +6,7 @@ use DateTime;
 use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
+use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
 use WebApp\Modele\Repository\ParcoursRepository;
 
 class CandidatureDTO implements Entity
@@ -16,6 +17,8 @@ class CandidatureDTO implements Entity
     private ?DateTime $dateCloturation;
     private ?string $nonce;
     private bool $est_verifie;
+
+    private ?Parcours $parcours = null;
 
     public function __construct(
         readonly public string           $nomCandidat,
@@ -33,6 +36,7 @@ class CandidatureDTO implements Entity
         bool                               $est_verifie,
         private EtatCandidature          $etat = EtatCandidature::ATTENTE,
         readonly public ?int             $id = null,
+        private ?ParcoursInjectorInterface $injector = null
 
     )
     {
@@ -87,6 +91,14 @@ class CandidatureDTO implements Entity
     public function setNonce(?string $nonce): void
     {
         $this->nonce = $nonce;
+    }
+
+    public function getParcours(): Parcours {
+        if(is_null($this->parcours)){
+            $this->parcours = $this->injector?->findByPrimaryKey($this->nomparcours) ?? null;
+        }
+
+        return $this->parcours;
     }
 
 

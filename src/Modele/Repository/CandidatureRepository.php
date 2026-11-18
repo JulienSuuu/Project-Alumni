@@ -4,6 +4,7 @@ namespace WebApp\Modele\Repository;
 
 use Exception;
 use PDO;
+use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
@@ -17,6 +18,11 @@ use WebApp\Modele\Repository\base\Repository;
 #[\WebApp\Attributes\component\Repository]
 class CandidatureRepository extends Repository
 {
+
+    public function __construct(private ParcoursRepository $parcoursRepository)
+    {
+    }
+
     /**
      * Recherche la candidature enregistrè à ce token
      * @return CandidatureDTO
@@ -50,7 +56,8 @@ class CandidatureRepository extends Repository
             $data["nonce"],
             (bool) $data["est_verifie"],
             $etat,
-            $data["id"]
+            $data["id"],
+            $this->parcoursRepository
         );
     }
 
@@ -121,6 +128,37 @@ class CandidatureRepository extends Repository
             ];
     }
 
+    /**
+     * @throws DataNotFoundException
+     */
+    public function findIfAlreadyExist(CandidatureDTO $dto) : bool{
+        $array = [
+            "nomcandidat" => $dto->nomCandidat,
+            "prenomcandidat" => $dto->prenomCandidat,
+            "emailcandidat" => $dto->email,
+            "datenaissancecandidat" => $dto->formatDateNaissance("Y-m-d"),
+            "numetudiantcandidat" =>$dto->numEtudiant,
+            "anneeobtentiondiplome" => $dto->anneeObtention->format("Y"),
+            "diplomecandidat" => $dto->diplome,
+            "parcourscandidat" => $dto->nomparcours,
+            "nomdepartement" => $dto->getParcours()?->nomDepartement ?? null
+        ];
+
+        $clauses = $this->where($array);
+
+        $sql = "SElECT * FROM candidaturesavecdepartement $clauses";
+        $statement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+
+        $this->bindValues($array, $statement);
+
+        $statement->execute();
+
+        if($statement->rowCount() > 0){
+            throw new DataNotFoundException("La candidature existe déjà");
+        }
+        return false;
+    }
+
     protected function formatMutableData(Entity $entity): array
     {
         return [
@@ -132,6 +170,7 @@ class CandidatureRepository extends Repository
     }
 
     /**
+     * @return CandidatureDTO
      * @throws Exception
      */
     public function findByNonce(string $nonce) : Entity{
@@ -155,6 +194,21 @@ class CandidatureRepository extends Repository
         return empty($conditions) ? '' : ' WHERE ' . implode(' AND ', $conditions);
     }
 
+
+    private function where(array $where) : string{
+        $whereClause = [];
+        foreach ($where as $item => $value) {
+            if(empty($value))continue;
+            if($item === 'recherche'){
+                $whereClause[] = "CONCAT_WS(' ', nomcandidat, prenomcandidat, emailcandidat, CAST(numetudiantcandidat AS TEXT)) ILIKE :recherche";
+            }else {
+                $whereClause[] = $item . " = :" . $item;
+            }
+
+        }
+        return empty($whereClause) ? '' : "WHERE " . implode(' AND ', $whereClause);
+    }
+
     public function getTotalCandidatures(string $recherche = '', string $statut = ''): int
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
@@ -171,18 +225,16 @@ class CandidatureRepository extends Repository
     }
 
     public function getPage(
+        array $where,
         int $page,
         int $parPage = 10,
-        string $recherche = '',
-        string $statut = '',
         string $tri = 'date',
-        string $ordre = 'DESC'
+        string $ordre = 'DESC',
     ): array {
         $offset = ($page - 1) * $parPage;
         $pdo = ConnexionBaseDeDonnees::getPdo();
 
-        $params = [];
-        $whereSql = $this->construireWhere($recherche, $statut, $params);
+        $whereSql = $this->where($where);
 
         $ordreSql = strtoupper($ordre) === 'ASC' ? 'ASC' : 'DESC';
         $orderBySql = match ($tri) {
@@ -192,10 +244,12 @@ class CandidatureRepository extends Repository
             default => "ORDER BY datedepot $ordreSql, id $ordreSql"
         };
 
-        $sql = "SELECT * FROM candidature $whereSql $orderBySql LIMIT :parPage OFFSET :offset";
+        $sql = "SELECT * FROM candidaturesavecdepartement $whereSql $orderBySql LIMIT :parPage OFFSET :offset";
+
         $stmt = $pdo->prepare($sql);
 
-        foreach ($params as $key => $val) {
+        foreach ($where as $key => $val) {
+            if(empty($val)) continue;
             $stmt->bindValue($key, $val);
         }
         $stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
@@ -221,4 +275,7 @@ class CandidatureRepository extends Repository
 		$stmt->execute();
 		return $this->create($stmt->fetch(PDO::FETCH_ASSOC));
 	}
+
+
+
 }

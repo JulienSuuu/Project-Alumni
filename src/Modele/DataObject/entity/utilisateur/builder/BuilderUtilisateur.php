@@ -140,11 +140,20 @@ abstract class BuilderUtilisateur implements BuilderInterface
     public function setPhotoprofil(?string $photoprofil): BuilderUtilisateur
     {$this->photoprofil = $photoprofil;return $this->self();}
 
+
+    /**
+     * @param string|null $nonce
+     * @return B
+     */
     public function setNonce(?string $nonce): BuilderUtilisateur
     {
         $this->nonce = $nonce;return $this->self();
     }
 
+    /**
+     * @param bool $est_verifie
+     * @return B
+     */
     public function setEstVerifie(bool $est_verifie): BuilderUtilisateur
     {
         $this->est_verifie = $est_verifie;return $this->self();

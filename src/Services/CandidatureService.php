@@ -5,6 +5,7 @@ namespace WebApp\Services;
 use DateTime;
 use Exception;
 use Random\RandomException;
+use WebApp\Attributes\component\Hydrator;
 use WebApp\Attributes\component\Service;
 use WebApp\Attributes\Inject;
 use WebApp\Exceptions\ArchiveException;
@@ -45,17 +46,23 @@ class CandidatureService
     /**
      * @throws CandidatureException|RandomException
      * @throws SuspensionException|ArchiveException
+     * @throws DataNotFoundException
      * @throws DoubleInscriptionException
      * @throws Exception
      */
     public function traiterValidationCandidature(CandidatureFormDto $dto): CandidatureDTO
     {
         $this->validerDonneesCandidature($dto);
+
         $candidature = $this->creerCandidature($dto);
+
+        $this->repository->findIfAlreadyExist($candidature);
+
         $this->verifierDoublon($candidature);
 
         return $candidature;
     }
+
 
     /**
      * @throws Exception
@@ -89,6 +96,9 @@ class CandidatureService
     {
     }
 
+    /**
+     * @throws DataNotFoundException
+     */
     public function fusionnerDoublon(int $idCandidature): void
     {
         /** @var CandidatureDTO $candidature */
@@ -140,6 +150,10 @@ class CandidatureService
             EtatUtilisateur::ARCHIVE->value => throw new ArchiveException("Votre compte est archivé, veuillez faire une demande de récupération de compte"),
             default => null
         };
+
+        if (strcasecmp($existant["email"], $candidature->email) === 0) {
+            throw new DoubleInscriptionException("Un compte existe déjà avec cet email. Veuillez utiliser la récupération de compte.");
+        }
 
         $candidature->setEtat(EtatCandidature::Doublon);
     }
@@ -273,6 +287,7 @@ class CandidatureService
             nomparcours: $data->parcours,
             nonce: VerificationEmail::createNonce(),
             est_verifie: false,
+            injector: $this->parcoursService->getRepository()
         );
     }
 

@@ -8,29 +8,35 @@ use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireStates;
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Factory\WhereClauseCandidatureFactory;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\Repository\CandidatureLookupRepository;
+use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Services\CandidatureService;
+use WebApp\Services\ParcoursService;
 
 #[Controler]
 #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
 #[RequireStates([EtatUtilisateur::ACTIF])]
 class ControleurRevision extends Controleur
 {
+	private ControleurErreur $erreur;
 
-    public function __construct(
-        private CandidatureService $candidatureService,
-        private CandidatureLookupRepository $candidatureRepository,
-    ) {
-    }
+	function __construct(
+		private CandidatureService          $candidatureService,
+		private CandidatureRepository $candidatureRepository,
+        private WhereClauseCandidatureFactory $candidatureFactory,
+	)
+	{
+		$this->erreur = new ControleurErreur($this->getLayout());
+	}
 
-    protected function getLayout(): string
-    {
-        return 'layoutHub.php';
-    }
+	protected function getLayout(): string
+	{
+		return 'layoutHub.php';
+	}
 
     #[GetMapping("/revision/candidatures")]
     public function reviserCandidatures(): void
@@ -47,11 +53,14 @@ class ControleurRevision extends Controleur
             $totalPages = max(1, (int)ceil($totalCandidatures / $parPage));
             $pageActuelle = min($pageActuelle, $totalPages);
 
+
             $candidatures = $this->candidatureRepository->getPage(
+                array_merge([
+                    "recherche" => $recherche,
+                    "etat" => $filtreStatut,
+                ], $this->candidatureFactory->getClauseForUser(Session::getInstance()->getOrNullFromUser('id') ?? '')),
                 $pageActuelle,
                 $parPage,
-                $recherche,
-                $filtreStatut,
                 $tri,
                 $ordre
             );
