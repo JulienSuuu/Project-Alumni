@@ -218,6 +218,10 @@ class CandidatureRepository extends Repository
         $stmt = $pdo->prepare($sql);
 		foreach ($clauses as $clause => $value) {
 			if(empty($value)) continue;
+            if($clause === 'recherche'){
+                $stmt->bindValue($clause,'%' . $value . '%');
+                continue;
+            }
 			$stmt->bindValue($clause, $value);
 		}
         $stmt->execute();
@@ -251,6 +255,10 @@ class CandidatureRepository extends Repository
 
         foreach ($where as $key => $val) {
             if(empty($val)) continue;
+            if($key === 'recherche'){
+                $stmt->bindValue($key, '%' . $val . '%');
+                continue;
+            }
             $stmt->bindValue($key, $val);
         }
         $stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
