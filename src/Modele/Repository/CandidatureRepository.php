@@ -209,16 +209,15 @@ class CandidatureRepository extends Repository
         return empty($whereClause) ? '' : "WHERE " . implode(' AND ', $whereClause);
     }
 
-    public function getTotalCandidatures(string $recherche = '', string $statut = ''): int
+    public function getTotalCandidatures(array $clauses): int
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
-        $params = [];
-        $whereSql = $this->construireWhere($recherche, $statut, $params);
-
+        $whereSql = $this->where($clauses);
+		var_dump($clauses);
+		exit();
         $stmt = $pdo->prepare("SELECT COUNT(*) FROM candidature" . $whereSql);
-        foreach ($params as $key => $val) {
-            $stmt->bindValue($key, $val);
-        }
+		$this->bindValues($clauses, $stmt);
+
         $stmt->execute();
 
         return (int) $stmt->fetchColumn();

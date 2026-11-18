@@ -49,16 +49,18 @@ class ControleurRevision extends Controleur
         $ordre = strtoupper($_GET['ordre'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
 
         try {
-            $totalCandidatures = $this->candidatureRepository->getTotalCandidatures($recherche, $filtreStatut);
+			$clauses = array_merge([
+				"recherche" => $recherche,
+				"etat" => $filtreStatut,
+			], $this->candidatureFactory->getClauseForUser(Session::getInstance()->getOrNullFromUser('id') ?? ''));
+
+            $totalCandidatures = $this->candidatureRepository->getTotalCandidatures($clauses);
             $totalPages = max(1, (int)ceil($totalCandidatures / $parPage));
             $pageActuelle = min($pageActuelle, $totalPages);
 
 
             $candidatures = $this->candidatureRepository->getPage(
-                array_merge([
-                    "recherche" => $recherche,
-                    "etat" => $filtreStatut,
-                ], $this->candidatureFactory->getClauseForUser(Session::getInstance()->getOrNullFromUser('id') ?? '')),
+				$clauses,
                 $pageActuelle,
                 $parPage,
                 $tri,
