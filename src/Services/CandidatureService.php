@@ -214,7 +214,11 @@ class CandidatureService
 
         foreach ($ids as $id) {
             try {
-				$this->gererDemande($id, $etat);
+				$candidature = $this->repository->findByPrimaryKey($id);
+				if($candidature === EtatCandidature::Doublon
+				|| $candidature === EtatCandidature::ATTENTE) {
+					$this->gererDemande($id, $etat);
+				}
             } catch (DoubleInscriptionException $e) {
                 $erreursEmails[] = $e->getMessage();
             }
