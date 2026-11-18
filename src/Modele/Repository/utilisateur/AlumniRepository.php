@@ -54,8 +54,6 @@ class AlumniRepository extends UtilisateurRepository
     }
 
 
-
-
     protected function getChildEntityName(): string
     {
         return "alumni";
@@ -93,12 +91,12 @@ class AlumniRepository extends UtilisateurRepository
             "lienlinkedin" => $entity->getLienlinkedin(),
             "statutactuel" => $entity->getStatutActuel(),
             "dispomentorat"=> $entity->isDispomentorat(),
-            "dispotemoignage"=> $entity->isDispotemoignage(),
-            "dispojury" => $entity->isDispojury(),
-            "disporecrutement" => $entity->isDisporecrutement(),
-            "datenaissance"=> $entity->getDatenaissance()->format("Y-m-d"),
+            "dispotemoignage"=> $entity->isDispoTemoignage(),
+            "dispojury"=> $entity->isDispojury(),
+            "disporecrutement"=> $entity->isDisporecrutement(),
+            "datenaissance"=> $entity->getDatenaissance()->format('Y-m-d'),
             "nomusage"=> $entity->getNomusage(),
-            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "emailsecondaire"=> $entity->getEmailSecondaire()
         ];
     }
 
@@ -113,18 +111,18 @@ class AlumniRepository extends UtilisateurRepository
             "lienlinkedin" => $entity->getLienlinkedin(),
             "statutactuel" => $entity->getStatutActuel(),
             "dispomentorat"=> $entity->isDispomentorat(),
-            "dispotemoignage"=> $entity->isDispomentorat(),
+            "dispotemoignage"=> $entity->isDispoTemoignage(),
             "dispojury"=> $entity->isDispojury(),
             "disporecrutement"=> $entity->isDisporecrutement(),
             "datenaissance"=> $entity->getDatenaissance()->format('Y-m-d'),
             "nomusage"=> $entity->getNomusage(),
-            "emailsecondaire"=> $entity->getEmailSecondaire(),
+            "emailsecondaire"=> $entity->getEmailSecondaire()
         ];
     }
 
     protected function create(array $data): Entity
     {
-        return (new BuilderAlumni())
+        return new BuilderAlumni()
             ->setDataFromDb($data)
             ->setNumEtudiant( $data["numetudiant"] ?? null)
             ->setLienlinkedin($data["lienlinkedin"])
