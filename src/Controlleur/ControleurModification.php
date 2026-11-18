@@ -8,10 +8,14 @@ use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Exceptions\ForbiddenException;
+use WebApp\Exceptions\InputException;
 use WebApp\Factory\ProfilFactory;
+use WebApp\Factory\UserModificationFormFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
 use WebApp\Services\UtilisateurService;
+use WebApp\Validator\FormValidator;
 
 #[All_Is_Granted]
 #[RequireActif]
@@ -22,7 +26,9 @@ class ControleurModification extends Controleur
     public function __construct(
         private UtilisateurService $service,
         private ProfilFactory $factory,
-        private ProfilUpdateManager $manager
+        private UserModificationFormFactory $modifFactory,
+        private ProfilUpdateManager $manager,
+        private FormValidator $validator
     )
     {
         $this->controleurErreur = new ControleurErreur("layout.php");
@@ -34,7 +40,8 @@ class ControleurModification extends Controleur
     }
 
     #[GetMapping("/hub/utilisateur/profil/modifier")]
-    public function afficherModifierProfil(){
+    public function afficherModifierProfil(): void
+    {
         $id = $_GET['id'] ?? '';
         $oldData = Session::getInstance()->getOrNull("data_profil_modification");
         try {
@@ -58,26 +65,41 @@ class ControleurModification extends Controleur
 
         Session::getInstance()->unset("data_profil_modification");
 
-        $this->afficherVue('PREA/modificationInformationsPREA.php', ['anciennesValeurs'=> $oldData] ); //A MODIF
+        $this->afficherVue('Administrateur/modifierCompteUtilisateur.php', ['oldData'=> $oldData] ); //Formulaire à créer dans la tâche UI
     }
 
 
     #[PostMapping("/hub/utilisateur/profil/modifier")]
-    public function modifierProfil()
+    public function modifierProfil(): void
     {
         $id = $_POST['id'] ?? '';
-        $data = $_POST;
-        // il faut vérifier les datas avant bien sûr.
+
         try {
-            $user=$this->service->getUtilisateurById($id);
-            $user->updateDetails($data);
+            if($id === ''){
+                throw new InputException("Identifiant utilisateur manquant.");
+            }
+
+            $user = $this->service->getUtilisateurById($id);
+            $roleUser = $user->getRole();
+
+            $form = $this->modifFactory->updateFromRequest($_POST, $roleUser);
+
+            $target = $this->factory->createFromUser($user);
+            $currentUserId = Session::getInstance()->getOrNullFromUser('id');
+            $me = $this->service->getUtilisateurById($currentUserId);
+            if(!$this->manager->execute($me, $target)){
+                throw new ForbiddenException("Vous n'avez pas le droit de modifier ce profil.");
+            }
+
+            $this->validator->validateWithException($form);
+            $user->updateDetails($_POST);
             $this->service->updateUtilisateur($user);
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
             $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
         }
         catch (Exception $e) {
             Session::getInstance()->flash_error($e->getMessage());
-            Session::getInstance()->set('data_profil_modification', $data);
+            Session::getInstance()->set('data_profil_modification', $_POST);
             $this->redirect('hub', '/utilisateur/profil/modifier', ['id'=>$id]);
         }
     }

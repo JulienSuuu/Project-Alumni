@@ -21,14 +21,14 @@ class AdminRepository extends UtilisateurRepository
         return "administrateur";
     }
 
-    protected function getChildColumns(): array
-    {
-        return ["idadministrateur"];
-    }
-
     protected function getChildPrimaryKeyName(): string
     {
         return "idadministrateur";
+    }
+
+    protected function getChildColumns(): array
+    {
+        return ["idadministrateur"];
     }
 
     protected function getChildMutableColumns(): array

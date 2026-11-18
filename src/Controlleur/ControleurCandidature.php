@@ -9,6 +9,7 @@ use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
+use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\Session;
@@ -86,7 +87,7 @@ class ControleurCandidature extends Controleur
         } catch (DoubleInscriptionException|ArchiveException $e) {
             Session::getInstance()->flash_info($e->getMessage());
             $this->redirectToConnexionPage();
-        } catch (SuspensionException $e) {
+        } catch (SuspensionException|DataNotFoundException $e) {
             Session::getInstance()->flash_warning($e->getMessage());
             $this->redirectToConnexionPage();
         } catch (CandidatureException $e) {
