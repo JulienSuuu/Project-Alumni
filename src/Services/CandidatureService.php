@@ -144,7 +144,11 @@ class CandidatureService
         $candidature->setEtat(EtatCandidature::Doublon);
     }
 
-    public function gererDemande(int|string $idCandidature, EtatCandidature $etat): void
+	/**
+	 * @throws DoubleInscriptionException
+	 * @throws Exception
+	 */
+	public function gererDemande(int|string $idCandidature, EtatCandidature $etat): void
     {
         /** @var CandidatureDTO $candidature */
         $candidature = $this->repository->findByPrimaryKey($idCandidature);
@@ -188,7 +192,11 @@ class CandidatureService
         $candidature->setDateCloturation(new DateTime('today'));
         $this->repository->update($candidature);
     }
-    public function creerFicheDistincte(int $idCandidature): void
+
+	/**
+	 * @throws DoubleInscriptionException
+	 */
+	public function creerFicheDistincte(int $idCandidature): void
     {
         $this->gererDemande($idCandidature, EtatCandidature::ACCEPTE);
     }
@@ -210,7 +218,10 @@ class CandidatureService
         }
     }
 
-    public function gererCreationAlumni(CandidatureDTO $candidature, ?string $motDePasseClair = null): Alumni
+	/**
+	 * @throws DoubleInscriptionException
+	 */
+	public function gererCreationAlumni(CandidatureDTO $candidature, ?string $motDePasseClair = null): Alumni
     {
         if ($this->alumniRepository->emailExiste($candidature->email)) {
             throw new DoubleInscriptionException(
@@ -223,7 +234,7 @@ class CandidatureService
         $numEtudiant = $candidature->numEtudiant !== null ? (int)$candidature->numEtudiant : null;
 
         /** @var Alumni $alumni */
-        $alumni = (new BuilderAlumni())
+        $alumni = new BuilderAlumni()
             ->setNom($candidature->nomCandidat)
             ->setPrenom($candidature->prenomCandidat)
             ->setEmail($candidature->email)
