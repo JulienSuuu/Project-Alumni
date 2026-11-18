@@ -18,6 +18,11 @@ use WebApp\Modele\Repository\base\Repository;
 #[\WebApp\Attributes\component\Repository]
 class CandidatureRepository extends Repository
 {
+
+    public function __construct(private ParcoursRepository $parcoursRepository)
+    {
+    }
+
     /**
      * Recherche la candidature enregistrè à ce token
      * @return CandidatureDTO
@@ -51,7 +56,8 @@ class CandidatureRepository extends Repository
             $data["nonce"],
             (bool) $data["est_verifie"],
             $etat,
-            $data["id"]
+            $data["id"],
+            $this->parcoursRepository
         );
     }
 
@@ -131,7 +137,7 @@ class CandidatureRepository extends Repository
             "prenomcandidat" => $dto->prenomCandidat,
             "emailcandidat" => $dto->email,
             "datenaissancecandidat" => $dto->formatDateNaissance("Y-m-d"),
-            "numetudiantcandidat" => $dto->numEtudiant,
+            "numetudiantcandidat" =>$dto->numEtudiant,
             "anneeobtentiondiplome" => $dto->anneeObtention->format("Y"),
             "diplomecandidat" => $dto->diplome,
             "parcourscandidat" => $dto->nomparcours,
@@ -143,7 +149,10 @@ class CandidatureRepository extends Repository
         $sql = "SElECT * FROM candidaturesavecdepartement $clauses";
         $statement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
 
-        $statement->execute($array);
+        $this->bindValues($array, $statement);
+
+        $statement->execute();
+
         if($statement->rowCount() > 0){
             throw new DataNotFoundException("La candidature existe déjà");
         }
