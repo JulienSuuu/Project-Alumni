@@ -16,7 +16,7 @@ $anneeCourante = date('Y');
 <?php endif; ?>
 
 <div class="box">
-    <form action="<?= UrlService::generateUrl("modification", "modifierprofil") ?>" method="POST">
+    <form action="<?= UrlService::generateUrl("hub", "utilisateur/profil/modifier") ?>" method="POST">
         <div class="columns">
             <div class="column">
                 <div class="field">
