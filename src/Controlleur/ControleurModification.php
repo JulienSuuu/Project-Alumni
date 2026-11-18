@@ -58,7 +58,7 @@ class ControleurModification extends Controleur
 
         Session::getInstance()->unset("data_profil_modification");
 
-        $this->afficherVue('PREA/modificationInformationsPREA.php', ['anciennesValeurs'=> $oldData] ); //A MODIF
+        $this->afficherVue('utilisateur/modifier/modificationInformationsUtilisateur.php', ['anciennesValeurs'=> $oldData, 'user'=> $user] ); //A MODIF
     }
 
 
