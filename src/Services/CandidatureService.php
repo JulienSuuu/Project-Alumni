@@ -11,6 +11,7 @@ use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\DoubleInscriptionException;
+use WebApp\Exceptions\DoubleValidationExeption;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\MotDePasse;
 use WebApp\Lib\UuidGenerator;
@@ -157,9 +158,14 @@ class CandidatureService
 		 * On ne veut pas pouvoir modifier l'état d'une candidature
 		 * si elle est déjà acceptée ou refusée
 		 */
-		if($candidature->getEtat() === EtatCandidature::ACCEPTE
-		    || $candidature->getEtat() === EtatCandidature::REFUSE) {
-			return;
+		if($candidature->getEtat() === EtatCandidature::ACCEPTE) {
+			throw new DoubleValidationExeption(
+				"Impossible de modifier la candidature : elle a déjà été validée"
+			);
+		} else if($candidature->getEtat() === EtatCandidature::REFUSE){
+			throw new DoubleValidationExeption(
+				"Impossible de modifier la candidature : elle a déjà été refusée"
+			);
 		}
 
         if ($etat === EtatCandidature::ACCEPTE) {
