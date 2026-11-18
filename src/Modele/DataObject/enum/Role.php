@@ -8,7 +8,6 @@ enum Role : string
  case Alumni = "ROLE_ALUMNI";
  case Departement = "ROLE_DEPARTEMENT";
  case PREA = "ROLE_PREA";
- case GUEST = "ROLE_GUEST";
 
     /**
      * @param array $array

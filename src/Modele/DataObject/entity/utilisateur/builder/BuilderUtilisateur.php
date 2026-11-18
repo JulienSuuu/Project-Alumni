@@ -84,7 +84,7 @@ abstract class BuilderUtilisateur implements BuilderInterface
 
 
 
-    private Role $role = Role::GUEST;
+    private Role $role;
     private EtatUtilisateur $etatUtilisateur = EtatUtilisateur::ATTENTE;
 
     /**

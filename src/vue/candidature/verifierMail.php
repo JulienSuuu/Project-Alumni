@@ -1,3 +1,3 @@
 <?php
 
-echo "Votre mail à bien été sauvegardé !";
+echo "Votre mail a bien été sauvegardé !";
