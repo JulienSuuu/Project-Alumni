@@ -213,9 +213,13 @@ class CandidatureRepository extends Repository
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $whereSql = $this->where($clauses);
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM candidaturesavecdepartement" . $whereSql);
-		$this->bindValues($clauses, $stmt);
+		$sql = "SELECT COUNT(*) AS total FROM candidaturesavecdepartement $whereSql";
 
+        $stmt = $pdo->prepare($sql);
+		foreach ($clauses as $clause => $value) {
+			if(empty($value)) continue;
+			$stmt->bindValue($clause, $value);
+		}
         $stmt->execute();
 
         return (int) $stmt->fetchColumn();
