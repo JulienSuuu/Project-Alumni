@@ -47,7 +47,7 @@ class ControleurModification extends Controleur
         $oldData = Session::getInstance()->getOrNull("data_profil_modification");
         try {
             $user = $this->service->getUtilisateurById($id);
-            if(is_null($oldData)) $oldData = $user->getData();
+            if(is_null($oldData)) $oldData = $this->modifFactory->updateFromRequest($user->getData(), $user->getRole());
             $target = $this->factory->createFromUser($user);
             $me = $this->service->getUtilisateurById(Session::getInstance()->getOrNullFromUser('id'));
 
@@ -96,7 +96,7 @@ class ControleurModification extends Controleur
             $user->updateDetails($_POST);
             $this->service->updateUtilisateur($user);
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
-            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+            $this->redirectToHomePage();
         }
         catch (Exception $e) {
             Session::getInstance()->flash_error($e->getMessage());
