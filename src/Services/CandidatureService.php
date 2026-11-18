@@ -154,19 +154,6 @@ class CandidatureService
         /** @var CandidatureDTO $candidature */
         $candidature = $this->repository->findByPrimaryKey($idCandidature);
 
-		/*
-		 * On ne veut pas pouvoir modifier l'état d'une candidature
-		 * si elle est déjà acceptée ou refusée
-		 */
-		if($candidature->getEtat() === EtatCandidature::ACCEPTE) {
-			throw new DoubleValidationExeption(
-				"Impossible de modifier la candidature : elle a déjà été validée"
-			);
-		} else if($candidature->getEtat() === EtatCandidature::REFUSE){
-			throw new DoubleValidationExeption(
-				"Impossible de modifier la candidature : elle a déjà été refusée"
-			);
-		}
 
         if ($etat === EtatCandidature::ACCEPTE) {
             if ($this->alumniRepository->emailExiste($candidature->email)) {
@@ -213,7 +200,12 @@ class CandidatureService
 
         foreach ($ids as $id) {
             try {
-                $this->gererDemande($id, $etat);
+				$candidature = $this->repository->findByPrimaryKey($id);
+				if($candidature->getEtat() === EtatCandidature::Doublon
+				|| $candidature->getEtat() === EtatCandidature::ATTENTE) {
+					$this->gererDemande($id, $etat);
+				}
+
             } catch (DoubleInscriptionException $e) {
                 $erreursEmails[] = $e->getMessage();
             }
