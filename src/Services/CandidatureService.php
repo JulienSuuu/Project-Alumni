@@ -180,10 +180,12 @@ class CandidatureService
         return $this->repository->findByTokenAccess($token);
     }
 
+    /**
+     * @throws Exception
+     */
     public function verifierMail(string $nonce) : Entity {
         if(empty($nonce)) throw new Exception();
         $candidature = $this->repository->findByNonce($nonce);
-        if($candidature === null) throw new Exception();
         $candidature->setEstVerifie(true);
         $candidature->setNonce(null);
         $this->repository->update($candidature);
@@ -198,6 +200,10 @@ class CandidatureService
         );
     }
 
+    /**
+     * @throws DataNotFoundException
+     * @throws Exception
+     */
     public function fusionnerDoublon(int $idCandidature): void
     {
         /** @var CandidatureDTO $candidature */
@@ -231,6 +237,10 @@ class CandidatureService
         );
     }
 
+    /**
+     * @throws RandomException
+     * @throws Exception
+     */
     public function creerFicheDistincte(int $idCandidature): void
     {
         /** @var CandidatureDTO $candidature */

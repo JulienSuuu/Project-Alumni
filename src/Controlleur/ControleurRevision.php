@@ -66,17 +66,27 @@ class ControleurRevision extends Controleur
 	#[PostMapping("/candidature/accepter")]
 	public function accepterDemande()
 	{
+        $id = $_POST['id'];
+        try {
+            $this->candidatureService->gererDemande($id, EtatCandidature::ACCEPTE);
+            $this->candidatureService->gererCreationAlumni($this->candidatureRepository->getCandidatureById($id));
+        }catch (\Exception $e){
+
+        }
+
+
 		$this->candidatureService->gererDemande($_POST['id'], EtatCandidature::ACCEPTE);
 		$this->candidatureService->gererCreationAlumni($this->candidatureRepository->getCandidatureById($_POST['id']));
-		$this->reviserCandidatures();
+		$this->redirect("resivion", "candidatures");
 	}
 
 	#[PostMapping("/candidature/refuser")]
 	public function refuserDemande()
 	{
 		$this->candidatureService->gererDemande($_POST['id'], EtatCandidature::REFUSE);
-		$this->reviserCandidatures();
-	}
+        $this->redirect("resivion", "candidatures");
+
+    }
 
 	#[PostMapping("/candidature/action-groupee")]
 	public function actionGroupee()

@@ -132,6 +132,7 @@ class CandidatureRepository extends Repository
     }
 
     /**
+     * @return CandidatureDTO
      * @throws Exception
      */
     public function findByNonce(string $nonce) : Entity{
@@ -150,13 +151,21 @@ class CandidatureRepository extends Repository
 	 * @param int $parPage
 	 * @return array
 	 */
-	public function getPage(int $page, int $parPage = 10): array
+	public function getPage(int $page, int $parPage = 10, array $clausesMap = []): array
 	{
 		$offset = ($page - 1) * $parPage;
 
 		$pdo = ConnexionBaseDeDonnees::getPdo();
 
 		$sql = "SELECT * FROM candidature LIMIT :parPage OFFSET :offset";
+        $clausesString = array_map(function ($key){
+            return $key . " = :" . $key;
+        }, array_keys($clausesMap));
+
+        $clauses = implode(" AND ", $clausesString);
+
+        $sql .= " WHERE $clauses";
+
 		$stmt = $pdo->prepare($sql);
 
 		$stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
@@ -183,4 +192,7 @@ class CandidatureRepository extends Repository
 		$stmt->execute();
 		return $this->create($stmt->fetch(PDO::FETCH_ASSOC));
 	}
+
+
+
 }
