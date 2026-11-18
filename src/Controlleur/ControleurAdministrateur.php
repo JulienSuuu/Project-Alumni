@@ -112,6 +112,7 @@ class ControleurAdministrateur extends Controleur
             self::afficherVue('utilisateur/liste.php', [
                 'titre' => 'Liste des utilisateurs',
                 'utilisateurs' => $utilisateurs,
+                'totalUtilisateurs' => $totalUtilisateurs,
                 'pageActuelle' => $pageActuelle,
                 'totalPages' => $totalPages
             ]);
