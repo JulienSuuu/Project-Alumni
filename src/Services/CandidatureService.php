@@ -10,6 +10,7 @@ use WebApp\Attributes\component\Service;
 use WebApp\Attributes\Inject;
 use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
+use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\DoubleInscriptionException;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\MotDePasse;
@@ -45,6 +46,7 @@ class CandidatureService
     /**
      * @throws CandidatureException|RandomException
      * @throws SuspensionException|ArchiveException
+     * @throws DataNotFoundException
      * @throws DoubleInscriptionException
      * @throws Exception
      */
@@ -94,6 +96,9 @@ class CandidatureService
     {
     }
 
+    /**
+     * @throws DataNotFoundException
+     */
     public function fusionnerDoublon(int $idCandidature): void
     {
         /** @var CandidatureDTO $candidature */
@@ -262,6 +267,7 @@ class CandidatureService
             nomparcours: $data->parcours,
             nonce: VerificationEmail::createNonce(),
             est_verifie: false,
+            injector: $this->parcoursService->getRepository()
         );
     }
 

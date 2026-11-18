@@ -13,7 +13,6 @@ use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\Repository\CandidatureLookupRepository;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Services\CandidatureService;
 use WebApp\Services\ParcoursService;
