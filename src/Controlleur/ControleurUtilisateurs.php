@@ -108,19 +108,6 @@ class ControleurUtilisateurs extends Controleur
         ]);
     }
 
-    #[GetMapping("/utilisateur/verifierMail")]
-    public function verifierMail(): void {
-        $nonce = $_GET['nonce'] ?? '';
-        try{
-            $this->service->verifierMail($nonce);
-            $this->afficherVue(
-                cheminVue: 'utilisateur/verifierMail.php',
-                parametres : ["titre"=> "Verification Mail"]);
-
-        }catch (\Exception $e){
-            print_r($e->getMessage());}
-    }
-
 
     protected function getLayout(): string
     {

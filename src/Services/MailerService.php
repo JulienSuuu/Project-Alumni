@@ -88,7 +88,7 @@ class MailerService implements MailerServiceInterface
         $sujet = "Confirmation de votre email";
         $enTete="Content-type:text/html;charset=UTF-8\r\n";
         $baseUrl = UrlService::baseUrl();
-        $url = $baseUrl . UrlService::generateUrl("utilisateur", "verifierMail", params : ["nonce" => $nonce]);
+        $url = $baseUrl . UrlService::generateUrl("mail", "verification", params : ["nonce" => $nonce]);
         $corpEmail = "<a href=\"$url\">Validation de votre email</a>";
         mail($destinataire, $sujet, $corpEmail, $enTete);
     }

@@ -3,11 +3,15 @@
     --color-surface: #FFFFFF;
     --color-text-main: #202733;
     --color-text-muted: #536173;
+    --color-text-muted-hover: #3E4C5E;
     --color-primary: #3182CE;
     --color-primary-hover: #2563EB;
     --color-cyan: #0089BF;
+    --color-cyan-hover: #006F9B;
     --color-green: #8CC63F;
     --color-green-hover: #7AB332;
+    --color-warning: #F59E0B;
+    --color-warning-hover: #D97706;
     --color-danger: #EF2D4D;
     --color-danger-hover: #D91E3E;
     --color-border: #E5E7EB;
@@ -38,16 +42,11 @@ main.main-content {
     color: var(--color-text-main);
 }
 
-.subtitle,
-.help,
-.heading,
-.has-text-grey {
+.subtitle, .help, .heading, .has-text-grey {
     color: var(--color-text-muted) !important;
 }
 
-.box,
-.card,
-.surface-card {
+.box, .card, .surface-card {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
@@ -58,44 +57,74 @@ main.main-content {
     padding: 24px;
 }
 
-.button.is-primary,
-.btn-primary-custom {
+.button.is-primary, .btn-primary-custom {
     background-color: var(--color-primary) !important;
     border-color: transparent !important;
     color: #FFFFFF !important;
     font-weight: 600;
 }
 
-.button.is-primary:hover,
-.btn-primary-custom:hover {
+.button.is-primary:hover, .btn-primary-custom:hover {
     background-color: var(--color-primary-hover) !important;
     color: #FFFFFF !important;
 }
 
-.button.is-success,
-.btn-accept-custom {
+.button.is-info {
+    background-color: var(--color-cyan) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+}
+
+.button.is-info:hover {
+    background-color: var(--color-cyan-hover) !important;
+    color: #FFFFFF !important;
+}
+
+.button.is-success, .btn-accept-custom {
     background-color: var(--color-green) !important;
     border-color: transparent !important;
     color: #FFFFFF !important;
     font-weight: 600;
 }
 
-.button.is-success:hover,
-.btn-accept-custom:hover {
+.button.is-success:hover, .btn-accept-custom:hover {
     background-color: var(--color-green-hover) !important;
     color: #FFFFFF !important;
 }
 
-.button.is-danger,
-.btn-danger-custom {
+.button.is-warning {
+    background-color: var(--color-warning) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+}
+
+.button.is-warning:hover {
+    background-color: var(--color-warning-hover) !important;
+    color: #FFFFFF !important;
+}
+
+.button.is-dark {
+    background-color: var(--color-text-muted) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+    font-weight: 600;
+}
+
+.button.is-dark:hover {
+    background-color: var(--color-text-muted-hover) !important;
+    color: #FFFFFF !important;
+}
+
+.button.is-danger, .btn-danger-custom {
     background-color: var(--color-danger) !important;
     border-color: transparent !important;
     color: #FFFFFF !important;
     font-weight: 600;
 }
 
-.button.is-danger:hover,
-.btn-danger-custom:hover {
+.button.is-danger:hover, .btn-danger-custom:hover {
     background-color: var(--color-danger-hover) !important;
     color: #FFFFFF !important;
 }
@@ -123,8 +152,7 @@ main.main-content {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
-.navbar.navbar-charte .navbar-item,
-.navbar.navbar-charte .navbar-link {
+.navbar.navbar-charte .navbar-item, .navbar.navbar-charte .navbar-link {
     color: var(--color-text-main);
     font-weight: 500;
 }
