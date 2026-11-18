@@ -58,6 +58,8 @@ class CandidatureService
 
         $candidature = $this->creerCandidature($dto);
 
+        $this->repository->findIfAlreadyExist($candidature);
+
         $this->verifierDoublon($candidature);
 
         return $candidature;
