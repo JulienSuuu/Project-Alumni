@@ -14,11 +14,6 @@ use WebApp\Factory\ProfilFactory;
 use WebApp\Factory\UserModificationFormFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
-use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
-use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartement;
-use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationUtilisateurForm;
-use WebApp\Securite\ProfileUpdatePolicy;
 use WebApp\Services\UtilisateurService;
 use WebApp\Validator\FormValidator;
 
