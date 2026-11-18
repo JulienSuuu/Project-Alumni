@@ -207,8 +207,8 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
                 "email" => $this->email,
                 "etat" => $this->etat,
                 "role" => $this->role,
-                "Numero de Telephone" => $this->numeroTelephone,
-                "Photo de profil" => $this->photoprofil,
+                "numTel" => $this->numeroTelephone,
+                "photoProfil" => $this->photoprofil,
             ],
             $this->getDetails()
         );

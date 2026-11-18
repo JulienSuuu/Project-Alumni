@@ -14,6 +14,7 @@ use WebApp\Factory\ProfilFactory;
 use WebApp\Factory\UserModificationFormFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
+use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Services\UtilisateurService;
 use WebApp\Validator\FormValidator;
 
@@ -46,7 +47,7 @@ class ControleurModification extends Controleur
         $oldData = Session::getInstance()->getOrNull("data_profil_modification");
         try {
             $user = $this->service->getUtilisateurById($id);
-            if(is_null($oldData)) $oldData = $user->getData();
+            if(is_null($oldData)) $oldData = $this->modifFactory->updateFromRequest($user->getData(), $user->getRole());
             $target = $this->factory->createFromUser($user);
             $me = $this->service->getUtilisateurById(Session::getInstance()->getOrNullFromUser('id'));
 
@@ -65,7 +66,7 @@ class ControleurModification extends Controleur
 
         Session::getInstance()->unset("data_profil_modification");
 
-        $this->afficherVue('Administrateur/modifierCompteUtilisateur.php', ['oldData'=> $oldData] ); //Formulaire à créer dans la tâche UI
+        $this->afficherVue('utilisateur/modifier/modificationInformationsUtilisateur.php', ['anciennesValeurs'=> $oldData, 'user'=> $user] ); //A MODIF
     }
 
 
@@ -95,11 +96,11 @@ class ControleurModification extends Controleur
             $user->updateDetails($_POST);
             $this->service->updateUtilisateur($user);
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
-            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+            $this->redirectToHomePage();
         }
         catch (Exception $e) {
             Session::getInstance()->flash_error($e->getMessage());
-            Session::getInstance()->set('data_profil_modification', $_POST);
+            Session::getInstance()->set('data_profil_modification', $this->modifFactory->updateFromRequest($_POST, Session::getInstance()->getOrNullFromUser('role')));
             $this->redirect('hub', '/utilisateur/profil/modifier', ['id'=>$id]);
         }
     }

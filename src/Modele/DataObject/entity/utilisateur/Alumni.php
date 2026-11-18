@@ -56,10 +56,10 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
     public function getDetails(): array
     {
         return [
-            'Numéro étudiant' => $this->numEtudiant,
-            'Statut professionnel' => $this->statutActuel,
-            'Profil LinkedIn' => $this->lienLinkedin,
-            'Email secondaire' => $this->emailSecondaire,
+            'numEtudiant' => $this->numEtudiant,
+            'statutPro' => $this->statutActuel,
+            'lienLinkedin' => $this->lienLinkedin,
+            'emailSecondaire' => $this->emailSecondaire,
             'Date de naissance' => $this->dateNaissance?->format('d/m/Y'),
             'Mentorat' => $this->dispoMentorat,
             'Témoignage' => $this->dispoTemoignage,

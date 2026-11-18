@@ -217,4 +217,37 @@ class UiHelper
         );
     }
 
+    public static function input(
+        string $type,
+        string $id,
+        string $nom,
+        string $placeholder,
+        string $title,
+        bool $error = false,
+        ?string $pattern = null,
+        ?string $value = null,
+        bool $isRequired = true,
+
+    ): string
+    {
+
+        return sprintf(
+            '<input class="input %b" type="%s" id="%s"
+                   name="%s" placeholder="%s" maxlength="50"
+                   pattern="%s"
+                   title="%s"
+                   value="%s"
+                   %s>',
+            $error ? "is-danger" : "",
+            $type,
+            $id,
+            $nom,
+            $placeholder,
+            $pattern,
+            $title,
+            self::e($value),
+            ($isRequired ? "required" : "")
+        );
+    }
+
 }
