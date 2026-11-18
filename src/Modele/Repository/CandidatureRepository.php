@@ -132,84 +132,55 @@ class CandidatureRepository extends Repository
     }
 
     /**
+     * @return CandidatureDTO
      * @throws Exception
      */
     public function findByNonce(string $nonce) : Entity{
         return $this->findByKey("nonce", $nonce);
     }
 
-    private function construireWhere(string $recherche, string $statut, array &$params): string
-    {
-        $conditions = [];
+	public function getTotalCandidatures(): int
+	{
+		$pdo = ConnexionBaseDeDonnees::getPdo();
+		$stmt = $pdo->query("SELECT COUNT(*) FROM candidature");
+		return (int) $stmt->fetchColumn();
+	}
 
-        if ($recherche !== '') {
-            $conditions[] = "CONCAT_WS(' ', nomcandidat, prenomcandidat, emailcandidat, CAST(numetudiantcandidat AS TEXT)) ILIKE :recherche";
-            $params[':recherche'] = '%' . $recherche . '%';
-        }
+	/**
+	 * @param int $page
+	 * @param int $parPage
+	 * @return array
+	 */
+	public function getPage(int $page, int $parPage = 10, array $clausesMap = []): array
+	{
+		$offset = ($page - 1) * $parPage;
 
-        if ($statut !== '') {
-            $conditions[] = "etat = :statut";
-            $params[':statut'] = $statut;
-        }
+		$pdo = ConnexionBaseDeDonnees::getPdo();
 
-        return empty($conditions) ? '' : ' WHERE ' . implode(' AND ', $conditions);
-    }
+		$sql = "SELECT * FROM candidature LIMIT :parPage OFFSET :offset";
+        $clausesString = array_map(function ($key){
+            return $key . " = :" . $key;
+        }, array_keys($clausesMap));
 
-    public function getTotalCandidatures(string $recherche = '', string $statut = ''): int
-    {
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-        $params = [];
-        $whereSql = $this->construireWhere($recherche, $statut, $params);
+        $clauses = implode(" AND ", $clausesString);
 
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM candidature" . $whereSql);
-        foreach ($params as $key => $val) {
-            $stmt->bindValue($key, $val);
-        }
-        $stmt->execute();
+        $sql .= " WHERE $clauses";
 
-        return (int) $stmt->fetchColumn();
-    }
+		$stmt = $pdo->prepare($sql);
 
-    public function getPage(
-        int $page,
-        int $parPage = 10,
-        string $recherche = '',
-        string $statut = '',
-        string $tri = 'date',
-        string $ordre = 'DESC'
-    ): array {
-        $offset = ($page - 1) * $parPage;
-        $pdo = ConnexionBaseDeDonnees::getPdo();
+		$stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
+		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 
-        $params = [];
-        $whereSql = $this->construireWhere($recherche, $statut, $params);
+		$stmt->execute();
 
-        $ordreSql = strtoupper($ordre) === 'ASC' ? 'ASC' : 'DESC';
-        $orderBySql = match ($tri) {
-            'candidat' => "ORDER BY LOWER(prenomcandidat) $ordreSql, LOWER(nomcandidat) $ordreSql",
-            'cursus' => "ORDER BY LOWER(diplomecandidat) $ordreSql, LOWER(parcourscandidat) $ordreSql, anneeobtentiondiplome $ordreSql",
-            'statut' => "ORDER BY etat $ordreSql, datedepot DESC",
-            default => "ORDER BY datedepot $ordreSql, id $ordreSql"
-        };
+		$candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
+		$result = [];
 
-        $sql = "SELECT * FROM candidature $whereSql $orderBySql LIMIT :parPage OFFSET :offset";
-        $stmt = $pdo->prepare($sql);
-
-        foreach ($params as $key => $val) {
-            $stmt->bindValue($key, $val);
-        }
-        $stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-
-        $candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $result = [];
-
-        foreach ($candidatures as $candidature) {
-            $result[] = $this->create($candidature);
-        }
-        return $result;
-    }
+		foreach ($candidatures as $candidature) {
+			$result[] = $this->create($candidature);
+		}
+		return $result;
+	}
 
 	public function getCandidatureById(int|string $id): CandidatureDTO{
 		$pdo = ConnexionBaseDeDonnees::getPdo();
@@ -221,4 +192,7 @@ class CandidatureRepository extends Repository
 		$stmt->execute();
 		return $this->create($stmt->fetch(PDO::FETCH_ASSOC));
 	}
+
+
+
 }

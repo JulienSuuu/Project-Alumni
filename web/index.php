@@ -23,7 +23,6 @@ $cacheDir = __DIR__ . '/../var/cache';
 
 $loader = new \WebApp\Loader\ServiceLoader();
 $handler = new \WebApp\Loader\Registry\ComponentRegistry($isDebug, $srcPath, $cacheDir) ;
-$handler->resolve(\WebApp\Securite\Handler\base\HandlerInterface::class);
 $loader->set(\WebApp\Loader\Registry\ComponentRegistry::class, $handler);
 
 
