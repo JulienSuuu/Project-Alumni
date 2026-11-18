@@ -1,3 +1,3 @@
 <?php
 
-echo "Votre mail à bien été validé !";
+echo "Votre mail a bien été validé !";

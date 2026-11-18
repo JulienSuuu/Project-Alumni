@@ -70,7 +70,7 @@ use WebApp\Services\UrlService;
                     </div>
                     <div class="media-content">
                         <p class="title is-5">Offres & Stages</p>
-                        <p class="subtitle is-6 has-text-grey">Sprint 2</p>
+                        <p class="subtitle is-6 has-text-grey">Sprint 3</p>
                     </div>
                 </div>
                 <div class="content">
@@ -78,7 +78,7 @@ use WebApp\Services\UrlService;
                 </div>
             </div>
             <footer class="card-footer">
-                <span class="card-footer-item has-text-grey-light">Prévu au Sprint 2</span>
+                <span class="card-footer-item has-text-grey-light">Prévu au Sprint 3</span>
             </footer>
         </div>
     </div>
@@ -92,7 +92,7 @@ use WebApp\Services\UrlService;
                     </div>
                     <div class="media-content">
                         <p class="title is-5">Événements</p>
-                        <p class="subtitle is-6 has-text-grey">Sprint 2</p>
+                        <p class="subtitle is-6 has-text-grey">Sprint 3</p>
                     </div>
                 </div>
                 <div class="content">
@@ -100,7 +100,7 @@ use WebApp\Services\UrlService;
                 </div>
             </div>
             <footer class="card-footer">
-                <span class="card-footer-item has-text-grey-light">Prévu au Sprint 2</span>
+                <span class="card-footer-item has-text-grey-light">Prévu au Sprint 3</span>
             </footer>
         </div>
     </div>
