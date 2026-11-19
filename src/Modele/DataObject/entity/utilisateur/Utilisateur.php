@@ -197,7 +197,7 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         );
     }
 
-    function getData()
+    function getData(): array
     {
         return array_merge(
             [
@@ -218,7 +218,7 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         $this->setNom(trim($details["nom"] ?? $this->nom));
         $this->setPrenom(trim($details["prenom"] ?? $this->prenom));
         $this->setEmail(trim($details["email"] ?? $this->email));
-        $this->setNumeroTelephone(trim($details["numTel"] ?? $this->numeroTelephone));
+        $this->setNumeroTelephone(trim($details["numTel"]) ?? $this->numeroTelephone);
         $this->setPhotoprofil($details["photoProfil"] ?? $this->photoprofil);
 
         return $this;

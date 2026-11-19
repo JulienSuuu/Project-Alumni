@@ -6,12 +6,14 @@ use WebApp\Services\View;
 
 /**
 * @var \WebApp\Services\View $view
-* @var \WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm $anciennesValeurs
+* @var \WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm $form
+ * @var array $erreurs
  * @var Utilisateur $user
 */
 
 echo $view->render('utilisateur/modifier/formulaire.php', [
-    'form' => $anciennesValeurs,
+    'form' => $form,
     'user' => $user,
+    'erreurs' => $erreurs,
 ]);
 ?>

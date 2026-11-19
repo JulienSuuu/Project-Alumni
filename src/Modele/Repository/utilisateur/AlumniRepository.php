@@ -21,7 +21,7 @@ class AlumniRepository extends UtilisateurRepository
     /**
      * @param AlumniParcoursRepository $alumniParcoursRepository le repository à injecter à l'alumni pour le lazy loading
      */
-    public function __construct(AlumniParcoursRepository $alumniParcoursRepository)
+    public function __construct(private AlumniParcoursRepository $alumniParcoursRepository)
     {}
 
     /**
@@ -134,6 +134,7 @@ class AlumniRepository extends UtilisateurRepository
             ->setDatenaissance($data["datenaissance"] )
             ->setNomusage($data["nomusage"])
             ->setEmailSecondaire($data["emailsecondaire"])
+            ->setAlumniParcoursInjector($this->alumniParcoursRepository)
             ->build();
     }
 

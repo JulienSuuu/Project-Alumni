@@ -98,11 +98,20 @@ class AlumniParcoursRepository extends Repository implements AlumniParcoursInjec
         return ["anneeobtention"];
     }
 
+    /**
+     * @param AlumniParcours $entity
+     * @return int|string
+     */
     protected function getEntityPrimaryKey(Entity $entity): int|string
     {
         return $entity->idAlumni;
     }
 
+
+    /**
+     * @param AlumniParcours $entity
+     * @return array
+     */
     protected function formatData(Entity $entity): array
     {
         return [

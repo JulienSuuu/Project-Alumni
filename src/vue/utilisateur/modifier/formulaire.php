@@ -1,107 +1,136 @@
 <?php
 
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartement;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
+use WebApp\Services\UiHelper as Ui;
 use WebApp\Services\UrlService;
+use WebApp\Services\View;
 
 /**
- * @var \WebApp\Services\View $view
- * @var \WebApp\Modele\DataObject\entity\utilisateur\Utilisateur $user
- * @var \WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm $form
- *
-*/
+ * @var View $view
+ * @var Utilisateur $user
+ * @var PersonForm $form
+ * @var array $erreurs
+ */
+
+$erreurs ??= [];
+$nomPattern = '^[A-Za-zÀ-ÖØ-öø-ÿ]+([\s\'\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$';
+$nomTitle = "Lettres, espaces, apostrophes et tirets simples uniquement (ex: Dupont, De Smet, D'Onofrio)";
+
+$identiteHtml = '<div class="columns is-multiline">'
+        . '<div class="column is-half">'
+        . Ui::formInput(
+                name: 'nom',
+                label: 'Nom',
+                type: 'text',
+                value: $form->nom ?? '',
+                error: $erreurs['nom'] ?? null,
+                placeholder: 'Votre nom',
+                pattern: $nomPattern,
+                title: $nomTitle,
+                required: false,
+                maxLength: 50
+        )
+        . '</div>'
+        . '<div class="column is-half">'
+        . Ui::formInput(
+                name: 'prenom',
+                label: 'Prénom',
+                value: $form->prenom ?? '',
+                error: $erreurs['prenom'] ?? null,
+                placeholder: 'Votre prénom',
+                pattern: $nomPattern,
+                title: $nomTitle,
+                required: false,
+                maxLength: 50
+        )
+        . '</div>'
+        . '<div class="column is-half">'
+        . Ui::formInput(
+                name: 'numTel',
+                label: 'Numéro de téléphone',
+                type: 'tel',
+                value: $form->numTel ?? '',
+                error: $erreurs['numTel'] ?? null,
+                placeholder: '0765432109',
+                faIcon: 'fas fa-phone',
+                required: false,
+                maxLength: 20
+        )
+        . '</div>'
+        . '</div>';
+
+$initiales = strtoupper(
+        mb_substr($user->getPrenom() ?? '', 0, 1) . mb_substr($user->getNom() ?? '', 0, 1)
+);
 ?>
+<div class="container is-max-desktop py-4">
+    <?php require __DIR__."/../../flash.php"?>
 
-<h1 class="title has-text-centered mb-5">Modifications des informations</h1>
+    <div class="card shadow-sm" style="border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden;">
+        <div class="card-content p-6">
+            <?php if (!empty($erreurs['global'])): ?>
+                <?= Ui::notification(Ui::e($erreurs['global']), 'is-danger', 'fas fa-exclamation-circle') ?>
+            <?php endif; ?>
 
-<?php if (!empty($erreurs['global'])): ?>
-    <div class="notification is-danger is-light">
-        <?= htmlspecialchars($erreurs['global'], ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
+            <form action="<?= UrlService::generateUrl('hub', 'utilisateur/profil/modifier') ?>" method="POST">
+                <input type="hidden" name="id" value="<?= Ui::e($user->id) ?>">
 
-<div class="box">
-    <form action="<?= UrlService::generateUrl("hub", "utilisateur/profil/modifier") ?>" method="POST">
-        <input hidden="hidden" name="id" value=<?=$user->id?>>
+                <div class="is-flex is-justify-content-space-between is-align-items-flex-start is-flex-wrap-wrap mb-5" style="gap: 1.5rem;">
+                    <div class="is-flex" style="gap: 1.25rem; align-items: flex-start;">
+                        <div style="flex-shrink: 0; position: relative; display: inline-block;">
+                            <?= Ui::avatar($user->getPhotoprofil(), $user->getInitiales(), 88) ?>
+                        </div>
 
-        <div class="columns">
-            <div class="column">
-                <div class="field">
-                    <label class="label" for="nom">Nom</label>
-                    <div class="control">
-                        <input class="input <?= isset($erreurs['nom']) ? 'is-danger' : '' ?>" type="text" id="nom"
-                               name="nom" placeholder="Votre nom" maxlength="50"
-                               pattern="^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$"
-                               title="Lettres, espaces, apostrophes et tirets simples uniquement (ex: Dupont, De Smet, D'Onofrio)"
-                               value="<?= htmlspecialchars($form->nom ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                               required></div>
-                    <?php if (isset($erreurs['nom'])): ?>
-                        <p class="help is-danger"><?= htmlspecialchars($erreurs['nom'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php endif; ?>
-                </div>
-            </div>
-            <div class="column">
-                <div class="field">
-                    <label class="label" for="prenom">Prénom</label>
-                    <div class="control">
-                        <input class="input <?= isset($erreurs['prenom']) ? 'is-danger' : '' ?>" type="text" id="prenom"
-                               name="prenom" placeholder="Votre prénom" maxlength="50"
-                               pattern="^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$"
-                               title="Lettres, espaces, apostrophes et tirets simples uniquement (ex: Jean-Luc, Jean Luc)"
-                               value="<?= htmlspecialchars($form->prenom ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                               required></div>
-                    <?php if (isset($erreurs['prenom'])): ?>
-                        <p class="help is-danger"><?= htmlspecialchars($erreurs['prenom'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-
-        <div class="columns">
-            <div class="column">
-                <div class="field">
-                    <label class="label" for="email">Adresse email</label>
-                    <div class="control has-icons-left">
-                        <input class="input <?= isset($erreurs['email']) ? 'is-danger' : '' ?>" type="email" id="email"
-                               name="email" placeholder="exemple@etu.umontpellier.fr" maxlength="254"
-                               value="<?= htmlspecialchars($form->email ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                               required>
-                        <span class="icon is-small is-left">
-                            <i class="fas fa-envelope"></i>
-                        </span>
-                    </div>
-                    <?php if (isset($erreurs['email'])): ?>
-                        <p class="help is-danger"><?= htmlspecialchars($erreurs['email'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php endif; ?>
-                </div>
-            </div>
-            <div class="column">
-                <div class="field">
-                    <label class="label" for="tel">Numéro de téléphone</label>
-                    <div class="control has-icons-left">
-                        <input class="input <?= isset($erreurs['Numero de Telephone']) ? 'is-danger' : '' ?>" type="tel" id="tel"
-                               name="telephone" placeholder="0765432109" maxlength="254"
-                               value="<?= htmlspecialchars($form->numTel ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                               required>
-                        <span class="icon is-small is-left">
-                                    <i class="fas fa-phone"></i>
+                        <div>
+                            <h1 class="title is-4 mb-1" style="color: #111827; font-weight: 700;">
+                                <?= Ui::e(($user->getPrenom() ?? '') . ' ' . ($user->getNom() ?? '')) ?>
+                                <span class="has-text-grey" style="font-weight: 200; font-size: 0.8rem;">
+                                    #<?= Ui::e($user->id) ?>
                                 </span>
+                            </h1>
+
+                            <div class="tags are-small mb-3">
+                                <?= Ui::tag('Modification', 'is-info', true, 'fas fa-user-edit') ?>
+                                <?php if ($user->getRole() !== null): ?>
+                                    <?= Ui::tag($user->getRole()->name, 'is-link', true, 'fas fa-id-badge') ?>
+                                <?php endif; ?>
+                            </div>
+
+                            <div style="font-size: 0.875rem;">
+                                <?= Ui::contactLine('fas fa-envelope', 'Email', $user->getEmail()) ?>
+                                <?= Ui::contactLine('fas fa-phone', 'Téléphone', $user->getNumeroTelephone() ?? 'Non renseigné') ?>
+                            </div>
+                        </div>
                     </div>
-                    <?php if (isset($erreurs['Numero de Telephone'])): ?>
-                        <p class="help is-danger"><?= htmlspecialchars($erreurs['Numero de Telephone'], ENT_QUOTES, 'UTF-8') ?></p>
-                    <?php endif; ?>
+
+                    <div class="is-flex is-flex-direction-column is-justify-content-flex-end" style="margin-top: auto;">
+                        <div class="buttons are-small is-flex is-flex-direction-row-reverse" style="gap: 6px; margin-bottom: 0;">
+                            <button id="btnSubmit" class="button is-primary has-text-weight-semibold" type="submit">
+                                <span class="icon is-small"><i class="fas fa-check"></i></span>
+                                <span>Enregistrer</span>
+                            </button>
+                            <a href="<?= UrlService::generateUrl('hub', 'utilisateurs/profil', ['id' => $user->id]) ?>" class="button is-light">
+                                Annuler
+                            </a>
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                <hr class="my-5" style="background-color: #f3f4f6; height: 1px; border: none;">
+
+                <?= Ui::box('Informations générales', 'fas fa-id-card', 'has-text-info', $identiteHtml) ?>
+
+                <?php if ($form instanceof ModificationAlumni): ?>
+                    <?= $view->render('utilisateur/modifier/partials/alumni.php', ['form' => $form, 'erreurs' => $erreurs]) ?>
+                <?php elseif ($form instanceof ModificationDepartement): ?>
+                    <?= $view->render('utilisateur/modifier/partials/admin_departement.php', ['form' => $form, 'erreurs' => $erreurs]) ?>
+                <?php endif; ?>
+
+            </form>
+
         </div>
-        <?php if ($form instanceof \WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni): ?>
-            <?= $view->render('utilisateur/modifier/partials/alumni.php', ['form'=> $form]) ?>
-        <?php elseif ($user instanceof \WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartement): ?>
-            <?= $view->render('utilisateur/modifier/partials/admin_departement.php', ['form'=> $form]) ?>
-        <?php endif; ?>
-        <div class="field mt-5">
-            <div class="control">
-                <button id="btnSubmit" class="button is-primary is-fullwidth" type="submit">
-                    Modifier les informations
-                </button>
-            </div>
-        </div>
-    </form>
+    </div>
 </div>

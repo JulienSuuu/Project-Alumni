@@ -10,7 +10,7 @@ use WebApp\Attributes\form\PersonName;
 use WebApp\Attributes\form\Regex;
 use WebApp\Modele\DataObject\Form\CandidatureFormDto;
 
-class ModificationAlumni extends PersonName
+class ModificationAlumni extends PersonForm
 {
     #[Length(120)]
     public ?string $statutPro = null;
