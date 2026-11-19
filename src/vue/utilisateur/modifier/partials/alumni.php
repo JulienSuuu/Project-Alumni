@@ -1,86 +1,72 @@
 <?php
 
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
 use WebApp\Services\UiHelper as Ui;
 
-/* @var \WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni $form*/
+/**
+ * @var ModificationAlumni|null $form
+ * @var array<string, string> $erreurs
+ */
 
-$nomDUsage = '  <div class="columns">
-                <div class="column">
-                <div class="field">
-                <label class="label" for="nomdusage">Nom d\'usage</label>'
-                . Ui::input(
-                        "text",
-                        "nomUsage",
-                        "nomUsage",
-                        "Votre nom d'usage",
-                        "Lettres, espaces, apostrophes et tirets simples uniquement (ex: Jean-Luc, Jean Luc)",
-                        isset($erreurs["nom d'usage"]),
-                        "^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$",
-                        $form->nomUsage ?? ""
-                )
-                . '
-                    <?php if (isset($erreurs["nom d\'usage"])): ?>
-                    <p class="help is-danger"><?= htmlspecialchars($erreurs["nom d\'usage"], ENT_QUOTES, \'UTF-8\') ?></p>
-                    <?php endif; ?>
-                    </div>
-                   </div>
-                   </div>';
+$erreurs ??= [];
+$nomPattern = '^[A-Za-zÀ-ÖØ-öø-ÿ]+([\s\'\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$';
+$nomTitle = "Lettres, espaces, apostrophes et tirets simples uniquement (ex: Jean-Luc, Jean Luc)";
 
-$contacts = '   <div class="column"
-                <div class="column">
-                <div class="field">
-                <label class="label" for="emailsecondaire">Adresse email secondaire</label>'
-                . Ui::input(
-                        "text",
-                        "emailSecondaire",
-                        "emailSecondaire",
-                        "Votre email secondaire",
-                        "Lettres, espaces, apostrophes et tirets simples uniquement (ex: Jean-Luc, Jean Luc)",
-                        isset($erreurs["emailSecondaire"]),
-                        "^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$",
-                        $form->emailSecondaire ?? ""
-                )
-                .'
-                </div>
-                </div>
-                <div class="column">
-                <div class="field">
-                <label class="label" for="lienLinkedin">Lien linkedin</label>'
-                . Ui::input(
-                        "text",
-                        "lienLinkedin",
-                        "lienLinkedin",
-                        "Votre Profil linkedin",
-                        "Lettres, espaces, apostrophes et tirets simples uniquement (ex: Jean-Luc, Jean Luc)",
-                        isset($erreurs["lienLinkedin"]),
-                        "^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$",
-                        $form->lienLinkedin ?? ""
-                )
-                .'
-                </div>
-                </div>';
-$statutPro = '<div class="columns">
-                <div class="column">
-                <div class="field">
-                <label class="label" for="statutPro">Nom d\'usage</label>'
-                . Ui::input(
-                        "text",
-                        "statutPro",
-                        "statutPro",
-                        "Votre statu professionnel",
-                        "Lettres, espaces, apostrophes et tirets simples uniquement (ex: Jean-Luc, Jean Luc)",
-                        isset($erreurs["statutPro"]),
-                        "^[A-Za-zÀ-ÖØ-öø-ÿ]+([ '\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$",
-                        $form->statutPro ?? ""
-                )
-                . '
-                <?php if (isset($erreurs["Statut professionnel"])): ?>
-                <p class="help is-danger"><?= htmlspecialchars($erreurs["nom d\'usage"], ENT_QUOTES, \'UTF-8\') ?></p>
-                <?php endif; ?>
-                </div>
-               </div>
-               </div>';
-
-
-echo $nomDUsage . $contacts . $statutPro;
+$alumniHtml = '<div class="columns is-multiline">'
+    . '<div class="column is-half">'
+    . Ui::formInput(
+        name: 'nomUsage',
+        label: "Nom d'usage",
+        type: 'text',
+        value: $form?->nomUsage ?? '',
+        error: $erreurs["nom d'usage"] ?? ($erreurs['nomUsage'] ?? null),
+        placeholder: "Votre nom d'usage",
+        pattern: $nomPattern,
+        title: $nomTitle,
+        required: false,
+        maxLength: 50
+    )
+    . '</div>'
+    . '<div class="column is-half">'
+    . Ui::formInput(
+        name: 'statutPro',
+        label: 'Statut professionnel',
+        type: 'text',
+        value: $form?->statutPro ?? '',
+        error: $erreurs['Statut professionnel'] ?? ($erreurs['statutPro'] ?? null),
+        placeholder: 'Votre statut professionnel',
+        faIcon: 'fas fa-briefcase',
+        required: false,
+        maxLength: 100
+    )
+    . '</div>'
+    . '<div class="column is-half">'
+    . Ui::formInput(
+        name: 'emailSecondaire',
+        label: 'Adresse email secondaire',
+        type: 'email',
+        value: $form?->emailSecondaire ?? '',
+        error: $erreurs['emailSecondaire'] ?? null,
+        placeholder: 'Votre email secondaire',
+        faIcon: 'fas fa-envelope',
+        required: false,
+        maxLength: 254
+    )
+    . '</div>'
+    . '<div class="column is-half">'
+    . Ui::formInput(
+        name: 'lienLinkedin',
+        label: 'Lien LinkedIn',
+        type: 'text',
+        value: $form?->lienLinkedin ?? '',
+        error: $erreurs['lienLinkedin'] ?? null,
+        placeholder: 'https://www.linkedin.com/in/...',
+        faIcon: 'fab fa-linkedin',
+        required: false,
+        maxLength: 255
+    )
+    . '</div>'
+    . '</div>';
 ?>
+
+<?= Ui::box('Informations Alumni', 'fas fa-user-graduate', 'has-text-info', $alumniHtml) ?>

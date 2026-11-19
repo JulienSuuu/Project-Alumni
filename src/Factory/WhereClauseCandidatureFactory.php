@@ -22,7 +22,7 @@ class WhereClauseCandidatureFactory
         try {
             $user = $this->utilisateurService->getUtilisateurById($id);
             return match ($user->getRole()) {
-                Role::Departement => $user instanceof DepartementAwareInterface ? ["nomdepartement" => $user->getNamedDepartements()[0]] : null,
+                Role::Departement => $user instanceof DepartementAwareInterface ? ["nomdepartement" => $user->getNamedDepartements()[0]] : [],
                 default => [],
             };
         }catch (\Exception $exception){

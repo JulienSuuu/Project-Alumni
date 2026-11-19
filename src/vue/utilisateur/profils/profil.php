@@ -4,6 +4,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Services\UiHelper as Ui;
+use WebApp\Services\UrlService;
 use WebApp\Services\View;
 
 /**
@@ -20,8 +21,13 @@ use WebApp\Services\View;
             <div class="is-flex is-justify-content-space-between is-align-items-flex-start is-flex-wrap-wrap mb-5" style="gap: 1.5rem;">
 
                 <div class="is-flex" style="gap: 1.25rem; align-items: flex-start;">
-                    <div style="flex-shrink: 0;">
+                    <div style="flex-shrink: 0; position: relative; display: inline-block;">
                         <?= Ui::avatar($profil->getPhotoprofil(), $profil->getInitiales(), 88) ?>
+                        <?= Ui::avatarUploadForm(
+                                UrlService::generateUrl('hub', 'utilisateur/profil/photo'),
+                                $profil->id,
+                                inputId: 'photoProfil_' . $profil->id
+                        ) ?>
                     </div>
 
                     <div>

@@ -19,6 +19,50 @@ class UiHelper
         );
     }
 
+    public static function parcoursRow(
+        string $parcoursLabel,
+        string $departementLabel,
+        ?string $anneeObtention = null,
+        string $yearIcon = 'fas fa-calendar-alt'
+    ): string {
+        $yearHtml = ($anneeObtention !== null && $anneeObtention !== '')
+            ? sprintf(
+                '<div class="is-size-7 has-text-grey" style="white-space: nowrap;">%s %s</div>',
+                self::icon($yearIcon, 'is-small mr-1'),
+                self::e($anneeObtention)
+            )
+            : '';
+
+        return sprintf(
+            '<div class="is-flex is-justify-content-space-between is-align-items-center py-2 px-2" style="border-bottom: 1px solid #f3f4f6; gap: 1rem;">
+                <div>
+                    <span class="has-text-weight-semibold" style="color: #111827;">%s</span>
+                    <span class="is-size-7 has-text-grey ml-2">%s</span>
+                </div>
+                %s
+            </div>',
+            self::e($parcoursLabel),
+            self::e($departementLabel),
+            $yearHtml
+        );
+    }
+
+    public static function scrollableList(
+        string $itemsHtml,
+        string $emptyMessage = 'Aucun élément renseigné.',
+        int $maxHeight = 180
+    ): string {
+        $body = $itemsHtml !== ''
+            ? $itemsHtml
+            : sprintf('<p class="has-text-grey is-size-7 py-2 px-2 mb-0">%s</p>', self::e($emptyMessage));
+
+        return sprintf(
+            '<div style="max-height: %dpx; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0.25rem 0.5rem;">%s</div>',
+            $maxHeight,
+            $body
+        );
+    }
+
     public static function tag(
         string $label,
         string $color = 'is-info',
@@ -217,36 +261,97 @@ class UiHelper
         );
     }
 
-    public static function input(
-        string $type,
-        string $id,
-        string $nom,
-        string $placeholder,
-        string $title,
-        bool $error = false,
-        ?string $pattern = null,
+    public static function formInput(
+        string $name,
+        string $label,
+        string $type = 'text',
         ?string $value = null,
-        bool $isRequired = true,
+        ?string $error = null,
+        ?string $placeholder = null,
+        ?string $pattern = null,
+        ?string $title = null,
+        ?string $faIcon = null,
+        bool $required = true,
+        ?int $maxLength = 255
+    ): string {
+        $id = self::e($name);
+        $hasError = $error !== null && $error !== '';
+        $inputClass = 'input' . ($hasError ? ' is-danger' : '');
+        $controlClass = 'control' . ($faIcon ? ' has-icons-left' : '');
 
-    ): string
-    {
+        $iconHtml = $faIcon
+            ? sprintf('<span class="icon is-small is-left"><i class="%s"></i></span>', self::e($faIcon))
+            : '';
+
+        $attrs = [
+            sprintf('class="%s"', self::e($inputClass)),
+            sprintf('type="%s"', self::e($type)),
+            sprintf('id="%s"', $id),
+            sprintf('name="%s"', self::e($name)),
+            $placeholder !== null ? sprintf('placeholder="%s"', self::e($placeholder)) : '',
+            $pattern !== null ? sprintf('pattern="%s"', self::e($pattern)) : '',
+            $title !== null ? sprintf('title="%s"', self::e($title)) : '',
+            $maxLength !== null ? sprintf('maxlength="%d"', $maxLength) : '',
+            sprintf('value="%s"', self::e($value)),
+            $required ? 'required' : '',
+        ];
+
+        $attrString = implode(' ', array_filter($attrs));
+        $errorHtml = $hasError
+            ? sprintf('<p class="help is-danger">%s</p>', self::e($error))
+            : '';
 
         return sprintf(
-            '<input class="input %b" type="%s" id="%s"
-                   name="%s" placeholder="%s" maxlength="50"
-                   pattern="%s"
-                   title="%s"
-                   value="%s"
-                   %s>',
-            $error ? "is-danger" : "",
-            $type,
+            '<div class="field">
+                <label class="label" for="%1$s" style="color: #374151;">%2$s</label>
+                <div class="%3$s">
+                    <input %4$s>
+                    %5$s
+                </div>
+                %6$s
+            </div>',
             $id,
-            $nom,
-            $placeholder,
-            $pattern,
-            $title,
-            self::e($value),
-            ($isRequired ? "required" : "")
+            self::e($label),
+            self::e($controlClass),
+            $attrString,
+            $iconHtml,
+            $errorHtml
+        );
+    }
+
+    public static function avatarUploadForm(
+        string $actionUrl,
+        int|string $targetId,
+        string $fieldName = 'photo',
+        string $inputId = 'photoProfilInput',
+        string $faIcon = 'fas fa-camera',
+        string $title = 'Modifier la photo de profil',
+        string $accept = 'image/png, image/jpeg, image/webp'
+    ): string {
+        return sprintf(
+            '<form action="%1$s" method="POST" enctype="multipart/form-data" style="margin: 0;">
+                <input type="hidden" name="id" value="%2$s">
+                <input type="file"
+                       id="%3$s"
+                       name="%4$s"
+                       accept="%5$s"
+                       class="is-hidden"
+                       onchange="this.form.submit()">
+                <label for="%3$s"
+                       title="%6$s"
+                       aria-label="%6$s"
+                       class="button is-small is-rounded is-white"
+                       style="position: absolute; bottom: 8px; right: 0; width: 30px; height: 30px; padding: 0; border: 1px solid #e5e7eb; box-shadow: 0 2px 6px rgba(0,0,0,0.12); color: #374151; cursor: pointer;">
+                    %7$s
+                </label>
+            </form>',
+            self::e($actionUrl),
+            self::e((string) $targetId),
+            self::e($inputId),
+            self::e($fieldName),
+            self::e($accept),
+            self::e($title),
+            self::icon($faIcon, 'is-small fa-xs')
         );
     }
 
