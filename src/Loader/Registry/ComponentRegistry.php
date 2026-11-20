@@ -4,6 +4,7 @@ namespace WebApp\Loader\Registry;
 
 use WebApp\Attributes\component\Component;
 use WebApp\Attributes\InjectArray;
+use WebApp\Lib\ConfigParser;
 use WebApp\Loader\ComponentLoader;
 use WebApp\Securite\Handler\base\HandlerInterface;
 
@@ -13,13 +14,17 @@ use WebApp\Securite\Handler\base\HandlerInterface;
 #[\WebApp\Attributes\component\Registry]
 readonly class ComponentRegistry implements Registry
 {
+
+    private bool $isDebug;
+
     /**
-     * @param bool $isDebug mode dev|prod (si le chemin doit être analyser à chaque requête)
      * @param string $srcPath le chemin à analyser
      * @param string $cacheDir le dossier du cache
      */
-    public function __construct(private bool $isDebug, private string $srcPath, private string $cacheDir)
-    {}
+    public function __construct(private string $srcPath, private string $cacheDir)
+    {
+        $this->isDebug=ConfigParser::getInstance()->isDebug();
+    }
 
     /**
      * Met à jour le cache si le mode debug est activé
