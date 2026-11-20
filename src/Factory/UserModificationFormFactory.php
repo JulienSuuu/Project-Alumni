@@ -23,7 +23,7 @@ class UserModificationFormFactory
         $dataClass = match ($role) {
             ROLE::Alumni => ModificationAlumni::class,
             Role::Departement => ModificationDepartement::class,
-            default => ModificationUtilisateurForm::class
+            default => PersonForm::class
         };
         return $this->hydrator->hydrate($dataClass, $data);
     }

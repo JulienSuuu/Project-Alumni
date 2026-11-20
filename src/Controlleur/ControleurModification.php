@@ -10,6 +10,7 @@ use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
 use WebApp\Exceptions\InputException;
+use WebApp\Exceptions\ValidationException;
 use WebApp\Factory\ProfilFactory;
 use WebApp\Factory\UserModificationFormFactory;
 use WebApp\Lib\Session;
@@ -43,10 +44,10 @@ class ControleurModification extends Controleur
     public function afficherModifierProfil(): void
     {
         $id = $_GET['id'] ?? '';
-        $oldData = Session::getInstance()->getOrNull("data_profil_modification");
+        $oldData = Session::getInstance()->popOrNull("data_profil_modification");
         try {
             $user = $this->service->getUtilisateurById($id);
-            if(is_null($oldData)) $oldData = $user->getData();
+            if(is_null($oldData)) $oldData = $this->modifFactory->updateFromRequest($user->getData(), $user->getRole());
             $target = $this->factory->createFromUser($user);
             $me = $this->service->getUtilisateurById(Session::getInstance()->getOrNullFromUser('id'));
 
@@ -63,26 +64,37 @@ class ControleurModification extends Controleur
             $this->redirectToHomePage();
         }
 
-        Session::getInstance()->unset("data_profil_modification");
-
-        $this->afficherVue('Administrateur/modifierCompteUtilisateur.php', ['oldData'=> $oldData] ); //Formulaire à créer dans la tâche UI
+        $this->afficherVue('utilisateur/modifier/modificationInformationsUtilisateur.php',
+            [
+                'titre' => "Modifier le profil",
+                'form'=> $oldData,
+                'erreurs' => Session::getInstance()->popOrNull("erreurs") ?? [],
+                'user'=> $user
+            ]
+        );
     }
 
 
     #[PostMapping("/hub/utilisateur/profil/modifier")]
     public function modifierProfil(): void
     {
+
         $id = $_POST['id'] ?? '';
+
+        try {
+            $user = $this->service->getUtilisateurById($id);
+            $roleUser = $user->getRole();
+            $form = $this->modifFactory->updateFromRequest($_POST, $roleUser);
+        }catch (DataNotFoundException $e){
+            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+        } catch (Exception $e) {
+            $this->redirectToHomePage();
+        }
 
         try {
             if($id === ''){
                 throw new InputException("Identifiant utilisateur manquant.");
             }
-
-            $user = $this->service->getUtilisateurById($id);
-            $roleUser = $user->getRole();
-
-            $form = $this->modifFactory->updateFromRequest($_POST, $roleUser);
 
             $target = $this->factory->createFromUser($user);
             $currentUserId = Session::getInstance()->getOrNullFromUser('id');
@@ -97,10 +109,15 @@ class ControleurModification extends Controleur
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
             $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
         }
+        catch (ValidationException $e){
+            Session::getInstance()->set('erreurs', $e->errors);
+            Session::getInstance()->set('data_profil_modification', $form);
+            $this->redirect('hub', 'utilisateur/profil/modifier', ['id'=>$id]);
+        }
         catch (Exception $e) {
             Session::getInstance()->flash_error($e->getMessage());
-            Session::getInstance()->set('data_profil_modification', $_POST);
-            $this->redirect('hub', '/utilisateur/profil/modifier', ['id'=>$id]);
+            Session::getInstance()->set('data_profil_modification', $form);
+            $this->redirect('hub', 'utilisateur/profil/modifier', ['id'=>$id]);
         }
     }
 }

@@ -2,6 +2,7 @@
 
 namespace WebApp\Loader;
 
+use PSpell\Config;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionMethod;
@@ -10,6 +11,7 @@ use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\RequireStates;
 use WebApp\Attributes\routeur\RouteMapping;
+use WebApp\Lib\ConfigParser;
 use WebApp\Modele\DataObject\security\RouteurDTO;
 
 #[Loader]
@@ -22,7 +24,9 @@ class RoutesLoader
     private string $file = 'routes.php';
     private string $dir = __DIR__ . '/../../var/cache/';
     private bool $isDebug = true;
-    private function __construct() {}
+    private function __construct() {
+        $this->isDebug=ConfigParser::getInstance()->isDebug();
+    }
 
     /**
      * @return RoutesLoader|null

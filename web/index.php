@@ -16,13 +16,13 @@ session_start([
 use WebApp\Securite\routeur\Routeur;
 use WebApp\Services\UrlService;
 
-$isDebug = true;
+
 $srcPath = __DIR__ . '/../src';
 $cacheDir = __DIR__ . '/../var/cache';
 
 
 $loader = new \WebApp\Loader\ServiceLoader();
-$handler = new \WebApp\Loader\Registry\ComponentRegistry($isDebug, $srcPath, $cacheDir) ;
+$handler = new \WebApp\Loader\Registry\ComponentRegistry($srcPath, $cacheDir) ;
 $loader->set(\WebApp\Loader\Registry\ComponentRegistry::class, $handler);
 
 

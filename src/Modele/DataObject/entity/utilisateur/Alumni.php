@@ -56,10 +56,10 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
     public function getDetails(): array
     {
         return [
-            'Numéro étudiant' => $this->numEtudiant,
-            'Statut professionnel' => $this->statutActuel,
-            'Profil LinkedIn' => $this->lienLinkedin,
-            'Email secondaire' => $this->emailSecondaire,
+            'numEtudiant' => $this->numEtudiant,
+            'statutPro' => $this->statutActuel,
+            'lienLinkedin' => $this->lienLinkedin,
+            'emailSecondaire' => $this->emailSecondaire,
             'Date de naissance' => $this->dateNaissance?->format('d/m/Y'),
             'Mentorat' => $this->dispoMentorat,
             'Témoignage' => $this->dispoTemoignage,
@@ -81,7 +81,7 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->setDispoTemoignage(isset($details["disponibilites"]["temoignage"])); // false si la case est décochée (elle n'apparait pas)
         $this->setDispoJury(isset($details["disponibilites"]["jury"]));
         $this->setDispoRecrutement(isset($details["disponibilites"]["recrutement"]));
-        $this->setDateNaissance(new DateTime($details["dateNaissance"]) ?? $this->dateNaissance);
+        $this->setDateNaissance(isset($details["dateNaissance"]) ? new DateTime($details["dateNaissance"]) : $this->dateNaissance);
         $this->setNomUsage($details["nomUsage"] ?? $this->nomUsage);
         $this->setEmailSecondaire($details["emailSecondaire"] ?? $this->emailSecondaire);
 
