@@ -129,32 +129,35 @@ class CandidatureRepository extends Repository
     }
 
     /**
+     * Vérifie si une candidature strictement identique est déjà en cours d'examen.
      * @throws DataNotFoundException
      */
-    public function findIfAlreadyExist(CandidatureDTO $dto) : bool{
-        $array = [
-            "nomcandidat" => $dto->nomCandidat,
-            "prenomcandidat" => $dto->prenomCandidat,
-            "emailcandidat" => $dto->email,
-            "datenaissancecandidat" => $dto->formatDateNaissance("Y-m-d"),
-            "numetudiantcandidat" =>$dto->numEtudiant,
-            "anneeobtentiondiplome" => $dto->anneeObtention->format("Y"),
-            "diplomecandidat" => $dto->diplome,
-            "parcourscandidat" => $dto->nomparcours,
-            "nomdepartement" => $dto->getParcours()?->nomDepartement ?? null
-        ];
+    public function findIfAlreadyExist(CandidatureDTO $dto): bool
+    {
+        $sql = "SELECT 1 FROM candidature
+                WHERE LOWER(nomcandidat) = LOWER(:nom)
+                  AND LOWER(prenomcandidat) = LOWER(:prenom)
+                  AND LOWER(emailcandidat) = LOWER(:email)
+                  AND datenaissancecandidat = :dateNaissance
+                  AND anneeobtentiondiplome = :annee
+                  AND diplomecandidat = :diplome
+                  AND parcourscandidat = :parcours
+                  AND etat IN ('en attente', 'doublon')
+                LIMIT 1";
 
-        $clauses = $this->where($array);
-
-        $sql = "SElECT * FROM candidaturesavecdepartement $clauses";
         $statement = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $statement->execute([
+            ':nom' => trim($dto->nomCandidat),
+            ':prenom' => trim($dto->prenomCandidat),
+            ':email' => trim($dto->email),
+            ':dateNaissance' => $dto->formatDateNaissance("Y-m-d"),
+            ':annee' => $dto->anneeObtention->format("Y"),
+            ':diplome' => $dto->diplome,
+            ':parcours' => $dto->nomparcours,
+        ]);
 
-        $this->bindValues($array, $statement);
-
-        $statement->execute();
-
-        if($statement->rowCount() > 0){
-            throw new DataNotFoundException("La candidature existe déjà");
+        if ($statement->fetchColumn()) {
+            throw new DataNotFoundException("Vous avez déjà une candidature identique en cours d'examen.");
         }
         return false;
     }
@@ -176,24 +179,6 @@ class CandidatureRepository extends Repository
     public function findByNonce(string $nonce) : Entity{
         return $this->findByKey("nonce", $nonce);
     }
-
-    private function construireWhere(string $recherche, string $statut, array &$params): string
-    {
-        $conditions = [];
-
-        if ($recherche !== '') {
-            $conditions[] = "CONCAT_WS(' ', nomcandidat, prenomcandidat, emailcandidat, CAST(numetudiantcandidat AS TEXT)) ILIKE :recherche";
-            $params[':recherche'] = '%' . $recherche . '%';
-        }
-
-        if ($statut !== '') {
-            $conditions[] = "etat = :statut";
-            $params[':statut'] = $statut;
-        }
-
-        return empty($conditions) ? '' : ' WHERE ' . implode(' AND ', $conditions);
-    }
-
 
     private function where(array $where) : string{
         $whereClause = [];
@@ -284,6 +269,64 @@ class CandidatureRepository extends Repository
 		$stmt->execute();
 		return $this->create($stmt->fetch(PDO::FETCH_ASSOC));
 	}
+
+    /**
+     * Trouve les autres candidatures ouvertes (en attente / doublon) similaires :
+     * même email, même nom+prénom ou même numéro étudiant.
+     * @return CandidatureDTO[]
+     */
+    public function findCandidaturesSimilairesOuvertes(CandidatureDTO $candidature): array
+    {
+        $conditions = [
+            "LOWER(emailcandidat) = LOWER(:email)",
+            "(LOWER(nomcandidat) = LOWER(:nom) AND LOWER(prenomcandidat) = LOWER(:prenom))"
+        ];
+        $params = [
+            ':email' => trim($candidature->email),
+            ':nom' => trim($candidature->nomCandidat),
+            ':prenom' => trim($candidature->prenomCandidat),
+        ];
+
+        if ($candidature->numEtudiant !== null && $candidature->numEtudiant !== '') {
+            $conditions[] = "numetudiantcandidat = :numetudiant";
+            $params[':numetudiant'] = (int)$candidature->numEtudiant;
+        }
+
+        $exclusionSql = '';
+        if ($candidature->id !== null) {
+            $exclusionSql = ' AND id != :idCourant';
+            $params[':idCourant'] = $candidature->id;
+        }
+
+        $whereMatch = implode(' OR ', $conditions);
+        $sql = "SELECT * FROM candidature
+                WHERE etat IN ('en attente', 'doublon')
+                  AND ({$whereMatch})
+                  {$exclusionSql}
+                ORDER BY datedepot DESC, id DESC";
+
+        $stmt = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $stmt->execute($params);
+
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(fn(array $row) => $this->create($row), $rows);
+    }
+
+    /**
+     * Passe en statut 'doublon' les candidatures qui étaient encore 'en attente'.
+     * @param int[] $ids
+     */
+    public function marquerEnDoublon(array $ids): void
+    {
+        if (empty($ids)) {
+            return;
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $sql = "UPDATE candidature SET etat = ? WHERE etat = ? AND id IN ($placeholders)";
+        $stmt = ConnexionBaseDeDonnees::getPdo()->prepare($sql);
+        $stmt->execute(array_merge([EtatCandidature::Doublon->value, EtatCandidature::ATTENTE->value], array_values($ids)));
+    }
 
 
 

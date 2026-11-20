@@ -3,6 +3,8 @@
 namespace WebApp\Modele\DataObject\Form;
 
 use WebApp\Attributes\form\DateRange;
+use WebApp\Attributes\form\Email;
+use WebApp\Attributes\form\Length;
 use WebApp\Attributes\form\NotBlank;
 use WebApp\Attributes\form\OnlyNumber;
 use WebApp\Attributes\form\YearRange;
@@ -11,6 +13,11 @@ use WebApp\Modele\DataObject\Form\base\FormInterface;
 
 class CandidatureFormDto extends PersonForm implements FormInterface
 {
+    #[NotBlank(message: "L'adresse email est obligatoire.")]
+    #[Length(254, "L'adresse email est trop longue.")]
+    #[Email(message: "Le format de l'adresse email est invalide.")]
+    public ?string $email = null;
+
     #[NotBlank(message: "La date de naissance est obligatoire.")]
     #[DateRange('-100 years', 'today', "La date de naissance doit être comprise entre il y a 100 ans et aujourd'hui.")]
     public ?string $dateNaissance = null;

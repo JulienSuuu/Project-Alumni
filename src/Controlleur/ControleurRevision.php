@@ -15,28 +15,25 @@ use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\CandidatureRepository;
 use WebApp\Services\CandidatureService;
-use WebApp\Services\ParcoursService;
 
 #[Controler]
 #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
 #[RequireStates([EtatUtilisateur::ACTIF])]
 class ControleurRevision extends Controleur
 {
-	private ControleurErreur $erreur;
 
-	function __construct(
-		private CandidatureService          $candidatureService,
-		private CandidatureRepository $candidatureRepository,
+    function __construct(
+        private CandidatureService            $candidatureService,
+        private CandidatureRepository         $candidatureRepository,
         private WhereClauseCandidatureFactory $candidatureFactory,
-	)
-	{
-		$this->erreur = new ControleurErreur($this->getLayout());
-	}
+    )
+    {
+    }
 
-	protected function getLayout(): string
-	{
-		return 'layoutHub.php';
-	}
+    protected function getLayout(): string
+    {
+        return 'layoutHub.php';
+    }
 
     #[GetMapping("/revision/candidatures")]
     public function reviserCandidatures(): void
@@ -49,10 +46,10 @@ class ControleurRevision extends Controleur
         $ordre = strtoupper($_GET['ordre'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
 
         try {
-			$clauses = array_merge([
-				"recherche" => $recherche,
-				"etat" => $filtreStatut,
-			], $this->candidatureFactory->getClauseForUser(Session::getInstance()->getOrNullFromUser('id') ?? ''));
+            $clauses = array_merge([
+                "recherche" => $recherche,
+                "etat" => $filtreStatut,
+            ], $this->candidatureFactory->getClauseForUser(Session::getInstance()->getOrNullFromUser('id') ?? ''));
 
             $totalCandidatures = $this->candidatureRepository->getTotalCandidatures($clauses);
             $totalPages = max(1, (int)ceil($totalCandidatures / $parPage));
@@ -60,16 +57,19 @@ class ControleurRevision extends Controleur
 
 
             $candidatures = $this->candidatureRepository->getPage(
-				$clauses,
+                $clauses,
                 $pageActuelle,
                 $parPage,
                 $tri,
                 $ordre
             );
 
+            $conflitsDoublons = $this->candidatureService->getInfosConflitsPourPage($candidatures);
+
             $this->afficherVue('candidature/reviserDemandes.php', [
                 'titre' => 'Révision des candidatures',
                 'candidatures' => $candidatures,
+                'conflitsDoublons' => $conflitsDoublons,
                 'pageActuelle' => $pageActuelle,
                 'parPage' => $parPage,
                 'totalCandidatures' => $totalCandidatures,

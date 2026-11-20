@@ -183,7 +183,7 @@ $filtreRole = $filtreRole ?? ($_GET['role'] ?? '');
                         $roleName = $utilisateur->getRole()->name;
 
                         $roleConfig = match (strtoupper($roleName)) {
-                            'ADMIN' => ['bg' => '#FDE8E8', 'text' => '#9B1C1C', 'label' => 'ADMINISTRATEUR'],
+                            'ADMINSYSTEM' => ['bg' => '#FDE8E8', 'text' => '#9B1C1C', 'label' => 'ADMINISTRATEUR'],
                             'DEPARTEMENT' => ['bg' => '#E1EFFE', 'text' => '#1E429F', 'label' => 'DÉPARTEMENT'],
                             'PREA' => ['bg' => '#EDF2F7', 'text' => '#2D3748', 'label' => 'PREA'],
                             default => ['bg' => '#DEF7EC', 'text' => '#03543F', 'label' => 'ALUMNI']

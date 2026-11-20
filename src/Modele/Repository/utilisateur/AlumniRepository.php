@@ -143,21 +143,6 @@ class AlumniRepository extends UtilisateurRepository
         return $role === Role::Alumni;
     }
 
-    public function completerProfilDepuisFusion(string $idAlumni, string $emailCandidature, ?int $numEtudiant): void
-    {
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-        $sql = "UPDATE alumni 
-            SET emailsecondaire = COALESCE(NULLIF(emailsecondaire, ''), :emailSecondaire),
-                numetudiant = COALESCE(numetudiant, :numEtudiant)
-            WHERE idalumni = :idAlumni";
-
-        $statement = $pdo->prepare($sql);
-        $statement->bindValue(':emailSecondaire', $emailCandidature);
-        $statement->bindValue(':numEtudiant', $numEtudiant, $numEtudiant === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
-        $statement->bindValue(':idAlumni', $idAlumni);
-        $statement->execute();
-    }
-
     public function emailExiste(string $email): bool
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
@@ -166,5 +151,83 @@ class AlumniRepository extends UtilisateurRepository
         $statement->execute([':email' => trim($email)]);
 
         return (bool)$statement->fetchColumn();
+    }
+    /**
+     * Recherche un compte Alumni existant correspondant à une candidature
+     * (par même email, même nom+prénom ou même numéro étudiant).
+     * @return ?array<string, mixed>
+     */
+    public function findDoublonExistant(
+        string $nom,
+        string $prenom,
+        ?string $email = null,
+        ?int $numEtudiant = null
+    ): ?array {
+        $conditions = [
+            "(LOWER(p.nom) = LOWER(:nom) AND LOWER(p.prenom) = LOWER(:prenom))"
+        ];
+        $params = [
+            ':nom' => trim($nom),
+            ':prenom' => trim($prenom),
+        ];
+
+        if ($email !== null && trim($email) !== '') {
+            $conditions[] = "LOWER(p.email) = LOWER(:email)";
+            $params[':email'] = trim($email);
+        }
+
+        if ($numEtudiant !== null) {
+            $conditions[] = "c.numetudiant = :numetudiant";
+            $params[':numetudiant'] = $numEtudiant;
+        }
+
+        $where = implode(' OR ', $conditions);
+        $sql = "SELECT p.id, p.nom, p.prenom, p.email, p.etatu,
+                       c.datenaissance, c.numetudiant, c.emailsecondaire
+                FROM utilisateur p
+                JOIN alumni c ON {$this->getJoinCondition()}
+                WHERE {$where}
+                LIMIT 1";
+
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $statement = $pdo->prepare($sql);
+        $statement->execute($params);
+
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+
+    /**
+     * Récupère les diplômes/parcours déjà rattachés à un Alumni (pour l'affichage comparatif)
+     * @return array<int, array<string, mixed>>
+     */
+    public function findParcoursDetailsByAlumni(string $idAlumni): array
+    {
+        $sql = "SELECT ap.nomparcours, ap.anneeobtention, pa.diplomeparcours, pa.nomdepartement
+                FROM alumni_parcours ap
+                JOIN parcours pa ON ap.nomparcours = pa.nomparcours
+                WHERE ap.idalumni = :idAlumni
+                ORDER BY ap.anneeobtention DESC";
+
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $statement = $pdo->prepare($sql);
+        $statement->execute([':idAlumni' => $idAlumni]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function completerProfilDepuisFusion(string $idAlumni, ?string $emailSecondaire, ?int $numEtudiant): void
+    {
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $sql = "UPDATE alumni 
+            SET emailsecondaire = COALESCE(NULLIF(emailsecondaire, ''), :emailSecondaire),
+                numetudiant = COALESCE(numetudiant, :numEtudiant)
+            WHERE idalumni = :idAlumni";
+
+        $statement = $pdo->prepare($sql);
+        $statement->bindValue(':emailSecondaire', $emailSecondaire, $emailSecondaire === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $statement->bindValue(':numEtudiant', $numEtudiant, $numEtudiant === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $statement->bindValue(':idAlumni', $idAlumni);
+        $statement->execute();
     }
 }

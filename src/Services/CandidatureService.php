@@ -5,14 +5,12 @@ namespace WebApp\Services;
 use DateTime;
 use Exception;
 use Random\RandomException;
-use WebApp\Attributes\component\Hydrator;
 use WebApp\Attributes\component\Service;
 use WebApp\Attributes\Inject;
 use WebApp\Exceptions\ArchiveException;
 use WebApp\Exceptions\CandidatureException;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\DoubleInscriptionException;
-use WebApp\Exceptions\DoubleValidationExeption;
 use WebApp\Exceptions\SuspensionException;
 use WebApp\Lib\MotDePasse;
 use WebApp\Lib\UuidGenerator;
@@ -64,25 +62,29 @@ class CandidatureService
         return $candidature;
     }
 
-
     /**
      * @throws Exception
      */
     public function envoyerMailEtSauvegarder(CandidatureDTO $candidature): void
     {
+        $similaires = $this->repository->findCandidaturesSimilairesOuvertes($candidature);
+
         if (!$this->repository->save($candidature)) {
             throw new Exception("Erreur lors de la sauvegarde de la candidature.");
         }
+
+        if (!empty($similaires)) {
+            $ids = [];
+            foreach ($similaires as $similaire) {
+                if ($similaire->id !== null) {
+                    $ids[] = $similaire->id;
+                }
+            }
+            $this->repository->marquerEnDoublon($ids);
+        }
+
         $this->envoyerMailCandidature($candidature);
         MailerService::sendVerificationEmail($candidature);
-    }
-    public function trouverProfilExistant(CandidatureDTO $candidature): ?array
-    {
-        return $this->alumniRepository->findByNomPrenomDateNaissance(
-            $candidature->nomCandidat,
-            $candidature->prenomCandidat,
-            $candidature->dateNaissance->format("Y-m-d")
-        );
     }
 
     public function envoyerMailCandidature(CandidatureDTO $candidature): void
@@ -91,10 +93,6 @@ class CandidatureService
             $candidature,
             $this->parcoursService->getParcoursById($candidature->nomparcours)?->nomDepartement ?? "Inconnu"
         );
-    }
-
-    public function envoyerMailRecuperation(CandidatureDTO $candidature): void
-    {
     }
 
     /**
@@ -107,7 +105,7 @@ class CandidatureService
         $existant = $this->trouverProfilExistant($candidature);
 
         if ($existant === null || empty($existant['id'])) {
-            throw new DataNotFoundException("Aucun profil Alumni existant ne correspond à cette candidature pour la fusion.");
+            throw new DataNotFoundException("Aucun profil Alumni existant ne correspond à cette candidature pour la fusion. Validez d'abord l'un des dossiers pour créer le compte initial.");
         }
 
         $idAlumni = (string)$existant['id'];
@@ -118,8 +116,16 @@ class CandidatureService
             $this->alumniParcoursRepository->saveOrUpdate($alumniParcours);
         }
 
-        $numEtudiant = $candidature->numEtudiant !== null ? (int)$candidature->numEtudiant : null;
-        $this->alumniRepository->completerProfilDepuisFusion($idAlumni, $candidature->email, $numEtudiant);
+        $numEtudiant = ($candidature->numEtudiant !== null && $candidature->numEtudiant !== '')
+            ? (int)$candidature->numEtudiant
+            : null;
+
+        // On n'enregistre l'email de la candidature en email secondaire que s'il est différent de l'email principal
+        $emailSecondaire = strcasecmp((string)$existant['email'], $candidature->email) !== 0
+            ? $candidature->email
+            : null;
+
+        $this->alumniRepository->completerProfilDepuisFusion($idAlumni, $emailSecondaire, $numEtudiant);
 
         $candidature->setEtat(EtatCandidature::ACCEPTE);
         $candidature->setDateCloturation(new DateTime('today'));
@@ -132,42 +138,91 @@ class CandidatureService
             (string)$candidature->nomparcours
         );
     }
+
+
     public function verifierDoublon(CandidatureDTO $candidature): void
     {
+        // L'email appartient déjà à un compte utilisateur -> blocage immédiat
         if ($this->alumniRepository->emailExiste($candidature->email)) {
             throw new DoubleInscriptionException("Un compte existe déjà avec l'adresse email « {$candidature->email} ». Veuillez utiliser la récupération de compte.");
         }
 
+        // Un compte Alumni existant porte le même nom+prénom ou n° étudiant
         $existant = $this->trouverProfilExistant($candidature);
+        if ($existant !== null) {
+            $etat = $existant["etatu"];
 
-        if ($existant === null) {
+            match ($etat) {
+                EtatUtilisateur::SUSPENDU->value => throw new SuspensionException("Votre compte est suspendu, vous ne pouvez pas créer de candidature."),
+                EtatUtilisateur::ARCHIVE->value => throw new ArchiveException("Votre compte est archivé, veuillez faire une demande de récupération de compte."),
+                default => null
+            };
+
+            $candidature->setEtat(EtatCandidature::Doublon);
             return;
         }
 
-        $etat = $existant["etatu"];
-
-        match ($etat) {
-            EtatUtilisateur::SUSPENDU->value => throw new SuspensionException("Votre compte est suspendu, vous ne pouvez pas créer de candidature"),
-            EtatUtilisateur::ARCHIVE->value => throw new ArchiveException("Votre compte est archivé, veuillez faire une demande de récupération de compte"),
-            default => null
-        };
-
-        if (strcasecmp($existant["email"], $candidature->email) === 0) {
-            throw new DoubleInscriptionException("Un compte existe déjà avec cet email. Veuillez utiliser la récupération de compte.");
+        // Une autre candidature en attente/doublon porte le même email, nom+prénom ou n° étudiant
+        $autresCandidatures = $this->repository->findCandidaturesSimilairesOuvertes($candidature);
+        if (!empty($autresCandidatures)) {
+            $candidature->setEtat(EtatCandidature::Doublon);
         }
-
-        $candidature->setEtat(EtatCandidature::Doublon);
     }
 
-	/**
-	 * @throws DoubleInscriptionException
-	 * @throws Exception
-	 */
-	public function gererDemande(int|string $idCandidature, EtatCandidature $etat): void
+    public function trouverProfilExistant(CandidatureDTO $candidature): ?array
+    {
+        $numEtudiant = ($candidature->numEtudiant !== null && $candidature->numEtudiant !== '')
+            ? (int)$candidature->numEtudiant
+            : null;
+
+        return $this->alumniRepository->findDoublonExistant(
+            $candidature->nomCandidat,
+            $candidature->prenomCandidat,
+            $candidature->email,
+            $numEtudiant
+        );
+    }
+
+    /**
+     * @param CandidatureDTO[] $candidatures
+     * @return array<int, array<string, mixed>>
+     */
+    public function getInfosConflitsPourPage(array $candidatures): array
+    {
+        $conflits = [];
+
+        foreach ($candidatures as $candidature) {
+            if ($candidature->id === null || $candidature->getEtat() !== EtatCandidature::Doublon) {
+                continue;
+            }
+
+            $alumniExistant = $this->trouverProfilExistant($candidature);
+            if ($alumniExistant !== null) {
+                $alumniExistant['parcours'] = $this->alumniRepository->findParcoursDetailsByAlumni((string)$alumniExistant['id']);
+            }
+
+            $autresCandidatures = $this->repository->findCandidaturesSimilairesOuvertes($candidature);
+            $memeEmailQueCompte = $alumniExistant !== null
+                && strcasecmp((string)$alumniExistant['email'], $candidature->email) === 0;
+
+            $conflits[$candidature->id] = [
+                'alumniExistant' => $alumniExistant,
+                'autresCandidatures' => $autresCandidatures,
+                'memeEmailQueCompte' => $memeEmailQueCompte,
+            ];
+        }
+
+        return $conflits;
+    }
+
+    /**
+     * @throws DoubleInscriptionException
+     * @throws Exception
+     */
+    public function gererDemande(int|string $idCandidature, EtatCandidature $etat): void
     {
         /** @var CandidatureDTO $candidature */
         $candidature = $this->repository->findByPrimaryKey($idCandidature);
-
 
         if ($etat === EtatCandidature::ACCEPTE) {
             if ($this->alumniRepository->emailExiste($candidature->email)) {
@@ -198,6 +253,19 @@ class CandidatureService
         $candidature->setEtat($etat);
         $candidature->setDateCloturation(new DateTime('today'));
         $this->repository->update($candidature);
+
+        if ($etat === EtatCandidature::ACCEPTE) {
+            $autres = $this->repository->findCandidaturesSimilairesOuvertes($candidature);
+            if (!empty($autres)) {
+                $ids = [];
+                foreach ($autres as $autres) {
+                    if ($autres->id !== null) {
+                        $ids[] = $autres->id;
+                    }
+                }
+                $this->repository->marquerEnDoublon($ids);
+            }
+        }
     }
 
 	/**
@@ -210,22 +278,29 @@ class CandidatureService
 
     public function gererDemandeGroupe(array $ids, EtatCandidature $etat): void
     {
-        $erreursEmails = [];
+        $erreurs = [];
 
         foreach ($ids as $id) {
             try {
-				$candidature = $this->repository->findByPrimaryKey($id);
-				if($candidature === EtatCandidature::Doublon
-				|| $candidature === EtatCandidature::ATTENTE) {
-					$this->gererDemande($id, $etat);
-				}
+                /** @var CandidatureDTO $candidature */
+                $candidature = $this->repository->findByPrimaryKey($id);
+                $etatActuel = $candidature->getEtat();
+
+                if ($etat === EtatCandidature::ACCEPTE && $etatActuel === EtatCandidature::Doublon) {
+                    $erreurs[] = "Le dossier #{$candidature->id} ({$candidature->prenomCandidat} {$candidature->nomCandidat}) est en doublon et doit être examiné manuellement.";
+                    continue;
+                }
+
+                if ($etatActuel === EtatCandidature::ATTENTE || $etatActuel === EtatCandidature::Doublon) {
+                    $this->gererDemande($id, $etat);
+                }
             } catch (DoubleInscriptionException $e) {
-                $erreursEmails[] = $e->getMessage();
+                $erreurs[] = $e->getMessage();
             }
         }
 
-        if (!empty($erreursEmails)) {
-            throw new DoubleInscriptionException(implode("\n", $erreursEmails));
+        if (!empty($erreurs)) {
+            throw new DoubleInscriptionException(implode("\n", $erreurs));
         }
     }
 
@@ -337,4 +412,6 @@ class CandidatureService
             throw new CandidatureException($erreurs);
         }
     }
+
+
 }

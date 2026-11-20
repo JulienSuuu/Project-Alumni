@@ -1,8 +1,5 @@
 <?php
 /**
- * @var string $titre,
-<?php
-/**
  * @var string $titre
  * @var string $message
  * @var array|null $redirection
