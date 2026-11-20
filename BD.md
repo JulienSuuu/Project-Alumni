@@ -31,7 +31,7 @@ Il :
 
 Ce check a pour nom :
 ```
-check_a2f_trigger
+verifier_a2f_trigger
 ```
 
 ## Objet types
