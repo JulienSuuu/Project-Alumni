@@ -51,6 +51,9 @@ class ControleurModification extends Controleur
     {
         $id = $_GET['id'] ?? '';
         $oldData = Session::getInstance()->popOrNull("data_profil_modification");
+        $redirectTarget = Session::getInstance()->popOrNull('updateReturnTarget');
+
+
         try {
             $user = $this->service->getUtilisateurById($id);
             if(is_null($oldData)) $oldData = $this->modifFactory->updateFromRequest($user->getData(), $user->getRole());
@@ -60,11 +63,11 @@ class ControleurModification extends Controleur
             $access= $this->manager->execute($me, $target);
 
             if(!$access){
-                $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+                $this->redirectToProfile($id, $redirectTarget);
             }
         }
         catch (DataNotFoundException $e) {
-            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+            $this->redirectToProfile($id, $redirectTarget);
         }
         catch (Exception $e){
             $this->redirectToHomePage();
@@ -138,7 +141,7 @@ class ControleurModification extends Controleur
     #[PostMapping("/hub/utilisateur/profil/photo")]
     public function modifierPhoto(): void {
         $id = $_POST['id'] ?? '';
-
+        $redirectTarget = Session::getInstance()->popOrNull('updateReturnTarget');
         try {
             $file = $_FILES['photo'] ?? null;
             $data = [
@@ -155,7 +158,7 @@ class ControleurModification extends Controleur
 
         }catch (Exception $e){
             Session::getInstance()->flash_warning($e->getMessage());
-            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+            $this->redirectToProfile($id, $redirectTarget);
         }
 
         try {
@@ -170,14 +173,14 @@ class ControleurModification extends Controleur
 
             $user->setPhotoprofil($cheminPublic);
             $this->service->updateUtilisateur($user);
-            $this->redirect('hub', 'me');
+            $this->redirectToProfile($id, $redirectTarget);
         }
         catch (ValidationException $e){
             Session::getInstance()->set('erreurs', $e->errors);
-            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+            $this->redirectToProfile($id, $redirectTarget);
         }
         catch (DataNotFoundException $e){
-            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+            $this->redirectToProfile($id, $redirectTarget);
         }
         catch (Exception $e){
             $this->redirectToHomePage();
