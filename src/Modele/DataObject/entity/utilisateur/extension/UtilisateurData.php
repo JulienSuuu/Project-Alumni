@@ -37,8 +37,16 @@ readonly class UtilisateurData
         return $this->getFromData("email") ?? '';
     }
 
-    public function getPhotoProfil() : string {
-        return $this->getFromData("photoprofil") ?? '';
+    public function getPhotoProfil() : ?string {
+        return $this->getFromData("photoprofil") ?? null;
+    }
+
+    public function getInitiales(): string
+    {
+        $nom = $this->getNom();
+        $prenom = $this->getPrenom();
+
+        return strtoupper(substr($prenom, 0, 1) . substr($nom, 0, 1));
     }
 
     public function getId() : string {
@@ -79,5 +87,21 @@ readonly class UtilisateurData
 
     public function getEtat() : ?EtatUtilisateur {
         return $this->getFromData("etatu")  !== null ? EtatUtilisateur::tryFrom($this->getFromData("etatu")) : null;
+    }
+
+    public function isSuspendu(): bool
+    {
+        return $this->getEtat() === EtatUtilisateur::SUSPENDU;
+    }
+
+    public function canToggleSuspension(): bool
+    {
+        return $this->getEtat() !== EtatUtilisateur::ARCHIVE
+            && $this->getEtat() !== EtatUtilisateur::INVITE;
+    }
+
+    public function canBeArchived(): bool
+    {
+        return $this->getEtat() !== EtatUtilisateur::ARCHIVE;
     }
 }

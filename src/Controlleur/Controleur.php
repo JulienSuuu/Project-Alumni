@@ -2,8 +2,9 @@
 namespace WebApp\Controlleur;
 
 use JetBrains\PhpStorm\NoReturn;
+use WebApp\HTML\View;
+use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Services\UrlService;
-use WebApp\Services\View;
 
 abstract class Controleur {
     abstract protected function getLayout(): string;
@@ -40,6 +41,15 @@ abstract class Controleur {
     #[NoReturn]
     protected function redirectToConnexionPage(): void {
         $this->redirect("authentification", "connexion");
+    }
+
+    protected function redirectToProfile(string $id, ?ReturnTarget $returnTarget = null): never
+    {
+        if ($returnTarget !== null) {
+            $this->redirect($returnTarget->controller, $returnTarget->action, $returnTarget->params);
+        }
+
+        $this->redirect('hub', 'utilisateur/profil', ['id' => $id]);
     }
 
 }

@@ -19,7 +19,6 @@ use WebApp\Modele\DataObject\Form\CandidatureFormDto;
 use WebApp\Services\CandidatureService;
 use WebApp\Services\DepartementService;
 use WebApp\Services\ParcoursService;
-use WebApp\Services\UrlService;
 use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Controler]

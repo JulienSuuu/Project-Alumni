@@ -1,0 +1,39 @@
+.badge-role-admin {
+    background-color: #FDE8E8 !important;
+    color: #9B1C1C !important;
+}
+
+.badge-role-departement {
+    background-color: #E1EFFE !important;
+    color: #1E429F !important;
+}
+
+.badge-role-prea {
+    background-color: #EDF2F7 !important;
+    color: #2D3748 !important;
+}
+
+.badge-etat-actif {
+    background-color: #DEF7EC !important;
+    color: #03543F !important;
+}
+
+.badge-etat-suspendu {
+    background-color: #FEF3C7 !important;
+    color: #92400E !important;
+}
+
+.badge-etat-invite {
+    background-color: #E1EFFE !important;
+    color: #1E429F !important;
+}
+
+.badge-etat-archive {
+    background-color: #FDE8E8 !important;
+    color: #9B1C1C !important;
+}
+
+.badge-etat-inconnu {
+    background-color: #F3F4F6 !important;
+    color: #4B5563 !important;
+}

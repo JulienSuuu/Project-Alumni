@@ -1,6 +1,8 @@
 <?php
 
-namespace WebApp\Services;
+namespace WebApp\HTML;
+
+use WebApp\Lib\ConfigParser;
 
 class UiHelper
 {
@@ -9,12 +11,17 @@ class UiHelper
         return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
     }
 
-    public static function icon(string $faClass, string $extraClasses = ''): string
+    public static function icon(string $faClass, string $extraClasses = '', string $title = ''): string
     {
         $classes = trim("icon {$extraClasses}");
+        $titleAttr = $title !== ''
+            ? sprintf(' title="%s"', self::e($title))
+            : '';
+
         return sprintf(
-            '<span class="%s"><i class="%s"></i></span>',
+            '<span class="%s"%s><i class="%s"></i></span>',
             self::e($classes),
+            $titleAttr,
             self::e($faClass)
         );
     }
@@ -65,42 +72,63 @@ class UiHelper
 
     public static function tag(
         string $label,
+        string $figure = "is_rounded",
         string $color = 'is-info',
         bool $light = true,
         ?string $icon = null,
         string $extraClasses = ''
     ): string {
-        $classes = trim(sprintf('tag is-rounded %s %s %s', $color, $light ? 'is-light' : '', $extraClasses));
+        $classes = trim(sprintf('tag %s %s %s %s', $figure ,$color, $light ? 'is-light' : '', $extraClasses));
         $iconHtml = $icon ? self::icon($icon, 'is-small mr-1') : '';
 
         return sprintf('<span class="%s">%s%s</span>', self::e($classes), $iconHtml, self::e($label));
     }
 
-    public static function avatar(?string $photoUrl, string $initiales, int $size = 96): string
+    public static function avatar(?string $photoUrl, string $initiales, int $size = 96, float $font_size = 2): string
     {
         $hasPhoto = !empty($photoUrl) && $photoUrl !== $initiales;
+        $fontSizeCss = rtrim(rtrim(number_format($font_size, 2, '.', ''), '0'), '.') . 'rem';
 
         if ($hasPhoto) {
+            $resolvedSrc = self::resolveAssetUrl($photoUrl);
+
             return sprintf(
-                '<figure class="image is-%1$dx%1$d mx-auto mb-3">
-                    <img class="is-rounded" src="%2$s" alt="Photo de profil"
-                         style="width: %1$dpx; height: %1$dpx; object-fit: cover; border: 3px solid #f3f4f6; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
-                </figure>',
+                '<figure class="image mx-auto mb-0" style="width: %1$dpx; height: %1$dpx;">
+                <img class="is-rounded" src="%2$s" alt="Photo de profil"
+                     style="width: %1$dpx; height: %1$dpx; object-fit: cover; border: 3px solid #f3f4f6; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+            </figure>',
                 $size,
-                self::e($photoUrl)
+                self::e($resolvedSrc)
             );
         }
 
         return sprintf(
-            '<figure class="image is-%1$dx%1$d mx-auto mb-3">
-                <span class="has-background-primary has-text-white is-flex is-justify-content-center is-align-items-center"
-                      style="width: %1$dpx; height: %1$dpx; border-radius: 50%%; font-size: 2rem; font-weight: bold; border: 3px solid #f3f4f6; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin: 0 auto;">
-                    %2$s
-                </span>
-            </figure>',
+            '<figure class="image mx-auto mb-0" style="width: %1$dpx; height: %1$dpx;">
+            <span class="has-background-primary has-text-white is-flex is-justify-content-center is-align-items-center"
+                  style="width: %1$dpx; height: %1$dpx; border-radius: 50%%; font-size: %3$s; font-weight: bold; border: 3px solid #f3f4f6; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin: 0 auto;">
+                %2$s
+            </span>
+        </figure>',
             $size,
-            self::e($initiales)
+            self::e($initiales),
+            $fontSizeCss
         );
+    }
+
+    private static function resolveAssetUrl(string $path): string
+    {
+        if (preg_match('#^https?://#i', $path)) {
+            return $path;
+        }
+
+        $baseUrl = ConfigParser::getInstance()?->getBaseUrl();
+        $cleanPath = ltrim($path, '/');
+
+        if (!empty($baseUrl)) {
+            return rtrim($baseUrl, '/') . '/' . $cleanPath;
+        }
+
+        return '/' . $cleanPath;
     }
 
     public static function box(string $title, string $faIcon, string $iconColor, string $contentHtml, string $extraClasses = ''): string
@@ -184,8 +212,6 @@ class UiHelper
         );
     }
 
-
-
     /**
      * Élément booléen (coche verte ou croix grise).
      */
@@ -217,15 +243,18 @@ class UiHelper
         string $label,
         string $url,
         string $color = 'is-light',
-        ?string $faIcon = null
+        ?string $faIcon = null,
+        string $extraClasses = ''
     ): string {
         $iconHtml = $faIcon ? self::icon($faIcon) : '';
+        $classes = trim("button {$color} {$extraClasses}");
+
         return sprintf(
             '<p class="control">
-                <a href="%s" class="button %s">%s<span>%s</span></a>
-            </p>',
+            <a href="%s" class="%s">%s<span>%s</span></a>
+        </p>',
             self::e($url),
-            self::e($color),
+            self::e($classes),
             $iconHtml,
             self::e($label)
         );
@@ -246,18 +275,33 @@ class UiHelper
         );
     }
 
-    public static function contactLine(string $faIcon, string $label, ?string $value): string
-    {
-        if (empty($value)) {
+    public static function contactLine(
+        string $faIcon,
+        string $label,
+        ?string $value,
+        string $extraClasses = '',
+        ?string $emptyText = null
+    ): string {
+        $isEmpty = $value === null || trim($value) === '';
+        if ($isEmpty && ($emptyText === null || trim($emptyText) === '')) {
             return '';
         }
+
+        $classes = trim("is-size-7 has-text-grey mb-2 is-flex is-align-items-center {$extraClasses}");
+        $titleAttr = $label !== '' ? sprintf(' title="%s"', self::e($label)) : '';
+        $content = !$isEmpty
+            ? self::e($value)
+            : '<span class="fst-italic">' . self::e($emptyText) . '</span>';
+
         return sprintf(
-            '<p class="is-size-7 has-text-grey mb-2 is-flex is-align-items-center">
-                %s
-                <span>%s</span>
-            </p>',
-            self::icon($faIcon, 'mr-2 has-text-primary is-small'),
-            self::e($value)
+            '<p class="%s"%s>
+            %s
+            <span>%s</span>
+        </p>',
+            self::e($classes),
+            $titleAttr,
+            self::icon($faIcon, 'mr-2 has-text-primary is-small', $label),
+            $content
         );
     }
 
@@ -355,4 +399,17 @@ class UiHelper
         );
     }
 
+    public static function emptyRow(int $colspan, string $message = 'Aucun élément ne correspond à vos critères.'): string
+    {
+        $cols = max(1, $colspan);
+        $safeMessage = UiHelper::e($message);
+
+        return <<<HTML
+        <tr>
+            <td colspan="{$cols}" class="has-text-centered py-6 text-secondary-custom">
+                {$safeMessage}
+            </td>
+        </tr>
+        HTML;
+    }
 }

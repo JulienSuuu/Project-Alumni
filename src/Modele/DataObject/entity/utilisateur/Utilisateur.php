@@ -9,7 +9,6 @@ use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Services\UtilisateurService;
 
 abstract class Utilisateur implements Entity, SessionUser, UserInterface
 {

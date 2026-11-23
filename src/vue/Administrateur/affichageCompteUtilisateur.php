@@ -1,14 +1,16 @@
 <?php
 
+use WebApp\HTML\UiHelper as UI;
+use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Services\UrlService;
-use WebApp\Services\UiHelper as UI;
 
 /**
  * @var Utilisateur $profil
  * @var string $titre
- * @var \WebApp\Services\View $view
+ * @var \WebApp\HTML\View $view
  *
  */
 $estSuspendu = $profil->hasEtat(EtatUtilisateur::SUSPENDU);

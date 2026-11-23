@@ -1,7 +1,7 @@
 <?php
 
+use WebApp\HTML\UiHelper as Ui;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
-use WebApp\Services\UiHelper as Ui;
 
 /** @var AdminDepartement $admin */
 

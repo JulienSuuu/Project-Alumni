@@ -9,9 +9,9 @@ use WebApp\Attributes\routeur\RequireStates;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Modele\Repository\utilisateur\extension\DroitsRGPDRepository;
 use WebApp\Services\ConnexionService;
-use WebApp\Services\UrlService;
 use WebApp\Services\UtilisateurService;
 
 #[Controler]
@@ -72,6 +72,7 @@ class ControleurHub extends Controleur
             $role = $session['role'] ?? null;
             $id = $session['id'] ?? null;
             $profil = $this->utilisateurService->getRepositoryByRole($role)->findByPrimaryKey($id);
+            Session::getInstance()->set("updateReturnTarget", new ReturnTarget("hub", "me"));
             $this->afficherVue("utilisateur/profils/me.php", ['profil' => $profil, 'titre' => "Mon profil"]);
         }catch (\Exception $e){
             Session::getInstance()->flash_error("une erreur est survenue lors de la recherche de votre profil");

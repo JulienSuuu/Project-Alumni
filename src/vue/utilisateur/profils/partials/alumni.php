@@ -1,7 +1,7 @@
 <?php
 
+use WebApp\HTML\UiHelper as Ui;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
-use WebApp\Services\UiHelper as Ui;
 
 /** @var Alumni $alumni */
 

@@ -1,9 +1,9 @@
 <?php
 
+use WebApp\HTML\UiHelper as Ui;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
-use WebApp\Services\UiHelper as Ui;
 use WebApp\Services\UrlService;
 
 /**

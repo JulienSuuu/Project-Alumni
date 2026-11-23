@@ -9,6 +9,7 @@ use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
 use WebApp\Modele\Repository\utilisateur\extension\UtilisateurLookupRepository;
 use WebApp\Services\UtilisateurService;
@@ -39,7 +40,7 @@ class ControleurAdministrateur extends Controleur
 
         try {
             $utilisateur = $this->utilisateurService->getUtilisateurById($id);
-
+            Session::getInstance()->set("updateReturnTarget", new ReturnTarget("hub", "utilisateurs/profil", ['id' => $utilisateur->id]));
             self::afficherVue('Administrateur/affichageCompteUtilisateur.php', [
                 'titre' => 'Compte d\'utilisateur',
                 'profil' => $utilisateur

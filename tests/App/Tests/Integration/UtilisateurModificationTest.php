@@ -14,7 +14,7 @@ use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartemen
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationUtilisateurForm;
 use WebApp\Modele\DataObject\security\Profil\ProfilInterface;
 use WebApp\Manager\ProfilUpdateManager;
-use WebApp\Services\UtilisateurService;
+use WebApp\HTML\DataObject\UtilisateurService;
 use WebApp\Validator\FormValidator;
 // Ces tests ont été généré par IA afin de gagner du temps
 final class RedirectIntercepted extends \Error

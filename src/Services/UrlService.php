@@ -2,7 +2,6 @@
 
 namespace WebApp\Services;
 
-use http\Params;
 use WebApp\Attributes\component\Service;
 use WebApp\Lib\ConfigParser;
 

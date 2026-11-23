@@ -57,7 +57,7 @@ class MailerService implements MailerServiceInterface
     {
         $sujet = "Votre code de double authentification (A2F)";
         $message = "
-        <html>
+        <html lang=fr>
         <head><title>Code A2F</title></head>
         <body>
             <h2>Authentification à deux facteurs</h2>
