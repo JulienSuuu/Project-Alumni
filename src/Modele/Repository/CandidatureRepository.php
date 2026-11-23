@@ -10,6 +10,10 @@ use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Repository;
+use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
+use WebApp\Modele\Repository\builder\Pagination;
+use WebApp\Modele\Repository\builder\SqlQueryBuilder;
+use WebApp\Modele\Repository\config\CandidatureQueryConfig;
 
 /**
  * Repository portant sur la table Candidature
@@ -19,7 +23,7 @@ use WebApp\Modele\Repository\base\Repository;
 class CandidatureRepository extends Repository
 {
 
-    public function __construct(private ParcoursRepository $parcoursRepository)
+    public function __construct(private ParcoursRepository $parcoursRepository, private CandidatureQueryConfig $candidatureQueryConfig)
     {
     }
 
@@ -197,18 +201,20 @@ class CandidatureRepository extends Repository
     public function getTotalCandidatures(array $clauses): int
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
-        $whereSql = $this->where($clauses);
-		$sql = "SELECT COUNT(*) AS total FROM candidaturesavecdepartement $whereSql";
+
+        [$sql, $params] = new SqlQueryBuilder()
+            ->fromConfig(
+                config: $this->candidatureQueryConfig,
+                filters: $clauses
+            )
+            ->buildCount();
 
         $stmt = $pdo->prepare($sql);
-		foreach ($clauses as $clause => $value) {
-			if(empty($value)) continue;
-            if($clause === 'recherche'){
-                $stmt->bindValue($clause,'%' . $value . '%');
-                continue;
-            }
-			$stmt->bindValue($clause, $value);
-		}
+
+        foreach ($params as $param => $value) {
+            $stmt->bindValue($param, $value);
+        }
+
         $stmt->execute();
 
         return (int) $stmt->fetchColumn();
@@ -221,33 +227,30 @@ class CandidatureRepository extends Repository
         string $tri = 'date',
         string $ordre = 'DESC',
     ): array {
-        $offset = ($page - 1) * $parPage;
         $pdo = ConnexionBaseDeDonnees::getPdo();
 
-        $whereSql = $this->where($where);
+        $builder = new PaginatedSqlQueryBuilder()
+            ->paginate(new Pagination($page, $parPage))
+            ->fromConfig(
+                config: $this->candidatureQueryConfig,
+                filters: $where,
+                sortKey: $tri,
+                direction: $ordre,
+            );
 
-        $ordreSql = strtoupper($ordre) === 'ASC' ? 'ASC' : 'DESC';
-        $orderBySql = match ($tri) {
-            'candidat' => "ORDER BY LOWER(prenomcandidat) $ordreSql, LOWER(nomcandidat) $ordreSql",
-            'cursus' => "ORDER BY LOWER(diplomecandidat) $ordreSql, LOWER(parcourscandidat) $ordreSql, anneeobtentiondiplome $ordreSql",
-            'statut' => "ORDER BY etat $ordreSql, datedepot DESC",
-            default => "ORDER BY datedepot $ordreSql, id $ordreSql"
-        };
-
-        $sql = "SELECT * FROM candidaturesavecdepartement $whereSql $orderBySql LIMIT :parPage OFFSET :offset";
+        [$sql, $params] = $builder->build();
 
         $stmt = $pdo->prepare($sql);
 
-        foreach ($where as $key => $val) {
-            if(empty($val)) continue;
-            if($key === 'recherche'){
-                $stmt->bindValue($key, '%' . $val . '%');
-                continue;
-            }
-            $stmt->bindValue($key, $val);
+        foreach ($params as $param => $value) {
+            $stmt->bindValue($param, $value);
         }
-        $stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+        if ($builder->getLimit() !== null && $builder->getOffset() !== null) {
+            $stmt->bindValue(':limit', $builder->getLimit(), PDO::PARAM_INT);
+            $stmt->bindValue(':offset', $builder->getOffset(), PDO::PARAM_INT);
+        }
+
         $stmt->execute();
 
         $candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -256,6 +259,7 @@ class CandidatureRepository extends Repository
         foreach ($candidatures as $candidature) {
             $result[] = $this->create($candidature);
         }
+
         return $result;
     }
 
