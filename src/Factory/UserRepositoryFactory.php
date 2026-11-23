@@ -28,7 +28,7 @@ class UserRepositoryFactory
             }
         }
 
-        throw new DataNotFoundException("Votre rôle est inconnu");
+        throw new DataNotFoundException("Le rôle est inconnu");
     }
 
 }

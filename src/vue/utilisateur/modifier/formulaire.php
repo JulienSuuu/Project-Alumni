@@ -1,12 +1,12 @@
 <?php
 
+use WebApp\HTML\UiHelper as Ui;
+use WebApp\HTML\View;
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartement;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
-use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
-use WebApp\Services\UiHelper as Ui;
 use WebApp\Services\UrlService;
-use WebApp\Services\View;
 
 /**
  * @var View $view
@@ -93,9 +93,9 @@ $initiales = strtoupper(
                             </h1>
 
                             <div class="tags are-small mb-3">
-                                <?= Ui::tag('Modification', 'is-info', true, 'fas fa-user-edit') ?>
+                                <?= Ui::tag('Modification', icon: 'fas fa-user-edit') ?>
                                 <?php if ($user->getRole() !== null): ?>
-                                    <?= Ui::tag($user->getRole()->name, 'is-link', true, 'fas fa-id-badge') ?>
+                                    <?= Ui::tag($user->getRole()->name, color: 'is-link', icon:  'fas fa-id-badge') ?>
                                 <?php endif; ?>
                             </div>
 

@@ -1,7 +1,7 @@
 <?php
 
+use WebApp\HTML\UiHelper as Ui;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
-use WebApp\Services\UiHelper as Ui;
 
 /**
  * @var ModificationAlumni|null $form

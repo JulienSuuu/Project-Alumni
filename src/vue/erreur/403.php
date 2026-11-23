@@ -5,10 +5,12 @@
  * @var array|null $redirection
  */
 
+use WebApp\Services\UrlService;
+
 $controleurRedirection = $redirection["controleur"] ?? "hub";
 $actionRedirection = $redirection["action"] ?? "index";
 
-$urlRetour = \WebApp\Services\UrlService::generateUrl($controleurRedirection, $actionRedirection);
+$urlRetour = UrlService::generateUrl($controleurRedirection, $actionRedirection);
 ?>
 
 <section class="section">
@@ -24,7 +26,7 @@ $urlRetour = \WebApp\Services\UrlService::generateUrl($controleurRedirection, $a
                     </span>
                     <span>Retour</span>
                 </a>
-                <a href="<?=\WebApp\Services\UrlService::generateUrl("authentification", "deconnexion") ?>" class="button is-light is-medium">
+                <a href="<?= UrlService::generateUrl("authentification", "deconnexion") ?>" class="button is-light is-medium">
                     <span class="icon">
                         <i class="fas fa-sign-in-alt"></i>
                     </span>

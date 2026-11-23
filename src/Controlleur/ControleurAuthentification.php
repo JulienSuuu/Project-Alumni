@@ -4,7 +4,6 @@ namespace WebApp\Controlleur;
 
 use Exception;
 use WebApp\Attributes\component\Controler;
-use WebApp\Attributes\component\Hydrator;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;

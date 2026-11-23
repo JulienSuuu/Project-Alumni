@@ -77,7 +77,25 @@ class ConfigParser
         return $this->poivre;
     }
 
-    public function getContent(string $key): ?string {
+    public function getContent(string $key): mixed {
         return $this->config[$key] ?? null;
+    }
+
+    public function findConfigValue(string $key): mixed
+    {
+        $config = $this->getConfig();
+
+        if (array_key_exists($key, $config)) {
+            return $config[$key];
+        }
+
+        if (str_contains($key, '.')) {
+            [$section, $subKey] = explode('.', $key, 2);
+            if (isset($config[$section]) && is_array($config[$section])) {
+                return $config[$section][$subKey] ?? null;
+            }
+        }
+
+        return null;
     }
 }

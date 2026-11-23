@@ -8,6 +8,8 @@ use ReflectionParameter;
 use WebApp\Attributes\component\Loader;
 use WebApp\Attributes\Inject;
 use WebApp\Attributes\InjectArray;
+use WebApp\Attributes\Value;
+use WebApp\Lib\ConfigParser;
 use WebApp\Loader\Registry\ComponentRegistry;
 use WebApp\Loader\Registry\Registry;
 
@@ -74,7 +76,7 @@ class ServiceLoader
     }
 
     /**
-     * Instancie par réflection une classe et injecte ses dépendances par récursion
+     * Instancie par réflection une classe ou une primitive et injecte ses dépendances par récursion
      * @param string $className
      * @return object
      * @throws \ReflectionException
@@ -102,7 +104,13 @@ class ServiceLoader
                 throw new Exception("Impossible de résoudre le paramètre '{$parameter->getName()}' dans {$className} (pas de type hint)");
             }
 
-
+            $valueAttributes = $parameter->getAttributes(Value::class);
+            if (!empty($valueAttributes)) {
+                /** @var Value $valueAttr */
+                $valueAttr = $valueAttributes[0]->newInstance();
+                $dependencies[] = $this->resolveValue($valueAttr->key, $parameter, $className);
+                continue;
+            }
 
             $typeName = $type->getName();
             $isCollection = ($typeName === 'array' || $typeName === 'iterable');
@@ -155,5 +163,40 @@ class ServiceLoader
         }
 
         return $items;
+    }
+
+    /**
+     * @throws Exception
+     */
+    private function resolveValue(string $key, ReflectionParameter $parameter, string $className): mixed
+    {
+        $value = ConfigParser::getInstance()->findConfigValue($key);
+
+        if ($value === null) {
+            if ($parameter->isDefaultValueAvailable()) {
+                return $parameter->getDefaultValue();
+            }
+
+            throw new Exception(
+                "Clé de configuration '{$key}' introuvable pour le paramètre '\${$parameter->getName()}' dans {$className}."
+            );
+        }
+
+        return $this->castValueToParameterType($value, $parameter);
+    }
+
+    private function castValueToParameterType(mixed $value, ReflectionParameter $parameter): mixed
+    {
+        $type = $parameter->getType();
+        if (!$type instanceof \ReflectionNamedType || !is_string($value)) {
+            return $value;
+        }
+
+        return match ($type->getName()) {
+            'int'   => (int) $value,
+            'float' => (float) $value,
+            'bool'  => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? (bool) $value,
+            default => $value,
+        };
     }
 }

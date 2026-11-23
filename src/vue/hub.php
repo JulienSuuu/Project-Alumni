@@ -1,5 +1,4 @@
 <?php
-use WebApp\Services\UrlService;
 
 /**
  * @var bool $afficherModalPremiereConnexion
@@ -7,6 +6,9 @@ use WebApp\Services\UrlService;
  * @var bool $motDePasseChange
  * @var string $titre
  */
+
+use WebApp\Services\UrlService;
+
 ?>
 
 <div class="modal <?= (!empty($afficherModalPremiereConnexion)) ? 'is-active' : '' ?>">

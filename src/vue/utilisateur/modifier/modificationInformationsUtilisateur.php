@@ -1,12 +1,12 @@
 <?php
+
+use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
-use WebApp\Services\UrlService;
-use WebApp\Services\UiHelper as UI;
-use WebApp\Services\View;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
 
 /**
-* @var \WebApp\Services\View $view
-* @var \WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm $form
+* @var View $view
+* @var PersonForm $form
  * @var array $erreurs
  * @var Utilisateur $user
 */

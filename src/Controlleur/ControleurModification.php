@@ -3,6 +3,7 @@
 namespace WebApp\Controlleur;
 
 use Exception;
+use finfo;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
@@ -15,8 +16,11 @@ use WebApp\Factory\ProfilFactory;
 use WebApp\Factory\UserModificationFormFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationPhotoForm;
+use WebApp\Services\AvatarService;
 use WebApp\Services\UtilisateurService;
 use WebApp\Validator\FormValidator;
+use WebApp\Validator\Hydrator\FormHydrator;
 
 #[All_Is_Granted]
 #[RequireActif]
@@ -29,7 +33,9 @@ class ControleurModification extends Controleur
         private ProfilFactory $factory,
         private UserModificationFormFactory $modifFactory,
         private ProfilUpdateManager $manager,
-        private FormValidator $validator
+        private FormValidator $validator,
+        private FormHydrator $hydrator,
+        private AvatarService $avatarService
     )
     {
         $this->controleurErreur = new ControleurErreur("layout.php");
@@ -78,46 +84,103 @@ class ControleurModification extends Controleur
     #[PostMapping("/hub/utilisateur/profil/modifier")]
     public function modifierProfil(): void
     {
-
         $id = $_POST['id'] ?? '';
+        $returnTarget = Session::getInstance()->popOrNull('updateReturnTarget');
+
 
         try {
             $user = $this->service->getUtilisateurById($id);
             $roleUser = $user->getRole();
             $form = $this->modifFactory->updateFromRequest($_POST, $roleUser);
-        }catch (DataNotFoundException $e){
-            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
-        } catch (Exception $e) {
+        }
+        catch (DataNotFoundException $e) {
+            $this->redirectToProfile($id, $returnTarget);
+        }
+        catch (Exception $e) {
             $this->redirectToHomePage();
         }
 
         try {
-            if($id === ''){
+            if ($id === '') {
                 throw new InputException("Identifiant utilisateur manquant.");
             }
 
             $target = $this->factory->createFromUser($user);
             $currentUserId = Session::getInstance()->getOrNullFromUser('id');
             $me = $this->service->getUtilisateurById($currentUserId);
-            if(!$this->manager->execute($me, $target)){
+            if (!$this->manager->execute($me, $target)) {
                 throw new ForbiddenException("Vous n'avez pas le droit de modifier ce profil.");
             }
 
             $this->validator->validateWithException($form);
             $user->updateDetails($_POST);
             $this->service->updateUtilisateur($user);
+
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
-            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+            $this->redirectToProfile($id, $returnTarget);
         }
-        catch (ValidationException $e){
+        catch (ValidationException $e) {
             Session::getInstance()->set('erreurs', $e->errors);
             Session::getInstance()->set('data_profil_modification', $form);
-            $this->redirect('hub', 'utilisateur/profil/modifier', ['id'=>$id]);
+            $this->redirect('hub', 'utilisateur/profil/modifier', ['id' => $id]);
+        }
+        catch (ForbiddenException $e) {
+            Session::getInstance()->set('erreurs', $e->getMessage());
+            $this->redirectToProfile($id, $returnTarget);
         }
         catch (Exception $e) {
             Session::getInstance()->flash_error($e->getMessage());
             Session::getInstance()->set('data_profil_modification', $form);
-            $this->redirect('hub', 'utilisateur/profil/modifier', ['id'=>$id]);
+            $this->redirect('hub', 'utilisateur/profil/modifier', ['id' => $id]);
+        }
+    }
+
+    #[PostMapping("/hub/utilisateur/profil/photo")]
+    public function modifierPhoto(): void {
+        $id = $_POST['id'] ?? '';
+
+        try {
+            $file = $_FILES['photo'] ?? null;
+            $data = [
+                ...$_POST,
+                'tmpName' => (string) ($file['tmp_name'] ?? ''),
+                'size'    => (int) ($file['size'] ?? 0),
+                'error'   => (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE),
+            ];
+            $photo = $this->hydrator->hydrate(ModificationPhotoForm::class, $data);
+
+            if($photo->error == UPLOAD_ERR_NO_FILE){
+                throw new InputException("Photo de profil non valide.");
+            }
+
+        }catch (Exception $e){
+            Session::getInstance()->flash_warning($e->getMessage());
+            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+        }
+
+        try {
+            $this->validator->validateWithException($photo);
+
+            $user = $this->service->getUtilisateurById($id);
+            $cheminPublic = $this->avatarService->remplacerPhoto(
+                $photo->tmpName,
+                $user->getId(),
+                $user->getPhotoprofil()
+            );
+
+            $user->setPhotoprofil($cheminPublic);
+            $this->service->updateUtilisateur($user);
+            $this->redirect('hub', 'me');
+        }
+        catch (ValidationException $e){
+            Session::getInstance()->set('erreurs', $e->errors);
+            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+        }
+        catch (DataNotFoundException $e){
+            $this->redirect('hub', '/utilisateur/profil', ['id'=>$id]);
+        }
+        catch (Exception $e){
+            $this->redirectToHomePage();
         }
     }
 }

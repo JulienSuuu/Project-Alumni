@@ -1,11 +1,11 @@
 <?php
 
+use WebApp\HTML\UiHelper as Ui;
+use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
-use WebApp\Services\UiHelper as Ui;
 use WebApp\Services\UrlService;
-use WebApp\Services\View;
 
 /**
  * @var View $view
@@ -39,8 +39,8 @@ use WebApp\Services\View;
                         </h1>
 
                         <div class="tags are-small mb-3">
-                            <?= Ui::tag($profil->getRole()->name, 'is-info', true, 'fas fa-id-badge') ?>
-                            <?= Ui::tag($profil->getEtat()->value, $profil->getEtat()->value === 'archivé' ? 'is-warning' : 'is-success') ?>
+                            <?=$view->render("composants/role_badge.php", ["roleName" => $profil->getRole()->name, "lowerCase" => true, "icon" => "fas fa-id-badge"]) ?>
+                            <?=$view->render("composants/etat_utilisateur_badge.php", ["etat" => $profil->getEtat(), "lowerCase" => true]) ?>
                         </div>
 
                         <div style="font-size: 0.875rem;">

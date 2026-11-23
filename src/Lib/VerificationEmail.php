@@ -2,10 +2,7 @@
 
 namespace WebApp\Lib;
 
-use http\Params;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
-use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
-use WebApp\Services\UrlService;
 
 class VerificationEmail
 {
