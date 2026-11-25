@@ -27,6 +27,7 @@ class UiHelper
     }
 
     public static function parcoursRow(
+        string $diplomeLabel,
         string $parcoursLabel,
         string $departementLabel,
         ?string $anneeObtention = null,
@@ -44,10 +45,12 @@ class UiHelper
             '<div class="is-flex is-justify-content-space-between is-align-items-center py-2 px-2" style="border-bottom: 1px solid #f3f4f6; gap: 1rem;">
                 <div>
                     <span class="has-text-weight-semibold" style="color: #111827;">%s</span>
+                    <span class="is-size-7 has-text-grey has-text-weight-semibold ml-2">%s</span>
                     <span class="is-size-7 has-text-grey ml-2">%s</span>
                 </div>
                 %s
             </div>',
+            self::e($diplomeLabel),
             self::e($parcoursLabel),
             self::e($departementLabel),
             $yearHtml

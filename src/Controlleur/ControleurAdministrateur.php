@@ -40,7 +40,7 @@ class ControleurAdministrateur extends Controleur
 
         try {
             $utilisateur = $this->utilisateurService->getUtilisateurById($id);
-            Session::getInstance()->set("updateReturnTarget", new ReturnTarget("hub", "utilisateurs/profil", ['id' => $utilisateur->id]));
+            Session::getInstance()->set('updateReturnTarget', new ReturnTarget("hub", "utilisateurs/profil", ['id' => $utilisateur->id]));
             self::afficherVue('Administrateur/affichageCompteUtilisateur.php', [
                 'titre' => 'Compte d\'utilisateur',
                 'profil' => $utilisateur

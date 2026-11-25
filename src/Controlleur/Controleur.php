@@ -49,7 +49,7 @@ abstract class Controleur {
             $this->redirect($returnTarget->controller, $returnTarget->action, $returnTarget->params);
         }
 
-        $this->redirect('hub', 'utilisateur/profil', ['id' => $id]);
+        $this->redirect('hub', 'utilisateurs/profil', ['id' => $id]);
     }
 
 }

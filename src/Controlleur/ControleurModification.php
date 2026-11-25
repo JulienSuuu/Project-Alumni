@@ -51,7 +51,7 @@ class ControleurModification extends Controleur
     {
         $id = $_GET['id'] ?? '';
         $oldData = Session::getInstance()->popOrNull("data_profil_modification");
-        $redirectTarget = Session::getInstance()->popOrNull('updateReturnTarget');
+        $redirectTarget = Session::getInstance()->getOrNull('updateReturnTarget');
 
 
         try {

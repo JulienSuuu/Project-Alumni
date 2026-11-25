@@ -30,9 +30,12 @@ foreach ($alumni->getAlumniParcours() as $alumniParcours) {
     $departement = $parcours->getDepartement();
     $annee = !empty($alumniParcours->anneeObtention) ? (string) $alumniParcours->anneeObtention : null;
 
+    $diplome = $parcours->getDiplome();
+
     $parcoursRows .= Ui::parcoursRow(
-        $parcours->description ?? '',
-        $departement?->description ?? 'Département non renseigné',
+        $diplome->description ?? '',
+        $parcours->description ?? 'Département non renseigné',
+        $departement->description ?? '',
         $annee
     );
 }
