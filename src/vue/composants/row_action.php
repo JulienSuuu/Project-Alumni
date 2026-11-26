@@ -39,9 +39,6 @@ use WebApp\HTML\DataObject\ActionMenuConfig;
                     <i class="<?= htmlspecialchars($item->icon, ENT_QUOTES, 'UTF-8') ?>"></i>
                 </span>
             </button>
-
         <?php endif; ?>
-
     <?php endforeach; ?>
-
 </div>
