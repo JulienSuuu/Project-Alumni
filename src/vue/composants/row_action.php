@@ -17,6 +17,16 @@ use WebApp\HTML\DataObject\ActionMenuConfig;
                     <i class="<?= htmlspecialchars($item->icon, ENT_QUOTES, 'UTF-8') ?>"></i>
                 </span>
             </a>
+            <?php if ($item->askedToBeArchive): ?>
+            <a href="<?= htmlspecialchars($item->url, ENT_QUOTES, 'UTF-8') ?>"
+               class="button <?= htmlspecialchars($item->extraClasses, ENT_QUOTES, 'UTF-8') ?> is-rounded"
+               title="<?= htmlspecialchars($item->label, ENT_QUOTES, 'UTF-8') ?>"
+                style="max-width:10px">
+                        <span class="icon is-size-7 is-left" >
+                            <i class="fas fa-plus"></i>
+                        </span>
+            </a>
+            <?php endif; ?>
         <?php elseif ($item->modalId !== null): ?>
             <button type="button"
                     class="button <?= htmlspecialchars($item->extraClasses, ENT_QUOTES, 'UTF-8') ?>"
@@ -26,6 +36,9 @@ use WebApp\HTML\DataObject\ActionMenuConfig;
                     <i class="<?= htmlspecialchars($item->icon, ENT_QUOTES, 'UTF-8') ?>"></i>
                 </span>
             </button>
+
         <?php endif; ?>
+
     <?php endforeach; ?>
+
 </div>

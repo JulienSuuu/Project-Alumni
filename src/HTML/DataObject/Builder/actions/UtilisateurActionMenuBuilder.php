@@ -34,6 +34,7 @@ class UtilisateurActionMenuBuilder extends ActionMenuBuilder
                 label: $estSuspendu ? 'Réactiver' : 'Suspendre',
                 icon: $estSuspendu ? 'fas fa-user-check' : 'fas fa-user-slash',
                 url: UrlService::generateUrl('administrateur', 'utilisateur/' . $action, ['id' => $utilisateur->getId()]),
+                askedToBeArchived: false,
                 extraClasses: ($estSuspendu ? 'is-success' : 'is-warning') . ' is-light'
             );
         }
@@ -42,7 +43,8 @@ class UtilisateurActionMenuBuilder extends ActionMenuBuilder
             $builder->addLink(
                 label: 'Archiver',
                 icon: 'fas fa-archive',
-                url: UrlService::generateUrl('administrateur', 'utilisateur/archiver', ['id' => $utilisateur->getId()])
+                url: UrlService::generateUrl('administrateur', 'utilisateur/archiver', ['id' => $utilisateur->getId()]),
+                askedToBeArchived: $utilisateur->askedToBeArchived()
             );
         }
 

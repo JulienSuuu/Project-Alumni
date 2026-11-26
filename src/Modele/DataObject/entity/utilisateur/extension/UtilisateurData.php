@@ -104,4 +104,9 @@ readonly class UtilisateurData
     {
         return $this->getEtat() !== EtatUtilisateur::ARCHIVE;
     }
+
+    public function askedToBeArchived(): bool
+    {
+        return True;
+    }
 }
