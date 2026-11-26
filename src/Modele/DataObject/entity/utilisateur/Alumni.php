@@ -9,7 +9,6 @@ use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\utilisateur\base\AlumniAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
-use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 
 class Alumni extends Utilisateur implements AlumniAwareInterface, DepartementAwareInterface
@@ -27,7 +26,7 @@ class Alumni extends Utilisateur implements AlumniAwareInterface, DepartementAwa
     private ?string $nomUsage;
     private ?string $emailSecondaire;
 
-    private ?AArchiverInjectorInterface $injector;
+    private ?AlumniParcoursInjectorInterface $injector;
 
     /**
      * @var AlumniParcours[]

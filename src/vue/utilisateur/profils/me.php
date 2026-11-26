@@ -31,7 +31,15 @@ $actions.= UI::buttonLink(
 if(!$profil->getToArchive()) {
     $actions .= UI::buttonLink(
         "Archiver mon profil",
-        UrlService::generateUrl("hub", "utilisateur/profil/archiver", ['id' => $profil->id]),
+        UrlService::generateUrl("hub", "utilisateur/archivage", ['id' => $profil->id]),
+        color: 'is-light is-small',
+        faIcon: 'fa fa-archive'
+    );
+}
+else{
+    $actions .= UI::buttonLink(
+        "Desarchiver mon profil",
+        UrlService::generateUrl("hub", "utilisateur/desarchivage", ['id' => $profil->id]),
         color: 'is-light is-small',
         faIcon: 'fa fa-archive'
     );
