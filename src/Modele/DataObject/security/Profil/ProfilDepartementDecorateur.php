@@ -29,6 +29,11 @@ readonly class ProfilDepartementDecorateur implements ProfilDepartementInterface
         return $this->profil->hasRole($role);
     }
 
+    public function getRole(): Role
+    {
+        return $this->profil->getRole();
+    }
+
     function getNamedDepartements(): array
     {
         return $this->departements;

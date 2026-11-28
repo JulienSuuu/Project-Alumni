@@ -5,6 +5,8 @@ namespace WebApp\Lib;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\SessionExpireeException;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
+use WebApp\Modele\DataObject\ValueObject\ButtonReturn;
+use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 
 /**
  * Classe utilitaire permettant de lire une session active
@@ -151,6 +153,31 @@ class Session
     public function exists(string $key) : bool {
         return isset($_SESSION[$key]);
     }
+
+    public function setFallBack(ReturnTarget $target, string $key = "fallBack") : void{
+        $this->set($key, $target);
+    }
+
+    public function setReturnButton(ButtonReturn $button, string $key = 'buttonReturn') : void{
+        $this->set($key, $button);
+    }
+
+    public function popOrNullButtonReturn(string $key = 'buttonReturn') : ?ButtonReturn{
+        return $this->getOrNull($key);
+    }
+
+    public function getOrNullButtonReturn(string $key = 'buttonReturn') : ?ButtonReturn{
+        return $this->getOrNull($key);
+    }
+
+    public function popOrNullReturn(string $key = 'returnTarget') : ?ReturnTarget{
+        return $this->getOrNull($key);
+    }
+
+    public function getOrNullReturn(string $key = 'returnTarget') : ?ReturnTarget{
+        return $this->getOrNull($key);
+    }
+
 
     /**
      * Retire la clé et la/les données associée/s

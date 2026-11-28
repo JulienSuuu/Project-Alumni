@@ -19,7 +19,7 @@ class DepartementProfilEnricher implements ProfilEnricherInterface
      * @param ProfilBuilder $builder
      * @return void
      */
-    public function enrich(object $user, BuilderInterface $builder): void
+    public function enrich(UserInterface $user, ProfilBuilder $builder): void
     {
         if ($user instanceof DepartementAwareInterface) {
             $builder->withDepartement($user->getNamedDepartements());
