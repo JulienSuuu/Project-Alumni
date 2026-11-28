@@ -13,4 +13,5 @@ use WebApp\Modele\DataObject\security\Profil\builder\ProfilBuilder;
  */
 interface ProfilEnricherInterface extends EnricherInterface
 {
+    public function enrich(UserInterface $user, ProfilBuilder $builder) : void;
 }

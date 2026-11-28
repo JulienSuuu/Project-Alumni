@@ -24,11 +24,10 @@ class ProfilUpdateManagerIntegrationTest extends TestCase
     {
         parent::setUp();
 
-        $isDebug = true;
         $srcPath = __DIR__ . '/../../../../src';
         $cacheDir = __DIR__ . '/../../../../var/cache';
 
-        $registry = new ComponentRegistry($isDebug, $srcPath, $cacheDir);
+        $registry = new ComponentRegistry($srcPath, $cacheDir);
         $this->container = new ServiceLoader();
         $this->container->set(ComponentRegistry::class, $registry);
 

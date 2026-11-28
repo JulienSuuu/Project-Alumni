@@ -28,4 +28,9 @@ class ProfileDto implements ProfilInterface
     {
         return $this->role===$role;
     }
+
+    function getRole(): Role
+    {
+        return $this->role;
+    }
 }

@@ -4,7 +4,6 @@ namespace WebApp\Factory;
 
 use WebApp\Attributes\InjectArray;
 use WebApp\Factory\Enricher\base\ProfilEnricherInterface;
-use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\security\Profil\builder\ProfilBuilder;
 use WebApp\Modele\DataObject\security\Profil\ProfilInterface;
@@ -31,12 +30,5 @@ class ProfilFactory
         }
 
         return $builder->build();
-    }
-
-    private function withDepartment(UserInterface $user, ProfilBuilder $builder): void
-    {
-        if ($user instanceof DepartementAwareInterface) {
-            $builder->withDepartement($user->getNamedDepartements());
-        }
     }
 }

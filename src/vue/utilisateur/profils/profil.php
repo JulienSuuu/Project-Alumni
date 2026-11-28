@@ -2,8 +2,8 @@
 
 use WebApp\HTML\UiHelper as Ui;
 use WebApp\HTML\View;
-use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
-use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
+use WebApp\Modele\DataObject\entity\utilisateur\base\AdminDepartementAwareInterface;
+use WebApp\Modele\DataObject\entity\utilisateur\base\AlumniAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Services\UrlService;
 
@@ -60,9 +60,9 @@ use WebApp\Services\UrlService;
 
             <hr class="my-5" style="background-color: #f3f4f6; height: 1px; border: none;">
 
-            <?php if ($profil instanceof Alumni): ?>
+            <?php if ($profil instanceof AlumniAwareInterface): ?>
                 <?= $view->render('utilisateur/profils/partials/alumni.php', ['alumni' => $profil]) ?>
-            <?php elseif ($profil instanceof AdminDepartement): ?>
+            <?php elseif ($profil instanceof AdminDepartementAwareInterface): ?>
                 <?= $view->render('utilisateur/profils/partials/admin_departement.php', ['admin' => $profil]) ?>
             <?php endif; ?>
 

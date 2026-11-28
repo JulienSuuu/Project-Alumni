@@ -6,11 +6,12 @@ use DateMalformedStringException;
 use DateTime;
 use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
+use WebApp\Modele\DataObject\entity\utilisateur\base\AlumniAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 
-class Alumni extends Utilisateur implements DepartementAwareInterface
+class Alumni extends Utilisateur implements AlumniAwareInterface, DepartementAwareInterface
 {
 
     private ?int $numEtudiant;
@@ -48,8 +49,6 @@ class Alumni extends Utilisateur implements DepartementAwareInterface
         $this->emailSecondaire = $builder->getEmailSecondaire();
 
         $this->injector = $builder->getAlumniParcoursInjector();
-
-
     }
 
 
