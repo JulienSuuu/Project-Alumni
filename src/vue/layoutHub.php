@@ -59,6 +59,10 @@ $emailUtilisateur = $sessionUser['mail'] ?? '';
                         <span class="icon mr-1 has-text-primary"><i class="fas fa-home"></i></span>
                         <span>Accueil</span>
                     </a>
+                    <a class="navbar-item" href="<?= UrlService::generateUrl("hub", "evenements") ?>">
+                        <span class="icon mr-1 has-text-primary"><i class="fas fa-calendar-alt"></i></span>
+                        <span>Événements</span>
+                    </a>
                     <?php if ($canReviewCandidatures): ?>
                         <a class="navbar-item" href="<?= UrlService::generateUrl("revision", "candidatures") ?>">
                             <span class="icon mr-1 has-text-primary"><i class="fas fa-folder-open"></i></span>
