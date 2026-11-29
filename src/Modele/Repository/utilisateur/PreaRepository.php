@@ -7,6 +7,7 @@ use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminPrea;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderPrea;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AArchiverRepository;
 
 /**
  * Repository portant sur l'association prea et utilisateur (Héritage)
@@ -15,6 +16,9 @@ use WebApp\Modele\DataObject\enum\Role;
 #[Repository]
 class PreaRepository extends UtilisateurRepository
 {
+
+    public function __construct(private AArchiverRepository $aArchiverRepository)
+    {}
 
     protected function getChildEntityName(): string
     {

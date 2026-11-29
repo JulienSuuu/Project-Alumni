@@ -176,7 +176,9 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         $this->est_verifie = $est_verifie;
     }
 
-
+    public function askedToBeArchived(): bool{
+        return True;
+    }
 
 
 
