@@ -6,8 +6,6 @@ use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\RequireActif;
-use WebApp\Lib\Session;
-use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Services\DepartementService;
 
 #[Controler]
@@ -75,17 +73,6 @@ class ControleurEvenement extends Controleur
         $offset = ($pageActuelle - 1) * $parPage;
         $evenementsPage = array_slice($evenementsFiltres, $offset, $parPage);
 
-        $role = Session::getInstance()->getOrNullFromUser('role');
-        $peutPublier = in_array($role, [Role::PREA, Role::PREA->value, Role::Departement, Role::Departement->value], true);
-
-        $this->afficherVue('evenement/liste.php', [
-            'titre' => "Publications d'événements",
-            'evenements' => $evenementsPage,
-            'totalEvenements' => $totalEvenements,
-            'departements' => $departements,
-            'typesEvenements' => $typesEvenements,
-            'peutPublier' => $peutPublier,
-        ]);
     }
 
     /**

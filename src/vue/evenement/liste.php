@@ -11,14 +11,12 @@ use WebApp\Services\UrlService;
  * @var int $totalEvenements
  * @var array<string, string> $departements
  * @var array<string, string> $typesEvenements
- * @var bool $peutPublier
  * @var View $view
  */
 
 $evenements = $evenements ?? [];
 $departements = $departements ?? [];
 $typesEvenements = $typesEvenements ?? [];
-$peutPublier = $peutPublier ?? false;
 
 $pagination = PaginationConfig::fromRequest(
     controller: 'hub',
@@ -81,17 +79,6 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
         </div>
 
         <div class="is-flex is-align-items-center" style="gap: 10px;">
-            <?php if ($peutPublier): ?>
-                <!-- Lien prêt à être relié à la future route du formulaire de création -->
-                <?= UI::buttonLink(
-                    label: 'Publier un événement',
-                    url: UrlService::generateUrl('hub', 'evenements/creation'),
-                    color: '',
-                    faIcon: 'fas fa-plus',
-                    extraClasses: 'btn-primary-custom has-text-weight-semibold'
-                ) ?>
-            <?php endif; ?>
-
             <?= UI::buttonLink(
                 label: 'Tableau de bord',
                 url: UrlService::generateUrl('hub', 'index'),
