@@ -8,11 +8,17 @@ use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
+use WebApp\Modele\Repository\utilisateur\extension\base\AbstractPaginatedLookupRepository;
+use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
+use WebApp\Modele\Repository\builder\Pagination;
+use WebApp\Modele\Repository\config\UserQueryConfig;
+use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedUserLookupInterface;
+
 /**
  * Classe utilitaire de la la table utilisateur portant sur l'accès aux données des utilisateurs
  */
 #[Repository]
-class UtilisateurLookupRepository
+class UtilisateurLookupRepository extends AbstractPaginatedLookupRepository implements PaginatedUserLookupInterface
 {
     /**
      * <p>Cherche le rôle associé à un utilisateur pour instancier ensuite la bonne classe {@see Utilisateur}</p>
@@ -38,42 +44,58 @@ class UtilisateurLookupRepository
     }
 
 
-
     /**
-     * @return int le nombre total d'utilisateurs
+     * @param array<string, array<string, mixed>> $where
+     * @param array<string, mixed> $filters
      */
-    public function getTotalUtilisateurs(): int
-    {
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-        $stmt = $pdo->query("SELECT COUNT(*) FROM utilisateur");
-        return (int) $stmt->fetchColumn();
+    public function getTotal(
+        array $where = [],
+        array $filters = [],
+    ): int {
+        $builder = new PaginatedSqlQueryBuilder()
+            ->fromConfig(
+                config: new UserQueryConfig(),
+                filters: $filters,
+                whereCriteria: $where,
+            );
+
+        return $this->executeCountQuery($builder);
     }
 
     /**
      * <p>Récupère des utilisateurs selon le nombre d'utilisateur par page choisit à la page courante </p>
      * @param int $page la page courante (ramener à -1)
-     * @param string $id l'utilisateur connecté à retiré de la liste
      * @param int $parPage le nombre d'utilisateur par page
      * @return UtilisateurData[] un wrapper des données
      */
-    public function getPage(int $page, string $id, int $parPage = 10): array
+    public function getPage(
+        int $page,
+        int $parPage = 10,
+        array $filters = [],
+        array $where = [],
+        ?string $sortKey = null,
+        ?string $direction = null,
+    ): array {
+        $builder = new PaginatedSqlQueryBuilder()
+            ->paginate(new Pagination($page, $parPage))
+            ->fromConfig(
+                config: new UserQueryConfig(),
+                filters: $filters,
+                sortKey: $sortKey,
+                direction: $direction,
+                whereCriteria: $where,
+            );
+
+        $stmt = $this->executePageQuery($builder, $builder);
+
+        return array_map(
+            static fn(array $element): UtilisateurData => new UtilisateurData($element),
+            $stmt->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
+    public function support(?Role $role, string $key): bool
     {
-        $offset = ($page - 1) * $parPage;
-
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-
-        $sql = "SELECT * FROM utilisateur where id != :id LIMIT :parPage OFFSET :offset";
-        $stmt = $pdo->prepare($sql);
-
-        $stmt->bindValue(':parPage', $parPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->bindValue(':id', $id);
-
-        $stmt->execute();
-
-
-        return array_map(function ($element) {
-            return new UtilisateurData($element);
-        }, $stmt->fetchAll(PDO::FETCH_ASSOC));
+        return ( $role === Role::AdminSystem || $role === Role::PREA )&& $key === 'user' ;
     }
 }

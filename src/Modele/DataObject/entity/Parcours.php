@@ -25,9 +25,9 @@ class Parcours implements Entity
     /**
      * @throws \Exception
      */
-    public function getDepartement(): Departement{
+    public function getDepartement(): ?Departement{
         if($this->departement == null){
-            $this->departement = $this->depInjector->findByPrimaryKey($this->nomDepartement);
+            $this->departement = $this->depInjector?->findByPrimaryKey($this->nomDepartement) ?? null;
         }
         return $this->departement;
     }

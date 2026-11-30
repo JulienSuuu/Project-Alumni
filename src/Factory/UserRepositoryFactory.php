@@ -14,7 +14,7 @@ class UserRepositoryFactory
      * @param array<UtilisateurRepository> $repository
      */
     public function __construct(
-        #[InjectArray(UtilisateurRepository::class)] private array $repository
+        #[InjectArray(UtilisateurRepository::class)] private array $repository,
     )
     {}
 

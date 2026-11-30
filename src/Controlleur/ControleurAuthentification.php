@@ -23,7 +23,6 @@ use WebApp\Modele\Repository\utilisateur\extension\DroitsRGPDRepository;
 use WebApp\Services\A2FService;
 use WebApp\Services\AuthService;
 use WebApp\Services\ConnexionService;
-use WebApp\Services\CookieService;
 use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Controler]
@@ -48,6 +47,7 @@ class ControleurAuthentification extends Controleur
     public function authentifier(): void
     {
         $form = $this->hydrator->hydrate(AuthentificationDtoForm::class, $_POST);
+        $appareil = $_COOKIE['a2f_device_token'] ?? null;
 
         try {
             $auth = $this->authService->verifier($form);
@@ -62,7 +62,7 @@ class ControleurAuthentification extends Controleur
                 Session::getInstance()->updateUserData(['mot_de_passe_change' => false]);
             }
 
-            if (!$this->a2fService->verifierValidite($auth->id)) {
+            if (!$this->a2fService->verifierValidite($auth->id, $appareil)) {
                 Session::getInstance()->set('utilisateur_a2f', [
                     'id' => $auth->id,
                     'mail' => $auth->email,
@@ -70,7 +70,9 @@ class ControleurAuthentification extends Controleur
                     'etat' => $auth->etat,
                 ]);
 
-                $this->a2fService->envoyerCodeA2F();
+                $a2f = $this->a2fService->envoyerCodeA2F($auth->email);
+
+                Session::getInstance()->set('a2f', $a2f);
 
                 $this->redirect("authentification", "a2f");
             }
@@ -92,31 +94,78 @@ class ControleurAuthentification extends Controleur
 
 
     #[PostMapping("/authentification/a2f/valider")]
-    function verifierA2F(): void {
+    public function verifierA2F(): void
+    {
         try {
-            $this->a2fService->verifierA2F();
+            $infos = Session::getInstance()->getOrNull('utilisateur_a2f');
+            if (!$infos || empty($infos['id'])) {
+                throw new SessionExpireeException("Session expirée. Veuillez vous reconnecter.");
+            }
 
-            $infos = Session::getInstance()->get('utilisateur_a2f');
+            $a2f = Session::getInstance()->getOrNull('a2f');
+            $codeSaisi = (string) ($_POST['code'] ?? '');
 
-            $connected = new AuthDto($infos['id'], $infos['mail'], null ,$infos['role'], $infos['etat'], null);
-            $this->connexionService->updateSession($connected);
+            $appareil = $this->a2fService->verifierA2F(
+                $codeSaisi,
+                $infos['id'],
+                $a2f
+            );
 
+            setcookie('a2f_device_token', $appareil, [
+                'expires' => time() + (7 * 24 * 60 * 60),
+                'path' => '/',
+                'secure' => false,
+                'httponly' => true,
+                'samesite' => 'Strict',
+            ]);
+
+            Session::getInstance()->unset('a2f');
             Session::getInstance()->unset('utilisateur_a2f');
 
+            $connected = new AuthDto(
+                $infos['id'],
+                $infos['mail'],
+                null,
+                $infos['role'],
+                $infos['etat'],
+                null
+            );
+            $this->connexionService->updateSession($connected);
+
             $this->redirectToHomePage();
-        }
-        catch (DataNotFoundException $e){
+        } catch (SessionExpireeException | DataNotFoundException $e) {
             Session::getInstance()->flash_warning($e->getMessage());
             $this->redirectToConnexionPage();
-        }
-        catch (InputException | CodeInvalideException | CodeExpireException $e){
+        } catch (InputException | CodeInvalideException | CodeExpireException $e) {
             Session::getInstance()->flash_warning($e->getMessage());
             $this->redirect("authentification", "a2f");
-        }
-        catch (Exception $e){
+        } catch (Exception $e) {
             Session::getInstance()->flash_error("Une erreur technique est survenue.");
             $this->redirect("authentification", "a2f");
         }
+    }
+
+    #[GetMapping("/authentification/a2f/renvoyer")]
+    public function renvoyerA2F(): void
+    {
+        try {
+            $infos = Session::getInstance()->getOrNull('utilisateur_a2f');
+            $mail = $infos['mail'] ?? null;
+            if (!$mail) {
+                throw new SessionExpireeException("Session expirée. Veuillez vous reconnecter.");
+            }
+
+            $a2f = $this->a2fService->envoyerCodeA2F((string) $mail);
+            Session::getInstance()->set('a2f', $a2f);
+
+            Session::getInstance()->flash_success("Un nouveau code a été envoyé à votre adresse mail");
+        } catch (SessionExpireeException | DataNotFoundException $e) {
+            $this->redirectToConnexionPage();
+        } catch (Exception $e) {
+            Session::getInstance()->flash_warning($e->getMessage());
+        }
+
+        $this->redirect("authentification", "a2f");
     }
 
     #[GetMapping("/authentification/a2f")]
@@ -130,22 +179,6 @@ class ControleurAuthentification extends Controleur
         $this->afficherVue('connexion/a2f.php', [
             'titre' => 'Double Authentification - Alumni IUT'
         ]);
-    }
-
-    #[GetMapping("/authentification/a2f/renvoyer")]
-    function renvoyerA2F(): void {
-        try {
-            $this->a2fService->envoyerCodeA2F();
-            Session::getInstance()->flash_success("Un nouveau code a été envoyé à votre adresse mail");
-        }
-        catch (SessionExpireeException|DataNotFoundException $e){
-            $this->redirectToConnexionPage();
-        }
-        catch (Exception $e) {
-            Session::getInstance()->flash_warning($e->getMessage());
-        }
-
-        $this->redirect("authentification", "a2f");
     }
 
     #[GetMapping("/authentification/deconnexion")]
@@ -170,13 +203,6 @@ class ControleurAuthentification extends Controleur
     private function gererSuspension(AuthDto $utilisateur): bool
     {
         throw new Exception("Ce compte a été suspendu ou désactivé.");
-    }
-
-    private function creerCookieRGPD(AuthDto $utilisateur): void
-    {
-        if (method_exists($utilisateur, 'getRGPD')) {
-            CookieService::enregistrer("token_RGPD", $utilisateur->getRGPD());
-        }
     }
 
     #[GetMapping("/authentification/connexion")]

@@ -16,11 +16,18 @@ $role = $sessionUser['role'] ?? null;
 $isAdmin = ($role === Role::AdminSystem)
         || ($role === Role::AdminSystem->value);
 
+$canListUser = $isAdmin || $role === Role::Departement || $role === Role::PREA;
+
 $canReviewCandidatures = $isAdmin
         || ($role === Role::Departement)
         || ($role === Role::Departement->value)
         || ($role === Role::PREA)
         || ($role === Role::PREA->value);
+
+$labelList = match ($role) {
+    Role::Departement => 'Annuaire des alumnis',
+    default => 'Annuaire des utilisateurs'
+};
 
 $emailUtilisateur = $sessionUser['mail'] ?? '';
 ?>
@@ -65,10 +72,10 @@ $emailUtilisateur = $sessionUser['mail'] ?? '';
                             <span>Candidatures</span>
                         </a>
                     <?php endif; ?>
-                    <?php if ($isAdmin): ?>
+                    <?php if ($canListUser): ?>
                         <a class="navbar-item" href="<?= UrlService::generateUrl("hub", "utilisateurs") ?>">
                             <span class="icon mr-1 has-text-primary"><i class="fas fa-users"></i></span>
-                            <span>Annuaire des utilisateurs</span>
+                            <span><?= $labelList ?></span>
                         </a>
                     <?php endif; ?>
                 </div>

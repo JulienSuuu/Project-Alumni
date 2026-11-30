@@ -5,12 +5,14 @@ namespace WebApp\Services;
 use Exception;
 use InvalidArgumentException;
 use WebApp\Attributes\component\Service;
+use WebApp\Attributes\Inject;
 use WebApp\Exceptions\ForbiddenException;
 use WebApp\Factory\ProfilFactory;
 use WebApp\Factory\ViewFactory;
 use WebApp\Manager\Manager;
 use WebApp\Manager\ProfileReadManager;
 use WebApp\Modele\DataObject\ValueObject\ConsultationProfilResultat;
+use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Service]
 class ProfileConsultationService
