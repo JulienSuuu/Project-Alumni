@@ -11,7 +11,7 @@ abstract class BuilderPublication implements BuilderInterface
 	private ?string $titre = null;
 	private ?string $contenu = null;
 	private ?DateTime $datePublication = null;
-	private ?DateTime $dateValidite = null;
+	private ?DateTime $dureeDeVie = null;
 	private ?string $idCreateur = null;
 
 	public function getId(): ?string
@@ -34,7 +34,7 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->datePublication;
 	}
 
-	public function getDateValidite(): ?DateTime
+	public function getDureeDeVie(): ?DateTime
 	{
 		return $this->dateValidite;
 	}
@@ -62,7 +62,7 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->self();
 	}
 
-	public function setDateValidite(?DateTime $dateValidite): BuilderPublication
+	public function setDureeDeVie(?DateTime $dateValidite): BuilderPublication
 	{
 		$this->dateValidite = $dateValidite;
 		return $this->self();
@@ -81,5 +81,7 @@ abstract class BuilderPublication implements BuilderInterface
 	}
 
 	abstract function self() : BuilderPublication;
+
+	abstract function build() : Publication;
 
 }
