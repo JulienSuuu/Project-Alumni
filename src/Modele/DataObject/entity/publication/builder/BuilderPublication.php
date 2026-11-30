@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\DataObject\entity\publication\builder;
 
+use DateMalformedStringException;
 use DateTime;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\publication\Publication;
@@ -106,6 +107,22 @@ abstract class BuilderPublication implements BuilderInterface
 	{
 		$this->idCreateur = $idCreateur;
 		return $this->self();
+	}
+
+	/**
+	 * @throws DateMalformedStringException
+	 */
+	public function setDataFromDb(array $data): BuilderPublication
+	{
+		return $this->self()
+			->setId($data["parent_id"])
+			->setTitre($data["titre"])
+			->setContenu($data["contenu"])
+			->setDatePublication(new DateTime($data["datePublication"]))
+			->setDureeDeVie(new DateTime($data["dureeDeVie"]))
+			->setIdCreateur($data["idCreateur"])
+			->setImage($data["image"])
+			->setEtatPublication($data["etatPublication"]);
 	}
 
 	abstract function self(): BuilderPublication;
