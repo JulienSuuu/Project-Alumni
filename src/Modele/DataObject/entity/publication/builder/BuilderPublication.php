@@ -4,6 +4,10 @@ namespace WebApp\Modele\DataObject\entity\publication\builder;
 
 use DateTime;
 use WebApp\Modele\DataObject\base\BuilderInterface;
+use WebApp\Modele\DataObject\entity\publication\Publication;
+use WebApp\Modele\DataObject\enum\EtatCandidature;
+use WebApp\Modele\DataObject\enum\EtatPublication;
+use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 
 abstract class BuilderPublication implements BuilderInterface
 {
@@ -13,6 +17,19 @@ abstract class BuilderPublication implements BuilderInterface
 	private ?DateTime $datePublication = null;
 	private ?DateTime $dureeDeVie = null;
 	private ?string $idCreateur = null;
+
+	private EtatPublication $etatPublication = EtatPublication::OUVERT;
+
+	public function getEtatPublication(): EtatPublication
+	{
+		return $this->etatPublication;
+	}
+
+	public function setEtatPublication(string|EtatPublication $etatPublication): BuilderPublication
+	{
+		$this->etatPublication = is_string($etatPublication) ? EtatPublication::tryFrom($etatPublication) : $etatPublication;
+		return $this->self();
+	}
 
 	public function getId(): ?string
 	{
@@ -36,7 +53,7 @@ abstract class BuilderPublication implements BuilderInterface
 
 	public function getDureeDeVie(): ?DateTime
 	{
-		return $this->dateValidite;
+		return $this->dureeDeVie;
 	}
 
 	public function getIdCreateur(): ?string
@@ -64,7 +81,7 @@ abstract class BuilderPublication implements BuilderInterface
 
 	public function setDureeDeVie(?DateTime $dateValidite): BuilderPublication
 	{
-		$this->dateValidite = $dateValidite;
+		$this->dureeDeVie = $dateValidite;
 		return $this->self();
 	}
 
@@ -80,8 +97,8 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->self();
 	}
 
-	abstract function self() : BuilderPublication;
+	abstract function self(): BuilderPublication;
 
-	abstract function build() : Publication;
+	abstract function build(): Publication;
 
 }
