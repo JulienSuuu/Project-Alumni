@@ -130,7 +130,7 @@ class ControleurAuthentification extends Controleur
                 $infos['etat'],
                 null
             );
-            $this->connexionService->updateSession($connected);
+            $this->connexionService->connectByAuth($connected);
 
             $this->redirectToHomePage();
         } catch (SessionExpireeException | DataNotFoundException $e) {
