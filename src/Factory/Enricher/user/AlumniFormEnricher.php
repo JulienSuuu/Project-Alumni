@@ -8,6 +8,7 @@ use WebApp\Factory\Enricher\base\UserEnricherInterface;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
+use WebApp\Modele\DataObject\Form\base\UserFormInterface;
 use WebApp\Modele\DataObject\Form\UserCreation\AlumniCreateDtoForm;
 use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
@@ -21,11 +22,11 @@ class AlumniFormEnricher implements UserEnricherInterface
     }
 
     /**
-     * @param object $user
-     * @param BuilderUtilisateur $builder
+     * @param AlumniCreateDtoForm $user
+     * @param BuilderAlumni $builder
      * @return void
      */
-    function enrich(object $user, BuilderInterface $builder): void
+    function enrich(UserFormInterface $user, BuilderUtilisateur $builder): void
     {
         if($user instanceof AlumniCreateDtoForm && $builder instanceof BuilderAlumni){
             $builder

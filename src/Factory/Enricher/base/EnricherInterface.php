@@ -13,12 +13,4 @@ use WebApp\Modele\DataObject\Form\base\FormInterface;
  * @template B of BuilderInterface
  */
 interface EnricherInterface
-{
-    /**
-     * @param E $user
-     * @param B $builder
-     * @return void
-     */
-    function enrich(object $user, BuilderInterface $builder) : void;
-
-}
+{}

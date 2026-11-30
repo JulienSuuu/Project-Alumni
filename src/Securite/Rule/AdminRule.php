@@ -8,9 +8,10 @@ use WebApp\Modele\DataObject\base\RoleAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Securite\Rule\base\ProfileUpdateRuleInterface;
+use WebApp\Securite\Rule\base\ProfileReadInterface;
 
 #[Rule(priority: 100)]
-class AdminRule implements ProfileUpdateRuleInterface
+class AdminRule implements ProfileUpdateRuleInterface, ProfileReadInterface
 {
     /**
      * @param UserInterface $user

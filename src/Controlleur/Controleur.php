@@ -52,4 +52,12 @@ abstract class Controleur {
         $this->redirect('hub', 'utilisateurs/profil', ['id' => $id]);
     }
 
+    protected function fallBack(?ReturnTarget $returnTarget = null): never {
+        if ($returnTarget !== null) {
+            $this->redirect($returnTarget->controller, $returnTarget->action, $returnTarget->params);
+        }
+
+        $this->redirectToHomePage();
+    }
+
 }

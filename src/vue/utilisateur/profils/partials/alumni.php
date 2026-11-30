@@ -1,9 +1,9 @@
 <?php
 
 use WebApp\HTML\UiHelper as Ui;
-use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
+use WebApp\Modele\DataObject\entity\utilisateur\base\AlumniAwareInterface;
 
-/** @var Alumni $alumni */
+/** @var AlumniAwareInterface $alumni */
 
 $alumniHtml = '<div class="columns is-multiline">'
     . Ui::field('Numéro étudiant', $alumni->getNumEtudiant())

@@ -26,7 +26,7 @@ class BasicUserEnricher implements UserEnricherInterface
      */
     function enrich(object $user, BuilderInterface $builder): void
     {
-        if($user instanceof UserCreateDtoForm && $builder instanceof BuilderUtilisateur){
+        if($user instanceof UserCreateDtoForm){
             $builder
                 ->setId(UuidGenerator::guidv4())
                 ->setRole($user->getRole())

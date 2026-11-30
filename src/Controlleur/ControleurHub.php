@@ -12,7 +12,7 @@ use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Modele\Repository\utilisateur\extension\DroitsRGPDRepository;
 use WebApp\Services\ConnexionService;
-use WebApp\Services\UtilisateurService;
+use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Controler]
 class ControleurHub extends Controleur

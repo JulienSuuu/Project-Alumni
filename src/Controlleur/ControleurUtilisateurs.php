@@ -4,19 +4,24 @@ namespace WebApp\Controlleur;
 
 use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\AdminOnly;
+use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
+use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
-use WebApp\Exceptions\ValidationException;
-use WebApp\Factory\UserCreateFactoryDto;
+use WebApp\Exceptions\ForbiddenException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
+use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
+
 use WebApp\Services\DepartementService;
 use WebApp\Services\ParcoursService;
-use WebApp\Services\UtilisateurService;
-use WebApp\Validator\Hydrator\FormHydrator;
+use WebApp\Services\ProfileConsultationService;
+use WebApp\Services\UserCreationService;
+use WebApp\Services\utilisateur\UserListService;
+use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Controler]
 #[AdminOnly]
@@ -24,16 +29,18 @@ use WebApp\Validator\Hydrator\FormHydrator;
 class ControleurUtilisateurs extends Controleur
 {
 
-
+    private ControleurErreur $controleurErreur;
 
     public function __construct(
         private UtilisateurService $service,
-        private UserCreateFactoryDto $userFormFactory,
-        private FormHydrator $hydrator,
+        private UserListService $userListService,
+        private UserCreationService $userCreationService,
         private ParcoursService $parcoursService,
         private DepartementService $departementService,
-    ){
+        private ProfileConsultationService $profilConsultationService,
 
+    ){
+        $this->controleurErreur = new ControleurErreur('layout.php');
     }
 
     #[PostMapping("/admin/utilisateurs/suppression")]
@@ -62,31 +69,130 @@ class ControleurUtilisateurs extends Controleur
     }
 
     #[PostMapping("/admin/utilisateurs/creation")]
-    public function creerUtilisateur(){
-        try {
-            $dto = $this->userFormFactory->createFromRequest($_POST);
-        }catch (\InvalidArgumentException $e){
-            Session::getInstance()->flash_warning($e->getMessage());
-            $dto = $this->hydrator->hydrate(UserCreateDtoForm::class, $_POST);
-            Session::getInstance()->set('oldData', $dto);
+    public function creerUtilisateur(): void
+    {
+        $resultat = $this->userCreationService->createAndSaveFromRequest($_POST);
+
+        if ($resultat->success) {
+            Session::getInstance()->flash_success($resultat->message);
             $this->redirect("admin", "utilisateurs/creation");
         }
 
+        Session::getInstance()->flash_warning($resultat->message);
+
+        if ($resultat->dto !== null) {
+            $dto = $resultat->dto;
+            if ($resultat->clearEmail) {
+                $dto->email = null;
+            }
+            Session::getInstance()->set('oldData', $dto);
+        }
+
+        if ($resultat->errors !== []) {
+            Session::getInstance()->set("errors", $resultat->errors);
+        }
+
+        $this->redirect("admin", "utilisateurs/creation");
+    }
+
+    #[GetMapping("/hub/utilisateurs/profil")]
+    #[All_Is_Granted]
+    public function afficherCompteUtilisateur(): void
+    {
+        $id = $_GET["id"] ?? '';
+        /**
+         * @var ReturnTarget $fallBack
+         */
+        $fallBack = Session::getInstance()->popOrNull("fallBack");
+
+        if ($id === '') {
+            Session::getInstance()->flash_warning("Utilisateur Inconnu");
+            $this->fallBack($fallBack);
+        }
+
         try {
-            $this->service->createAndSave($dto);
-            Session::getInstance()->flash_success("l'utilisateur ".$dto->nom." a été créé avec succés !");
-            $this->redirect("admin", "utilisateurs/creation");
+            $connectedUserId = Session::getInstance()->getOrNullFromUser("id");
+            $resultat = $this->profilConsultationService->consulter($id, $connectedUserId);
+
+            if ($resultat->redirectToSelf) {
+                $this->redirect("hub", "me");
+            }
+
+            Session::getInstance()->set(
+                'updateReturnTarget',
+                new ReturnTarget("hub", "utilisateurs/profil", ['id' => $resultat->profil->id])
+            );
+
+            $this->afficherVue($resultat->view, [
+                'titre' => 'Compte d\'utilisateur',
+                'profil' => $resultat->profil,
+            ]);
         }
-        catch (ValidationException|DataNotFoundException $e){
-            Session::getInstance()->set("errors", $e->errors);
-            Session::getInstance()->set("oldData", $dto);
-            $this->redirect("admin", "utilisateurs/creation");
+        catch (ForbiddenException $e){
+            $this->controleurErreur->forbidden(
+                $e->getMessage(),
+                [
+                    "controleur" => $fallBack?->controller ?? "hub",
+                    "action" => $fallBack?->action ?? "index",
+                    "params" => $fallBack?->params ?? []
+                ]
+            );
         }
-        catch (\Exception $e){
-            Session::getInstance()->flash_warning($e->getMessage());
-            $dto->email = null;
-            Session::getInstance()->set("oldData", $dto);
-            $this->redirect("admin", "utilisateurs/creation");
+        catch (\Throwable $e) {
+            Session::getInstance()->flash_warning("Utilisateur $id inconnu");
+            $this->fallBack($fallBack);
+        }
+    }
+
+    #[GetMapping("/hub/utilisateurs")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    public function gestionUtilisateur(): void
+    {
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $parPage = max(1, (int) ($_GET['parPage'] ?? 10));
+        $sort = isset($_GET['tri']) && (string) $_GET['tri'] !== '' ? (string) $_GET['tri'] : 'nom';
+        $direction = isset($_GET['ordre']) && (string) $_GET['ordre'] !== '' ? (string) $_GET['ordre'] : 'ASC';
+
+        $filters = [
+            'recherche' => $_GET['recherche'] ?? null,
+            'role' => $_GET['role'] ?? null,
+        ];
+
+        /** @var array<string, array<string, mixed>> $whereCriteria */
+        $whereCriteria = is_array($_GET['where'] ?? null) ? $_GET['where'] : [];
+
+        try {
+            $id = Session::getInstance()->getFromUser("id");
+            $role = Session::getInstance()->getFromUser("role");
+            $list_target = (string) Session::getInstance()->getOrNull("key_list_target") ?? null;
+
+            $resultat = $this->userListService->recupererListe(
+                page: $page,
+                parPage: $parPage,
+                filters: $filters,
+                sort: $sort,
+                direction: $direction,
+                whereCriteria: $whereCriteria,
+                role: $role,
+                currentUserId: $id,
+                list_target: $list_target
+            );
+
+            Session::getInstance()->setReturnButton($resultat->button);
+            Session::getInstance()->setFallBack($resultat->fallback);
+
+            self::afficherVue($resultat->view, [
+                'titre' => $resultat->title,
+                'utilisateurs' => $resultat->utilisateurs,
+                'totalUtilisateurs' => $resultat->totalUtilisateurs,
+                'pageActuelle' => $resultat->pageActuelle,
+                'totalPages' => $resultat->totalPages,
+                'filters' => $resultat->filters,
+                'whereCriteria' => $resultat->whereCriteria,
+            ]);
+        } catch (DataNotFoundException|\Exception $exception) {
+            Session::getInstance()->flash_warning($exception->getMessage());
+            $this->redirect("hub", "index");
         }
     }
 

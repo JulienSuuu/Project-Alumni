@@ -22,6 +22,24 @@ $nextUrl = UrlService::generateUrl($pagination->controller, $pagination->action,
     'page'    => $pagination->nextPage(),
     'parPage' => $pagination->parPage,
 ]);
+
+$renderHiddenInputs = static function (string $name, mixed $value) use (&$renderHiddenInputs): void {
+    if (is_array($value)) {
+        foreach ($value as $subKey => $subVal) {
+            $nestedName = $name . '[' .  $subKey . ']';
+            $renderHiddenInputs($nestedName, $subVal);
+        }
+        return;
+    }
+
+    if (!is_scalar($value)) {
+        return;
+    }
+
+    $escapedName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+    $escapedVal = htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    echo "<input type=\"hidden\" name=\"{$escapedName}\" value=\"{$escapedVal}\">\n";
+};
 ?>
 <div class="p-4 is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap"
      style="border-top: 1px solid #E5E7EB; background-color: #F9FAFB; border-radius: 0 0 8px 8px;">
@@ -31,8 +49,7 @@ $nextUrl = UrlService::generateUrl($pagination->controller, $pagination->action,
             <input type="hidden" name="action" value="<?= htmlspecialchars($pagination->action, ENT_QUOTES, 'UTF-8') ?>">
         <?php endif; ?>
         <?php foreach ($pagination->queryParams as $key => $val): ?>
-            <input type="hidden" name="<?= htmlspecialchars((string) $key, ENT_QUOTES, 'UTF-8') ?>"
-                   value="<?= htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8') ?>">
+            <?php $renderHiddenInputs((string) $key, $val); ?>
         <?php endforeach; ?>
 
         <span class="is-size-7 text-secondary-custom mr-2">Afficher par page :</span>
@@ -54,8 +71,7 @@ $nextUrl = UrlService::generateUrl($pagination->controller, $pagination->action,
             <input type="hidden" name="action" value="<?= htmlspecialchars($pagination->action, ENT_QUOTES, 'UTF-8') ?>">
         <?php endif; ?>
         <?php foreach ($pagination->queryParams as $key => $val): ?>
-            <input type="hidden" name="<?= htmlspecialchars((string) $key, ENT_QUOTES, 'UTF-8') ?>"
-                   value="<?= htmlspecialchars((string) $val, ENT_QUOTES, 'UTF-8') ?>">
+            <?php $renderHiddenInputs((string) $key, $val); ?>
         <?php endforeach; ?>
         <input type="hidden" name="parPage" value="<?= htmlspecialchars((string) $pagination->parPage, ENT_QUOTES, 'UTF-8') ?>">
 
@@ -82,3 +98,5 @@ $nextUrl = UrlService::generateUrl($pagination->controller, $pagination->action,
         </a>
     </form>
 </div>
+
+

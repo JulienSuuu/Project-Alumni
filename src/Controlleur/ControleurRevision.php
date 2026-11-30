@@ -8,7 +8,7 @@ use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireStates;
 use WebApp\Exceptions\DataNotFoundException;
-use WebApp\Factory\WhereClauseCandidatureFactory;
+use WebApp\Factory\WhereClauseFactory;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
@@ -25,7 +25,7 @@ class ControleurRevision extends Controleur
     function __construct(
         private CandidatureService            $candidatureService,
         private CandidatureRepository         $candidatureRepository,
-        private WhereClauseCandidatureFactory $candidatureFactory,
+        private WhereClauseFactory $candidatureFactory,
     )
     {
     }
@@ -49,7 +49,7 @@ class ControleurRevision extends Controleur
             $clauses = array_merge([
                 "recherche" => $recherche,
                 "etat" => $filtreStatut,
-            ], $this->candidatureFactory->getClauseForUser(Session::getInstance()->getOrNullFromUser('id') ?? ''));
+            ], $this->candidatureFactory->getClauseCandidatureForUser(Session::getInstance()->getOrNullFromUser('id') ?? ''));
 
             $totalCandidatures = $this->candidatureRepository->getTotalCandidatures($clauses);
             $totalPages = max(1, (int)ceil($totalCandidatures / $parPage));
