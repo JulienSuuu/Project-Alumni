@@ -17,6 +17,7 @@ abstract class Publication implements Entity, PublicationInterface
 	private DateTime $dureeDeVie;
 	private string $idCreateur;
 	private EtatPublication $etatPublication;
+	private string $image;
 
 	public function hasEtat(EtatPublication $etatPublication): bool
 	{
@@ -37,6 +38,17 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->dureeDeVie = $builder->getDureeDeVie();
 		$this->idCreateur = $builder->getIdCreateur();
 		$this->etatPublication = $builder->getEtatPublication();
+		$this->image = $builder->getImage();
+	}
+
+	public function getImage(): string
+	{
+		return $this->image;
+	}
+
+	public function setImage(string $image): void
+	{
+		$this->image = $image;
 	}
 
 	public function getId(): string

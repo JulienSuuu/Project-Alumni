@@ -17,8 +17,19 @@ abstract class BuilderPublication implements BuilderInterface
 	private ?DateTime $datePublication = null;
 	private ?DateTime $dureeDeVie = null;
 	private ?string $idCreateur = null;
-
+	private ?string $image = null;
 	private EtatPublication $etatPublication = EtatPublication::OUVERT;
+
+	public function getImage(): ?string
+	{
+		return $this->image;
+	}
+
+	public function setImage(?string $image): BuilderPublication
+	{
+		$this->image = $image;
+		return $this->self();
+	}
 
 	public function getEtatPublication(): EtatPublication
 	{
