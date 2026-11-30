@@ -27,7 +27,7 @@ $parPage         = max(1, $filterConfig->parPage);
         <?php require $filterConfig->flashPath; ?>
     <?php endif; ?>
 
-    <form action="<?= UI::e(UrlService::generateUrl($filterConfig->controller, $filterConfig->action)) ?>"
+    <form id="filter-form" action="<?= UI::e(UrlService::generateUrl($filterConfig->controller, $filterConfig->action)) ?>"
           method="GET">
         <?php if (!UrlService::canAccessWithUri()): ?>
             <input type="hidden" name="controlleur"

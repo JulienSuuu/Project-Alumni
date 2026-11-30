@@ -4,7 +4,7 @@ namespace WebApp\Controlleur;
 
 use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\GetMapping;
-use WebApp\Services\UtilisateurService;
+use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Controler]
 class ControleurMail extends Controleur

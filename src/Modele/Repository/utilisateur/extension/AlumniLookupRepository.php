@@ -1,0 +1,74 @@
+<?php
+
+namespace WebApp\Modele\Repository\utilisateur\extension;
+
+use PDO;
+use WebApp\Attributes\component\Repository;
+use WebApp\Attributes\Inject;
+use WebApp\Attributes\InjectArray;
+use WebApp\Modele\DataObject\entity\utilisateur\extension\AlumniData;
+use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AlumniParcoursRepository;
+use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
+use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
+use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
+use WebApp\Modele\Repository\builder\Pagination;
+use WebApp\Modele\Repository\config\AlumniQueryConfig;
+use WebApp\Modele\Repository\config\UserQueryConfig;
+use WebApp\Modele\Repository\ParcoursRepository;
+use WebApp\Modele\Repository\utilisateur\extension\base\AbstractPaginatedLookupRepository;
+use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedUserLookupInterface;
+
+#[Repository]
+class AlumniLookupRepository extends AbstractPaginatedLookupRepository implements PaginatedUserLookupInterface
+{
+
+    public function __construct(
+        private AlumniQueryConfig $config,
+        #[Inject(AlumniParcoursRepository::class)] private AlumniParcoursInjectorInterface $injector)
+    {}
+
+
+    public function getPage(int $page, int $parPage = 10, array $filters = [], array $where = [], ?string $sortKey = null, ?string $direction = null,): array
+    {
+        $safeFilters = $filters;
+        unset($safeFilters['role']);
+
+        $paginated = new PaginatedSqlQueryBuilder()
+            ->paginate(new Pagination($page, $parPage))
+            ->fromConfig(
+                config: $this->config,
+                filters: $safeFilters,
+                sortKey: $sortKey,
+                direction: $direction,
+                whereCriteria: $where
+            );
+
+        $stmt = $this->executePageQuery($paginated, $paginated);
+        $injector = $this->injector;
+        return array_map(
+            static fn(array $element): AlumniData => new AlumniData($element, $injector),
+            $stmt->fetchAll(PDO::FETCH_ASSOC)
+        );
+    }
+
+    public function getTotal(array $where = [], array $filters = [],): int
+    {
+        $safeFilters = $filters;
+        unset($safeFilters['role']);
+
+        $queryBuilder = new PaginatedSqlQueryBuilder()
+            ->fromConfig(
+                config: $this->config,
+                filters: $safeFilters,
+                whereCriteria: $where,
+            );
+
+        return $this->executeCountQuery($queryBuilder);
+    }
+
+    public function support(?Role $role, string $key): bool
+    {
+        return ($role === Role::Departement || $role === Role::PREA || $role === Role::AdminSystem) && $key === 'alumni';
+    }
+}

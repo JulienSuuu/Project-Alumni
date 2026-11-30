@@ -16,10 +16,10 @@ class AlumniParcours implements Entity
         private ?ParcoursInjectorInterface $injector = null
     ) {}
 
-    public function getParcours(): Parcours
+    public function getParcours(): ?Parcours
     {
         if ($this->parcours === null) {
-            $this->parcours = $this->injector?->findByPrimaryKey($this->nomParcours) ?? [];
+            $this->parcours = $this->injector?->findByPrimaryKey($this->nomParcours) ?? null;
         }
         return $this->parcours;
     }
@@ -31,7 +31,7 @@ class AlumniParcours implements Entity
     /**
      * @throws \Exception
      */
-    public function getDepartement(): Departement {
+    public function getDepartement(): ?Departement {
         return $this->getParcours()->getDepartement();
     }
 
