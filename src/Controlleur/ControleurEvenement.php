@@ -72,6 +72,13 @@ class ControleurEvenement extends Controleur
         $pageActuelle = min($pageActuelle, $totalPages);
         $offset = ($pageActuelle - 1) * $parPage;
         $evenementsPage = array_slice($evenementsFiltres, $offset, $parPage);
+        $this->afficherVue('evenement/liste.php', [
+            'titre' => "Publications d'événements",
+            'evenements' => $evenementsPage,
+            'totalEvenements' => $totalEvenements,
+            'departements' => $departements,
+            'typesEvenements' => $typesEvenements,
+        ]);
 
     }
 
