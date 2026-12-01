@@ -8,6 +8,7 @@ use WebApp\Exceptions\ValidationException;
 use WebApp\Factory\UserCreateFactoryDto;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
 use WebApp\Modele\DataObject\ValueObject\UserCreationResultat;
+use WebApp\Services\utilisateur\UtilisateurService;
 use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Service]

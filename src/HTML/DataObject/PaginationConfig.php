@@ -58,14 +58,27 @@ final readonly class PaginationConfig
         $pageActuelle = min($requestedPage, $totalPages);
 
         $queryParams = [];
+
         foreach ($filterKeys as $key) {
             if (!isset($_GET[$key])) {
                 continue;
             }
+
             $raw = $_GET[$key];
-            $value = is_scalar($raw) ? trim((string) $raw) : '';
-            if ($value !== '') {
-                $queryParams[$key] = $value;
+
+            if (is_array($raw)) {
+                $cleaned = self::deleteEmptyValues($raw);
+                if ($cleaned !== []) {
+                    $queryParams[$key] = $cleaned;
+                }
+                continue;
+            }
+
+            if (is_scalar($raw)) {
+                $value = trim((string) $raw);
+                if ($value !== '') {
+                    $queryParams[$key] = $value;
+                }
             }
         }
 
@@ -79,5 +92,30 @@ final readonly class PaginationConfig
             queryParams: $queryParams,
             pageSizes: $pageSizes,
         );
+    }
+
+    /**
+     * @param array $values
+     * @return array
+     */
+    private static function deleteEmptyValues(array $values): array
+    {
+        $result = [];
+
+        foreach ($values as $k => $v) {
+            if (is_array($v)) {
+                $nested = self::deleteEmptyValues($v);
+                if ($nested !== []) {
+                    $result[$k] = $nested;
+                }
+                continue;
+            }
+
+            if ($v !== null && trim((string) $v) !== '') {
+                $result[$k] = is_string($v) ? trim($v) : $v;
+            }
+        }
+
+        return $result;
     }
 }

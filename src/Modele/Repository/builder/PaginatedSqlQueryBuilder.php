@@ -2,7 +2,7 @@
 
 namespace WebApp\Modele\Repository\builder;
 
-final class PaginatedSqlQueryBuilder extends SqlQueryBuilder
+final class PaginatedSqlQueryBuilder extends SqlQueryBuilder implements SqlQueryInterface
 {
     private ?Pagination $pagination = null;
 

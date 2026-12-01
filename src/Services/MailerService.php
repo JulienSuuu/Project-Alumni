@@ -3,6 +3,7 @@
 namespace WebApp\Services;
 
 use WebApp\Attributes\component\Service;
+use WebApp\Attributes\Value;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
@@ -13,8 +14,19 @@ use WebApp\Services\base\MailerServiceInterface;
 class MailerService implements MailerServiceInterface
 {
 
-     private function envoyer(string $destinataire, string $sujet, string $message) : bool
+
+    public function __construct(#[Value("webInfo")] private bool $webInfo = false)
     {
+    }
+
+    private function envoyer(string $destinataire, string $sujet, string $message) : bool
+    {
+
+        if ($this->webInfo && str_contains($destinataire, '@')) {
+            $localPart = explode('@', $destinataire, 2)[0];
+            $destinataire = $localPart . '@yopmail.com';
+        }
+
         $headers = "MIME-Version: 1.0" . "\r\n";
         $headers .= "Content-type: text/html; charset=UTF-8" . "\r\n";
         $headers .= "From: no-reply@reseau-alumni.fr" . "\r\n";

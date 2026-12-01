@@ -56,4 +56,11 @@ enum Role : string
 
         return $options;
     }
+
+    public static function forPrea() : array {
+        return [
+            Role::Alumni->value => Role::Alumni->label(),
+            Role::Departement->value => Role::Departement->label(),
+        ];
+    }
 }

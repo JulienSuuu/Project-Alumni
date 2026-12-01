@@ -3,7 +3,6 @@
 namespace WebApp\Controlleur;
 
 use Exception;
-use finfo;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\PostMapping;
@@ -18,7 +17,7 @@ use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationPhotoForm;
 use WebApp\Services\AvatarService;
-use WebApp\Services\UtilisateurService;
+use WebApp\Services\utilisateur\UtilisateurService;
 use WebApp\Validator\FormValidator;
 use WebApp\Validator\Hydrator\FormHydrator;
 
