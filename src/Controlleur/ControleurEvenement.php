@@ -262,6 +262,14 @@ class ControleurEvenement extends Controleur
         return true;
     }
 
+//    #[GetMapping("/hub/evenements/creation")]
+//    public function creerEvenement(): void
+//    {
+//        $result
+//    }
+
+
+
     /**
      * @param array<string, string> $departements
      * @return array<int, array<string, mixed>>
