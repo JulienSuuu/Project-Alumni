@@ -163,6 +163,14 @@ class ControleurEvenement extends Controleur
         return in_array($codeDep, $event['departements'] ?? [], true);
     }
 
+//    #[GetMapping("/hub/evenements/creation")]
+//    public function creerEvenement(): void
+//    {
+//        $result
+//    }
+
+
+
     /**
      * Applique les critères de la CriteriaBar (equals, not_equals, inf, sup, between) sur un événement.
      * @param array<string, mixed> $event
