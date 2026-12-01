@@ -75,6 +75,14 @@ class ControleurEvenement extends Controleur
 
     }
 
+//    #[GetMapping("/hub/evenements/creation")]
+//    public function creerEvenement(): void
+//    {
+//        $result
+//    }
+
+
+
     /**
      * Jeu de données temporaires pour valider l'UI avant le branchement du back-end.
      * @param array<string, string> $departements

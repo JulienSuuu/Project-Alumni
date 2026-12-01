@@ -85,6 +85,18 @@ body {
 
                 <div class="column is-half">
                     <div class="field">
+                        <label class="label" for="nom">Date de début <span class="has-text-danger">*</span></label>
+                        <div class="control">
+                            <input class="input <?= isset($err['dateDebut']) ? 'is-danger' : '' ?>" type="date" id="dateDebut" name="dateDebut" value=" ">
+                        </div>
+                        <?php if (isset($err['dateDebut'])): ?>
+                            <p class="help is-danger"><?= htmlspecialchars($err['dateDebut']) ?></p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="column is-half">
+                    <div class="field">
                         <label class="label" for="nom">Date de fin <span class="has-text-danger">*</span></label>
                         <div class="control">
                             <input class="input <?= isset($err['dateValidite']) ? 'is-danger' : '' ?>" type="date" id="dateValidite" name="dateValidite" value=" ">
