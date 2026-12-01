@@ -9,8 +9,9 @@ use WebApp\Services\UrlService;
 
 $controleurRedirection = $redirection["controleur"] ?? "hub";
 $actionRedirection = $redirection["action"] ?? "index";
+$params = $redirection["params"] ?? [];
 
-$urlRetour = UrlService::generateUrl($controleurRedirection, $actionRedirection);
+$urlRetour = UrlService::generateUrl($controleurRedirection, $actionRedirection, $params);
 ?>
 
 <section class="section">

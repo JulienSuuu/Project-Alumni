@@ -46,8 +46,22 @@ final class TableHeaderBuilder
         ];
 
         foreach ($preserveKeys as $key) {
-            if (isset($_GET[$key]) && is_scalar($_GET[$key])) {
-                $val = trim((string) $_GET[$key]);
+            if (!isset($_GET[$key])) {
+                continue;
+            }
+
+            $raw = $_GET[$key];
+
+            if (is_array($raw)) {
+                $cleaned = $this->deleteEmptyValues($raw);
+                if ($cleaned !== []) {
+                    $params[$key] = $cleaned;
+                }
+                continue;
+            }
+
+            if (is_scalar($raw)) {
+                $val = trim((string) $raw);
                 if ($val !== '') {
                     $params[$key] = $val;
                 }
@@ -56,6 +70,31 @@ final class TableHeaderBuilder
 
         $this->baseParams = $params;
         return $this;
+    }
+
+    /**
+     * @param array $values
+     * @return array
+     */
+    private function deleteEmptyValues(array $values): array
+    {
+        $result = [];
+
+        foreach ($values as $k => $v) {
+            if (is_array($v)) {
+                $nested = $this->deleteEmptyValues($v);
+                if ($nested !== []) {
+                    $result[$k] = $nested;
+                }
+                continue;
+            }
+
+            if ($v !== null && trim((string) $v) !== '') {
+                $result[$k] = is_string($v) ? trim($v) : $v;
+            }
+        }
+
+        return $result;
     }
 
     public function addSortableColumn(

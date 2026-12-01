@@ -9,10 +9,8 @@ use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
-use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
-use WebApp\Modele\Repository\utilisateur\extension\UtilisateurLookupRepository;
-use WebApp\Services\UtilisateurService;
+use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Controler]
 #[AdminOnly]
@@ -20,7 +18,6 @@ use WebApp\Services\UtilisateurService;
 class ControleurAdministrateur extends Controleur
 {
     public function __construct(
-        private readonly UtilisateurLookupRepository        $utilisateurRepository,
         private readonly AuthRepository               $authRepository,
         private readonly UtilisateurService $utilisateurService,
     ) {}
@@ -28,26 +25,6 @@ class ControleurAdministrateur extends Controleur
     protected function getLayout(): string
     {
         return 'layoutHub.php';
-    }
-
-    #[GetMapping("/hub/utilisateurs/profil")]
-    public function afficherCompteUtilisateur(): void
-    {
-        $id = $_GET["id"] ?? '';
-        if (empty($id)) {
-            $this->redirect("hub", "utilisateurs");
-        }
-
-        try {
-            $utilisateur = $this->utilisateurService->getUtilisateurById($id);
-            Session::getInstance()->set('updateReturnTarget', new ReturnTarget("hub", "utilisateurs/profil", ['id' => $utilisateur->id]));
-            self::afficherVue('Administrateur/affichageCompteUtilisateur.php', [
-                'titre' => 'Compte d\'utilisateur',
-                'profil' => $utilisateur
-            ]);
-        } catch (\Exception $exception) {
-            $this->redirect("hub", "utilisateurs");
-        }
     }
 
     #[GetMapping("/administrateur/utilisateur/suspendre")]
@@ -95,30 +72,5 @@ class ControleurAdministrateur extends Controleur
             }
         }
         $this->redirect("admin", "utilisateurs");
-    }
-
-    #[GetMapping("/admin/utilisateurs")]
-    public function gestionUtilisateur(): void
-    {
-        $pageActuelle = max(1, (int) ($_GET['page'] ?? 1));
-        $parPage = max(1, (int) ($_GET["parPage"] ?? 10));
-
-        try {
-            $id = Session::getInstance()->getFromUser("id");
-
-            $utilisateurs = $this->utilisateurRepository->getPage($pageActuelle, $id, $parPage);
-            $totalUtilisateurs = $this->utilisateurRepository->getTotalUtilisateurs();
-            $totalPages = (int) ceil($totalUtilisateurs / $parPage);
-
-            self::afficherVue('utilisateur/liste.php', [
-                'titre' => 'Liste des utilisateurs',
-                'utilisateurs' => $utilisateurs,
-                'totalUtilisateurs' => $totalUtilisateurs,
-                'pageActuelle' => $pageActuelle,
-                'totalPages' => $totalPages
-            ]);
-        } catch (DataNotFoundException|\Exception $exception) {
-            $this->redirect("hub", "index");
-        }
     }
 }

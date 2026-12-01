@@ -16,11 +16,18 @@ $role = $sessionUser['role'] ?? null;
 $isAdmin = ($role === Role::AdminSystem)
         || ($role === Role::AdminSystem->value);
 
+$canListUser = $isAdmin || $role === Role::Departement || $role === Role::PREA;
+
 $canReviewCandidatures = $isAdmin
         || ($role === Role::Departement)
         || ($role === Role::Departement->value)
         || ($role === Role::PREA)
         || ($role === Role::PREA->value);
+
+$labelList = match ($role) {
+    Role::Departement => 'Annuaire des alumnis',
+    default => 'Annuaire des utilisateurs'
+};
 
 $emailUtilisateur = $sessionUser['mail'] ?? '';
 ?>
@@ -59,16 +66,20 @@ $emailUtilisateur = $sessionUser['mail'] ?? '';
                         <span class="icon mr-1 has-text-primary"><i class="fas fa-home"></i></span>
                         <span>Accueil</span>
                     </a>
+                    <a class="navbar-item" href="<?= UrlService::generateUrl("hub", "evenements") ?>">
+                        <span class="icon mr-1 has-text-primary"><i class="fas fa-calendar-alt"></i></span>
+                        <span>Événements</span>
+                    </a>
                     <?php if ($canReviewCandidatures): ?>
                         <a class="navbar-item" href="<?= UrlService::generateUrl("revision", "candidatures") ?>">
                             <span class="icon mr-1 has-text-primary"><i class="fas fa-folder-open"></i></span>
                             <span>Candidatures</span>
                         </a>
                     <?php endif; ?>
-                    <?php if ($isAdmin): ?>
-                        <a class="navbar-item" href="<?= UrlService::generateUrl("admin", "utilisateurs") ?>">
+                    <?php if ($canListUser): ?>
+                        <a class="navbar-item" href="<?= UrlService::generateUrl("hub", "utilisateurs") ?>">
                             <span class="icon mr-1 has-text-primary"><i class="fas fa-users"></i></span>
-                            <span>Annuaire des utilisateurs</span>
+                            <span><?= $labelList ?></span>
                         </a>
                     <?php endif; ?>
                 </div>

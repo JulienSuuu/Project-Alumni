@@ -35,17 +35,9 @@ class A2FService
     /**
      * @throws Exception
      */
-    function valider(string $utilisateurId): void
+    function valider(string $utilisateurId): string
     {
         $appareil = UuidGenerator::guidv4();
-
-        setcookie('a2f_device_token', $appareil, [
-            'expires' => time() + (7 * 24 * 60 * 60),
-            'path' => '/',
-            'secure' => false,
-            'httponly' => true,
-            'samesite' => 'Strict'
-        ]);
 
         $a2f = new A2FDto(
             UuidGenerator::guidv4(),
@@ -55,38 +47,34 @@ class A2FService
         );
 
         $this->repository->save($a2f);
+
+        return $appareil;
     }
 
     /**
      * @throws Exception
      */
-    function verifierValidite(string $utilisateurId) : bool{
-        $appareil = $_COOKIE['a2f_device_token'] ?? null;
-
+    function verifierValidite(string $utilisateurId, ?string $appareil) : bool{
         if (!$appareil) {
             return false;
         }
 
         try {
             $a2f = $this->repository->findByUserIdAndDevice($utilisateurId, $appareil);
-            $expireAt = $a2f->expireAt;
-            if($expireAt > date('Y-m-d H:i:s')){
-                return true;
-            }
-
-            return false;
+            return $a2f->expireAt > date('Y-m-d H:i:s');
         }catch (Exception $e){
             return false;
         }
     }
 
     /**
+     * @param array{code?: string, expireAt?: string}|null $a2fSession
      * @throws InputException|DataNotFoundException|CodeExpireException|CodeInvalideException|Exception
      */
-    public function verifierA2F(): void
+    public function verifierA2F(string $codeSaisi, string $utilisateurId, ?array $a2fSession): string
     {
-        $codeSaisi = trim($_POST['code'] ?? '');
-        if (empty($codeSaisi)) {
+        $codeSaisi = trim($codeSaisi);
+        if ($codeSaisi === '') {
             throw new InputException("Veuillez renseigner le code de validation reçu par mail.");
         }
 
@@ -94,9 +82,8 @@ class A2FService
 
         $id = $utilisateur['id'];
 
-        $a2f = Session::getInstance()->getOrNull("a2f") ?? null;
-        $codeAttendu = $a2f['code'] ?? null;
-        $expiration = strtotime($a2f['expireAt']) ?? 0;
+        $codeAttendu = $a2fSession['code'] ?? null;
+        $expiration = isset($a2fSession['expireAt']) ? (strtotime($a2fSession['expireAt']) ?: 0) : 0;
 
         if (!$codeAttendu || time() > $expiration) {
             throw new CodeExpireException("Le code a expiré.");
@@ -108,30 +95,22 @@ class A2FService
 
         Session::getInstance()->unset("a2f");
 
-        $this->valider($id);
+        return $this->valider($utilisateurId);
     }
 
 
     /**
      * @throws Exception
      */
-    public function envoyerCodeA2F(): void {
-        $utilisateur = Session::getInstance()->get("utilisateur_a2f");
-        if (!$utilisateur) {
-            throw new SessionExpireeException("Session expirée. Veuillez vous reconnecter.");
-        }
-
-        $mail = $utilisateur['mail'] ?? null;
+    public function envoyerCodeA2F(string $mail): array {
 
         $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $expireAt = date('Y-m-d H:i:s', time() + 120);
-
-
-        Session::getInstance()->set("a2f", [
-            'code' => $code,
-            'expireAt' => $expireAt
-        ]);
-
         $this->mailer->envoyerMailA2F($mail, $code, $expireAt);
+
+        return [
+            'code' => $code,
+            'expireAt' => $expireAt,
+        ];
     }
 }

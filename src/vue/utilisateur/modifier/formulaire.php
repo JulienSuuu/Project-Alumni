@@ -2,6 +2,7 @@
 
 use WebApp\HTML\UiHelper as Ui;
 use WebApp\HTML\View;
+use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartement;
@@ -18,6 +19,7 @@ use WebApp\Services\UrlService;
 $erreurs ??= [];
 $nomPattern = '^[A-Za-zÀ-ÖØ-öø-ÿ]+([\s\'\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$';
 $nomTitle = "Lettres, espaces, apostrophes et tirets simples uniquement (ex: Dupont, De Smet, D'Onofrio)";
+$returnTarget = Session::getInstance()->getOrNullReturn('updateReturnTarget');
 
 $identiteHtml = '<div class="columns is-multiline">'
         . '<div class="column is-half">'
@@ -112,7 +114,7 @@ $initiales = strtoupper(
                                 <span class="icon is-small"><i class="fas fa-check"></i></span>
                                 <span>Enregistrer</span>
                             </button>
-                            <a href="<?= UrlService::generateUrl('hub', 'utilisateurs/profil', ['id' => $user->id]) ?>" class="button is-light">
+                            <a href="<?= UrlService::generateUrl($returnTarget->controller, $returnTarget->action, $returnTarget->params) ?>" class="button is-light">
                                 Annuler
                             </a>
                         </div>

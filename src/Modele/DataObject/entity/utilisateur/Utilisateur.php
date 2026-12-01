@@ -45,6 +45,11 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         return $this->id;
     }
 
+    public function hasId(string $id): bool
+    {
+        return $this->id === $id;
+    }
+
 
     /**
      * @param BuilderUtilisateur $builder

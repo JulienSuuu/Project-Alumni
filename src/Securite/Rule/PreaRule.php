@@ -8,10 +8,11 @@ use WebApp\Modele\DataObject\base\RoleAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Securite\Rule\base\ProfileUpdateRuleInterface;
+use WebApp\Securite\Rule\base\ProfileReadInterface;
 
 
 #[Rule]
-class PreaRule implements ProfileUpdateRuleInterface
+class PreaRule implements ProfileUpdateRuleInterface, ProfileReadInterface
 {
 
     /**
@@ -21,6 +22,6 @@ class PreaRule implements ProfileUpdateRuleInterface
      */
     function verify(UserInterface $user, DataObjectInterface $target): bool
     {
-        return $user->hasRole(Role::PREA) &&  !$target->hasRole(Role::PREA);
+        return $user->hasRole(Role::PREA) && !$target->hasRole(Role::AdminSystem);
     }
 }

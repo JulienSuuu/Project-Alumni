@@ -1,10 +1,11 @@
 <?php
 
-namespace WebApp\Services;
+namespace WebApp\Services\utilisateur;
 
-use WebApp\Attributes\Inject;
 use Exception;
+use WebApp\Attributes\Inject;
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Exceptions\ValidationException;
 use WebApp\Factory\UserEntityFactory;
 use WebApp\Factory\UserRepositoryFactory;
 use WebApp\Lib\MotDePasse;
@@ -18,8 +19,8 @@ use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\utilisateur\extension\UtilisateurLookupRepository;
 use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 use WebApp\Services\base\MailerServiceInterface;
+use WebApp\Services\MailerService;
 use WebApp\Validator\FormValidator;
-use WebApp\Exceptions\ValidationException;
 
 readonly class UtilisateurService
 {

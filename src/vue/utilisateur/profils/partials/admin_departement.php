@@ -1,9 +1,9 @@
 <?php
 
 use WebApp\HTML\UiHelper as Ui;
-use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
+use WebApp\Modele\DataObject\entity\utilisateur\base\AdminDepartementAwareInterface;
 
-/** @var AdminDepartement $admin */
+/** @var AdminDepartementAwareInterface $admin */
 
 $contenuHtml = '<div class="columns is-multiline">'
     . Ui::field(
