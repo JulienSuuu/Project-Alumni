@@ -94,7 +94,7 @@ use WebApp\Services\UrlService;
                     </div>
                     <div class="media-content">
                         <p class="title is-5">Événements</p>
-                        <p class="subtitle is-6 has-text-grey">Sprint 3</p>
+                        <p class="subtitle is-6 has-text-grey">Consulter les publications</p>
                     </div>
                 </div>
                 <div class="content">
@@ -102,7 +102,7 @@ use WebApp\Services\UrlService;
                 </div>
             </div>
             <footer class="card-footer">
-                <span class="card-footer-item has-text-grey-light">Prévu au Sprint 3</span>
+                <a href="<?= UrlService::generateUrl("hub", "evenements") ?>" class="card-footer-item">Voir les événements</a>
             </footer>
         </div>
     </div>
