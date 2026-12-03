@@ -80,9 +80,7 @@ abstract class PublicationRepository extends JoinableRepository
 		return [
 			"titre" => $entity->getTitre(),
 			"contenu" => $entity->getContenu(),
-			"datePublication" => $entity->getDatePublication(),
 			"dureeDeVie" => $entity->getDureeDeVie(),
-			"idCreateur" => $entity->getIdCreateur(),
 			"etatPublication" => $entity->getEtatPublication(),
 			"image" => $entity->getImage()
 		];
