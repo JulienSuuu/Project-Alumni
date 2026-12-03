@@ -90,4 +90,9 @@ class AdminDepartementRepository extends UtilisateurRepository
     {
         return $role === Role::Departement;
     }
+
+    public function toArchive(string $idUtilisateur):bool{
+        $toArchive = $this->aArchiverRepository->hasBeenAskedToArchive($idUtilisateur);
+        return $toArchive;
+    }
 }

@@ -10,7 +10,9 @@ use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
-use WebApp\Exceptions\ForbiddenException;
+use WebApp\Exceptions\ValidationException;
+use WebApp\Factory\UserCreateFactoryDto;
+use WebApp\HTML\DataObject\Builder\ConfirmDialogBuilder;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
@@ -19,9 +21,11 @@ use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Services\DepartementService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\ProfileConsultationService;
+use WebApp\Services\UrlService;
 use WebApp\Services\UserCreationService;
 use WebApp\Services\utilisateur\UserListService;
 use WebApp\Services\utilisateur\UtilisateurService;
+use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Controler]
 #[AdminOnly]
@@ -37,9 +41,9 @@ class ControleurUtilisateurs extends Controleur
         private UserCreationService $userCreationService,
         private ParcoursService $parcoursService,
         private DepartementService $departementService,
-        private ProfileConsultationService $profilConsultationService,
+        private ProfileConsultationService $profilConsultationService)
 
-    ){
+    {
         $this->controleurErreur = new ControleurErreur('layout.php');
     }
 
@@ -140,7 +144,7 @@ class ControleurUtilisateurs extends Controleur
             );
         }
         catch (\Throwable $e) {
-            Session::getInstance()->flash_warning("Utilisateur $id inconnu");
+            Session::getInstance()->flash_warning($e->getMessage());
             $this->fallBack($fallBack);
         }
     }

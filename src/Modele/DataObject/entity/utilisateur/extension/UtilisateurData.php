@@ -107,6 +107,6 @@ readonly class UtilisateurData
 
     public function askedToBeArchived(): bool
     {
-        return True;
+        return true;
     }
 }

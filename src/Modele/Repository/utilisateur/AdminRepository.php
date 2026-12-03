@@ -73,4 +73,11 @@ class AdminRepository extends UtilisateurRepository
     {
         return $role === Role::AdminSystem;
     }
+
+    /*
+     *Il est impossible d'archiver un administrateur
+     */
+    public function toArchive(string $idUtilisateur):bool{
+        return false;
+    }
 }

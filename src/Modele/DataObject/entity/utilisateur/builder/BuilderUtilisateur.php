@@ -7,6 +7,7 @@ use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 
 /**
  * @template U of Utilisateur
@@ -24,6 +25,9 @@ abstract class BuilderUtilisateur implements BuilderInterface
     private ?string $photoprofil = null;
     private ?string $nonce  = null;
     private bool $est_verifie = false;
+    private bool $toArchive = false;
+
+    private ?AArchiverInjectorInterface $toArchiveInjector = null;
 
     public function getId(): string
     {
@@ -80,6 +84,11 @@ abstract class BuilderUtilisateur implements BuilderInterface
     public function isEstVerifie(): bool
     {
         return $this->est_verifie;
+    }
+
+    public function getToArchive(): bool
+    {
+        return $this->toArchive;
     }
 
 
@@ -159,6 +168,14 @@ abstract class BuilderUtilisateur implements BuilderInterface
         $this->est_verifie = $est_verifie;return $this->self();
     }
 
+    /**
+     * @param bool $toArchive
+     * @return B
+     */
+    public function setToArchive(bool $toArchive): BuilderUtilisateur
+    {
+        $this->toArchive = $toArchive;return $this->self();
+    }
 
 
     /**
@@ -210,4 +227,8 @@ abstract class BuilderUtilisateur implements BuilderInterface
      * @return B
      */
     abstract function self() : BuilderUtilisateur;
+
+    public function getAArchiverInjector(): ?AArchiverInjectorInterface {
+        return $this->toArchiveInjector;
+    }
 }

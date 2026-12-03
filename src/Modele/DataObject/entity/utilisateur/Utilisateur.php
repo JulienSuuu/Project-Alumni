@@ -33,6 +33,8 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
     private bool $est_verifie;
 
+    private bool $toArchive;
+
 
     function hasRole(Role $role): bool
     {return $this->role === $role;}
@@ -70,6 +72,8 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         $this->photoprofil = $builder->getPhotoprofil();
         $this->nonce= $builder->getNonce();
         $this->est_verifie = $builder->isEstVerifie();
+        $this->toArchive=$builder->getToArchive();
+
 	}
 
     public function getNom(): string
@@ -176,8 +180,8 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         $this->est_verifie = $est_verifie;
     }
 
-    public function askedToBeArchived(): bool{
-        return True;
+    public function getToArchive(): bool{
+        return $this->toArchive;
     }
 
 

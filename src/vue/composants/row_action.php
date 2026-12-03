@@ -12,21 +12,22 @@ use WebApp\HTML\DataObject\ActionMenuConfig;
         <?php if ($item->url !== null): ?>
             <a href="<?= htmlspecialchars($item->url, ENT_QUOTES, 'UTF-8') ?>"
                class="button <?= htmlspecialchars($item->extraClasses, ENT_QUOTES, 'UTF-8') ?>"
-               title="<?= htmlspecialchars($item->label, ENT_QUOTES, 'UTF-8') ?>">
+               title="<?= htmlspecialchars($item->label, ENT_QUOTES, 'UTF-8') ?>"
+                style="z-index=5">
                 <span class="icon is-small">
                     <i class="<?= htmlspecialchars($item->icon, ENT_QUOTES, 'UTF-8') ?>"></i>
+                    <?php if ($item->askedToBeArchive): ?>
+                        <a href="<?= htmlspecialchars($item->url, ENT_QUOTES, 'UTF-8') ?>"
+                           class="button <?= htmlspecialchars($item->extraClasses, ENT_QUOTES, 'UTF-8') ?> is-rounded"
+                           title="<?= htmlspecialchars($item->label, ENT_QUOTES, 'UTF-8') ?>"
+                           style="position: relative;  z-index=10; width: 17px; height: 17px; padding: 0; ; cursor: pointer;">
+                <span class="icon is-size-7 is-left" >
+                    <i class="fas fa-plus"></i>
+                </span>
+                    </a>
+                    <?php endif; ?>
                 </span>
             </a>
-            <?php if ($item->askedToBeArchive): ?>
-            <a href="<?= htmlspecialchars($item->url, ENT_QUOTES, 'UTF-8') ?>"
-               class="button <?= htmlspecialchars($item->extraClasses, ENT_QUOTES, 'UTF-8') ?> is-rounded"
-               title="<?= htmlspecialchars($item->label, ENT_QUOTES, 'UTF-8') ?>"
-                style="max-width:10px">
-                        <span class="icon is-size-7 is-left" >
-                            <i class="fas fa-plus"></i>
-                        </span>
-            </a>
-            <?php endif; ?>
         <?php elseif ($item->modalId !== null): ?>
             <button type="button"
                     class="button <?= htmlspecialchars($item->extraClasses, ENT_QUOTES, 'UTF-8') ?>"

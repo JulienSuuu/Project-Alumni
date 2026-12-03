@@ -73,4 +73,9 @@ class PreaRepository extends UtilisateurRepository
     {
         return $role === Role::PREA;
     }
+
+    public function toArchive(string $idUtilisateur):bool{
+        $toArchive = $this->aArchiverRepository->hasBeenAskedToArchive($idUtilisateur);
+        return $toArchive;
+    }
 }

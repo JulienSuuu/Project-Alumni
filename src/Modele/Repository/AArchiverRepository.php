@@ -19,19 +19,6 @@ use WebApp\Modele\Repository\base\Repository;
 #[RepositoryAttribute]
 class AArchiverRepository extends Repository implements AArchiverInjectorInterface
 {
-    public function __construct(private ParcoursRepository $parcoursRepository)
-    {
-    }
-
-    /**
-     * <p>Cherche tous les parcours associé à l'alumni</p>
-     * @param string $idAlumni
-     * @return array
-     */
-    public function findForAlumni(string $idAlumni): array
-    {
-        return $this->findByField("idalumni", $idAlumni);
-    }
 
     /**
      * <p>Cherche si un alumni à envoyé une demande d'archivage</p>
@@ -90,7 +77,7 @@ class AArchiverRepository extends Repository implements AArchiverInjectorInterfa
     {
         return [
             "id" => $entity->id,
-            "a_archiver" => $entity->AArchiver,
+            "a_archiver" => $entity->a_archiver,
         ];
     }
 
@@ -101,7 +88,7 @@ class AArchiverRepository extends Repository implements AArchiverInjectorInterfa
     protected function formatMutableData(Entity $entity): array
     {
         return [
-            "a_archiver" => $entity->AArchiver
+            "a_archiver" => $entity->a_archiver
         ];
     }
 }
