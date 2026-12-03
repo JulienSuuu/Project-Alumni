@@ -1,12 +1,11 @@
 <?php
 
 use WebApp\HTML\UiHelper as UI;
-use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
+use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Services\UrlService;
-use \WebApp\Services\UtilisateurService;
 
 /**
  * @var View $view
