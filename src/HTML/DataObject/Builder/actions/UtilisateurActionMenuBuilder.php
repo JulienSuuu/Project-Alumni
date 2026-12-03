@@ -44,7 +44,7 @@ class UtilisateurActionMenuBuilder extends ActionMenuBuilder
                 label: 'Archiver',
                 icon: 'fas fa-archive',
                 url: UrlService::generateUrl('administrateur', 'utilisateur/archiver', ['id' => $utilisateur->getId()]),
-                askedToBeArchived: $utilisateur->askedToBeArchived()
+                askedToBeArchived: false
             );
         }
 
