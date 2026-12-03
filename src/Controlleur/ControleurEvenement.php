@@ -163,11 +163,27 @@ class ControleurEvenement extends Controleur
         return in_array($codeDep, $event['departements'] ?? [], true);
     }
 
-//    #[GetMapping("/hub/evenements/creation")]
-//    public function creerEvenement(): void
-//    {
-//        $result
-//    }
+    #[GetMapping("/hub/evenements/formulaire")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    public function afficherFormulaireCreationEvenement(): void
+    {
+        //Donner un arttibut pour les erreurs du nom errors
+        $type = TypeEvenement::cases();
+        $this->afficherVue('evenement/creer.php', [
+            'titre' => "Creer un événement",
+            'type' => $type,
+        ]);
+    }
+
+    #[GetMapping("/hub/evenements/creation")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    public function creerEvenement(): void {
+        //On récupère toutes les infos passées dans le $_POST
+        //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
+        //dateDebut est obligatoirement supérieure à la date actuelle
+        //Il faut vérifier que dateFin>dateDebut
+
+    }
 
 
 
