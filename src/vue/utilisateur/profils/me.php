@@ -1,6 +1,7 @@
 <?php
 
 use WebApp\HTML\UiHelper as UI;
+use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
 use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
