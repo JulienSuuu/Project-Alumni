@@ -1,6 +1,7 @@
 <?php
 
 use WebApp\HTML\UiHelper as UI;
+use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
@@ -8,9 +9,10 @@ use WebApp\Services\UrlService;
 use \WebApp\Services\UtilisateurService;
 
 /**
- * @var \WebApp\HTML\View $view
+ * @var View $view
  * @var Utilisateur $profil
  * @var string $titre
+ * @var string $intermediaire
  */
 
 
@@ -20,9 +22,8 @@ $actions = UI::buttonLink(
     color: "is-primary is-light is-small",
     faIcon: "fa fa-arrow-left"
 );
-
 $actions.= UI::buttonLink(
-'Modifier mon profil',
+    'Modifier mon profil',
     UrlService::generateUrl("hub", "utilisateur/profil/modifier", ["id" => $profil->getId()]),
     color: "is-light is-small",
     faIcon: "fa fa-edit"
@@ -37,7 +38,7 @@ if(!$profil->getToArchive()) {
     );
 }
 
-echo $view->render('utilisateur/profils/profil.php', [
+echo $view->render($intermediaire, [
         'profil' => $profil,
         'actions' => $actions
 ]);
