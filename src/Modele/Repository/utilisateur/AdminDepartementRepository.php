@@ -83,6 +83,7 @@ class AdminDepartementRepository extends UtilisateurRepository
             ->setDataFromDb($data)
             ->setNomDepartement($data['departementassocie'])
             ->setDepartementInjector($this->departementRepository)
+            ->setToArchiveInjector($this->aArchiverRepository)
             ->build();
     }
 

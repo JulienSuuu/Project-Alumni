@@ -8,6 +8,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
+use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 
 /**
  * @template U of Utilisateur
@@ -26,7 +27,6 @@ abstract class BuilderUtilisateur implements BuilderInterface
     private ?string $nonce  = null;
     private bool $est_verifie = false;
     private bool $toArchive = false;
-
     private ?AArchiverInjectorInterface $toArchiveInjector = null;
 
     public function getId(): string
@@ -228,7 +228,12 @@ abstract class BuilderUtilisateur implements BuilderInterface
      */
     abstract function self() : BuilderUtilisateur;
 
-    public function getAArchiverInjector(): ?AArchiverInjectorInterface {
+    public function setToArchiveInjector(AArchiverInjectorInterface $injector): BuilderUtilisateur {
+        $this->toArchiveInjector = $injector;
+        return $this->self();
+    }
+
+    public function getToArchiveInjector(): ?AArchiverInjectorInterface {
         return $this->toArchiveInjector;
     }
 }

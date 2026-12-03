@@ -9,6 +9,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 
 abstract class Utilisateur implements Entity, SessionUser, UserInterface
 {
@@ -34,6 +35,8 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
     private bool $est_verifie;
 
     private bool $toArchive;
+
+    private AArchiverInjectorInterface $toArchiveInjector;
 
 
     function hasRole(Role $role): bool
@@ -73,7 +76,7 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         $this->nonce= $builder->getNonce();
         $this->est_verifie = $builder->isEstVerifie();
         $this->toArchive=$builder->getToArchive();
-
+        $this->toArchiveInjector=$builder->getToArchiveInjector();
 	}
 
     public function getNom(): string

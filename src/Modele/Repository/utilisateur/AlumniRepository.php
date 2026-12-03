@@ -140,6 +140,7 @@ class AlumniRepository extends UtilisateurRepository
             ->setNomusage($data["nomusage"])
             ->setEmailSecondaire($data["emailsecondaire"])
             ->setAlumniParcoursInjector($this->alumniParcoursRepository)
+            ->setToArchiveInjector($this->aArchiverRepository)
             ->build();
     }
 

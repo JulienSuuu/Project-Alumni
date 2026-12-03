@@ -7,6 +7,7 @@ use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminSysteme;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAdmin;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AArchiverRepository;
 
 /**
  * Repository portant sur l'association administrateur et utilisateur (Héritage)
@@ -15,6 +16,9 @@ use WebApp\Modele\DataObject\enum\Role;
 #[Repository]
 class AdminRepository extends UtilisateurRepository
 {
+
+    public function __construct(private AArchiverRepository $aArchiverRepository)
+    {}
 
     protected function getChildEntityName(): string
     {
@@ -65,6 +69,7 @@ class AdminRepository extends UtilisateurRepository
     {
         return (new BuilderAdmin())
             ->setDataFromDb($data)
+            ->setToArchiveInjector($this->aArchiverRepository)
             ->build();
 
     }
