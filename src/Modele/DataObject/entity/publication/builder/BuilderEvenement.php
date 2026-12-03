@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\DataObject\entity\publication\builder;
 
+use DateTime;
 use WebApp\Modele\DataObject\entity\publication\Evenement;
 use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\TypeEvenement;
