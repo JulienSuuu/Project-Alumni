@@ -49,7 +49,7 @@ class Alumni extends Utilisateur implements AlumniAwareInterface, DepartementAwa
         $this->dispoRecrutement = $builder->isDispoRecrutement();
         $this->emailSecondaire = $builder->getEmailSecondaire();
 
-        $this->injector = $builder->getAlumniParcoursInjector();
+        $this->injector = $builder->get();
     }
 
 
