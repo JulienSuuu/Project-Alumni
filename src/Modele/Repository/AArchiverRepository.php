@@ -29,12 +29,12 @@ class AArchiverRepository extends Repository implements AArchiverInjectorInterfa
      */
     public function hasBeenAskedToArchive(string $idUtilisateur): bool
     {
-        //try {
+        try {
             $res = $this->findByKey("id", $idUtilisateur);
             return $res->getAArchiver() ?? false;
-        /*} catch (\Exception $exception) {
+        } catch (\Exception $exception) {
             return false;
-        }*/
+        }
     }
 
     protected function create(array $data): Entity
