@@ -6,7 +6,9 @@ use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\Is_Granted;
+use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
+use WebApp\Modele\DataObject\enum\EtatEvenement;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\enum\TypeEvenement;
 use WebApp\Services\DepartementService;
@@ -97,7 +99,7 @@ class ControleurEvenement extends Controleur
         ]);
     }
 
-    #[GetMapping("/hub/evenements/creation")]
+    #[PostMapping("/hub/evenements/creation")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function creerEvenement(): void {
         //On récupère toutes les infos passées dans le $_POST
@@ -184,5 +186,17 @@ class ControleurEvenement extends Controleur
                 'departements' => [],
             ],
         ];
+    }
+
+    #[PostMapping("/evenements/supprimer")]
+    public function refuserDemande(): void
+    {
+        try {
+            $this->evenementService->gererDemande($_POST['id'], EtatEvenement::ARCHIVER);
+            Session::getInstance()->flash_info("L'événement à été archivé");
+        } catch (\Throwable $e) {
+            Session::getInstance()->set("erreur_modale_evenement", $e->getMessage());
+        }
+        $this->redirect("hub", "evenements");
     }
 }
