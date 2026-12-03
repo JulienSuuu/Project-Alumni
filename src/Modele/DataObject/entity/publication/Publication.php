@@ -35,10 +35,10 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->titre = $builder->getTitre();
 		$this->contenu = $builder->getContenu();
 		$this->datePublication = $builder->getDatePublication();
-		$this->dureeDeVie = $builder->getDureeDeVie();
+		$this->dureeDeVie = $builder->getDateExpiration();
 		$this->idCreateur = $builder->getIdCreateur();
 		$this->etatPublication = $builder->getEtatPublication();
-		$this->image = $builder->getImage();
+		$this->image = $builder->getAffiche();
 	}
 
 	public function getAffiche(): string

@@ -6,9 +6,7 @@ use DateMalformedStringException;
 use DateTime;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\publication\Publication;
-use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatPublication;
-use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 
 abstract class BuilderPublication implements BuilderInterface
 {
@@ -16,19 +14,19 @@ abstract class BuilderPublication implements BuilderInterface
 	private ?string $titre = null;
 	private ?string $contenu = null;
 	private ?DateTime $datePublication = null;
-	private ?DateTime $dureeDeVie = null;
+	private ?DateTime $dateExpiration = null;
 	private ?string $idCreateur = null;
-	private ?string $image = null;
+	private ?string $affiche = null;
 	private EtatPublication $etatPublication = EtatPublication::OUVERT;
 
-	public function getImage(): ?string
+	public function getAffiche(): ?string
 	{
-		return $this->image;
+		return $this->affiche;
 	}
 
-	public function setImage(?string $image): BuilderPublication
+	public function setAffiche(?string $affiche): BuilderPublication
 	{
-		$this->image = $image;
+		$this->affiche = $affiche;
 		return $this->self();
 	}
 
@@ -63,9 +61,9 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->datePublication;
 	}
 
-	public function getDureeDeVie(): ?DateTime
+	public function getDateExpiration(): ?DateTime
 	{
-		return $this->dureeDeVie;
+		return $this->dateExpiration;
 	}
 
 	public function getIdCreateur(): ?string
@@ -91,9 +89,9 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->self();
 	}
 
-	public function setDureeDeVie(?DateTime $dateValidite): BuilderPublication
+	public function setDateExpiration(?DateTime $dateValidite): BuilderPublication
 	{
-		$this->dureeDeVie = $dateValidite;
+		$this->dateExpiration = $dateValidite;
 		return $this->self();
 	}
 
@@ -119,9 +117,9 @@ abstract class BuilderPublication implements BuilderInterface
 			->setTitre($data["titre"])
 			->setContenu($data["contenu"])
 			->setDatePublication(new DateTime($data["datePublication"]))
-			->setDureeDeVie(new DateTime($data["dureeDeVie"]))
+			->setDateExpiration(new DateTime($data["dureeDeVie"]))
 			->setIdCreateur($data["idCreateur"])
-			->setImage($data["image"])
+			->setAffiche($data["affiche"])
 			->setEtatPublication($data["etatPublication"]);
 	}
 
