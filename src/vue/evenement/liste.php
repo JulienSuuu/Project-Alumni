@@ -6,6 +6,7 @@ use WebApp\HTML\UiHelper as UI;
 use WebApp\HTML\View;
 use WebApp\Services\UrlService;
 
+
 /**
  * @var array<int, array<string, mixed>> $evenements
  * @var int $totalEvenements
@@ -87,9 +88,19 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                 extraClasses: 'btn-border-custom'
             ) ?>
         </div>
+
+        <?= Ui::buttonLink(
+                label : "Nouvel événement",
+                url : UrlService::generateUrl("hub", "evenements/formulaire"),
+                color : '',
+                faIcon : "fas fa-plus",
+                extraClasses : "btn-primary-custom has-text-weight-semibold"
+        )?>
+
     </div>
 
     <?= $view->render('composants/filter_bar', ['filterConfig' => $filterConfig]) ?>
+
 
     <div class="surface-card">
         <?= $view->render('composants/list_header', ['titreListe' => "Publications d'événements"]) ?>
