@@ -13,37 +13,6 @@ $dateMin = date("Y-m-d\TH:i");
 
 ?>
 
-<style>
-body {
-    background-color: #F3F4F6;
-        color: #202733;
-    }
-    .container.is-max-desktop {
-    max-width: 900px;
-    }
-    .surface-card {
-    background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .btn-primary-custom {
-    background-color: #3182CE;
-        color: #FFFFFF;
-        border: none;
-    }
-    .btn-primary-custom:hover {
-    background-color: #2B6CB0;
-        color: #FFFFFF;
-    }
-    .role-specific-container {
-    background-color: #F9FAFB;
-        border-radius: 6px;
-        border: 1px solid #E5E7EB;
-        border-left-width: 4px;
-    }
-</style>
-
 
 <div class="container is-max-desktop my-5">
     <div class="is-flex is-justify-content-space-between is-align-items-center mb-5">
