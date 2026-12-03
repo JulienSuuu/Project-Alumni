@@ -2,6 +2,7 @@
 /**
  * @var View $view
  * @var Utilisateur $profil
+ * @var string $intermediaire
  */
 
 use WebApp\HTML\View;
@@ -29,7 +30,7 @@ if(!$profil->hasRole(Role::PREA)) {
     );
 }
 
-echo $view->render("utilisateur/profils/profil.php", [
+echo $view->render($intermediaire, [
     'profil' => $profil,
     'actions' => $actionsHtml
 ]);

@@ -58,7 +58,7 @@ $selectedRole = $oldData->role ?? '';
             <h1 class="title is-3 mb-1" style="color: #202733;">Créer un nouvel utilisateur</h1>
             <p class="is-size-7 text-secondary-custom">Renseignez les informations ci-dessous pour créer un compte.</p>
         </div>
-        <a href="<?= UrlService::generateUrl("admin", "utilisateurs") ?>" class="button is-white" style="border: 1px solid #D1D5DB; color: #202733;">
+        <a href="<?= UrlService::generateUrl("hub", "utilisateurs") ?>" class="button is-white" style="border: 1px solid #D1D5DB; color: #202733;">
             <span class="icon is-small"><i class="fas fa-arrow-left"></i></span>
             <span>Retour à la liste</span>
         </a>

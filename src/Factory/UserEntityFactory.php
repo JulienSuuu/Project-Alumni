@@ -4,23 +4,17 @@ namespace WebApp\Factory;
 
 use WebApp\Attributes\InjectArray;
 use WebApp\Exceptions\DataNotFoundException;
-use WebApp\Factory\Enricher\base\UserEnricherInterface;
-use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAdmin;
-use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
-use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
-use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderPrea;
+use WebApp\Factory\UserFactory\base\UserCreateFactoryInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
-use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\DataObject\Form\base\FormInterface;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
 
 class UserEntityFactory
 {
     /**
-     * @param UserEnricherInterface[] $enrichers
+     * @param UserCreateFactoryInterface[] $factories
      */
     public function __construct(
-        #[InjectArray(UserEnricherInterface::class)] private array $enrichers
+        #[InjectArray(UserCreateFactoryInterface::class)] private array $factories
     )
     {
     }
@@ -29,19 +23,13 @@ class UserEntityFactory
      * @throws DataNotFoundException
      */
     public function createFromRequest(UserCreateDtoForm $form) : ?Utilisateur {
-        $builder = match($form->getRole()){
-            Role::Alumni => new BuilderAlumni(),
-            Role::Departement => new BuilderDepartement(),
-            Role::AdminSystem => new BuilderAdmin(),
-            Role::PREA => new BuilderPrea(),
-            default => throw new DataNotFoundException("Role invalide")
-        };
-
-        foreach ($this->enrichers as $enricher) {
-            $enricher->enrich($form, $builder);
+        foreach ($this->factories as $factory) {
+            if ($factory->supports($form->getRole())) {
+                return $factory->createFromForm($form);
+            }
         }
 
-        return $builder->build();
+        throw new DataNotFoundException();
     }
 
 }

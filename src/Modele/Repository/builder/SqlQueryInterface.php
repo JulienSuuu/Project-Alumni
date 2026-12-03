@@ -12,4 +12,5 @@ interface SqlQueryInterface
      */
     function self() : SqlQueryInterface;
     function build() : array;
+    function buildCount() : array;
 }

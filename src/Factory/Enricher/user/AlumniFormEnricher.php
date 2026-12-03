@@ -27,12 +27,10 @@ class AlumniFormEnricher implements UserEnricherInterface
      * @return void
      */
     function enrich(UserFormInterface $user, BuilderUtilisateur $builder): void
-    {
-        if($user instanceof AlumniCreateDtoForm && $builder instanceof BuilderAlumni){
-            $builder
+    {       $builder
                 ->setDateNaissance($user->dateNaissance)
                 ->setNumEtudiant($user->numEtudiant)
                 ->setAlumniParcoursInjector($this->injector);
-        }
+
     }
 }

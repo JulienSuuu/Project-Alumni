@@ -12,7 +12,7 @@ use WebApp\Services\UrlService;
  * @var Utilisateur $profil
  * @var string $titre
  * @var View $view
- *
+ * @var string $intermediaire
  */
 $estSuspendu = $profil->hasEtat(EtatUtilisateur::SUSPENDU);
 
@@ -32,7 +32,7 @@ $actionsHtml .= UI::buttonLink(
         faIcon: 'fas fa-edit'
 );
 
-echo $view->render("utilisateur/profils/profil.php", [
+echo $view->render($intermediaire, [
         'profil' => $profil,
         'actions' => $actionsHtml
 ]);

@@ -19,8 +19,6 @@ class DepartementCheckAlumniRule implements ProfileUpdateRuleInterface, ProfileR
         if($user instanceof DepartementAwareInterface && $target instanceof DepartementAwareInterface){
             return $user->hasRole(Role::Departement) && $target->hasDepartement($user->getNamedDepartements());
         }
-
         return false;
-
     }
 }
