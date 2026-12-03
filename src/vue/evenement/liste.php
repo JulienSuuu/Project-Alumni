@@ -89,13 +89,13 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
             ) ?>
         </div>
 
-<!--        --><?php //= Ui::buttonLink(
-//                label : "Nouvel evenement",
-//                url : UrlService::generateUrl("admin", "evenements/creation"),
-//                color : '',
-//                faIcon : "fas fa-plus",
-//                extraClasses : "btn-primary-custom has-text-weight-semibold"
-//        )?>
+        <?= Ui::buttonLink(
+                label : "Nouvel événement",
+                url : UrlService::generateUrl("hub", "evenements/formulaire"),
+                color : '',
+                faIcon : "fas fa-plus",
+                extraClasses : "btn-primary-custom has-text-weight-semibold"
+        )?>
 
     </div>
 

@@ -1,4 +1,18 @@
-<?php use WebApp\Services\UrlService; ?>
+<?php use WebApp\Modele\DataObject\enum\TypeEvenement;
+use WebApp\Services\UrlService;
+
+/**
+* @var TypeEvenement[] $type
+ * @var array|null $errors
+ */
+
+$err = $errors ?? [];
+
+$selectedType = $oldData->type ?? '';
+$dateMin = date("Y-m-d\TH:i");
+
+?>
+
 <style>
 body {
     background-color: #F3F4F6;
@@ -38,7 +52,7 @@ body {
             <h1 class="title is-3 mb-1" style="color: #202733;">Créer un nouvel evenement</h1>
             <p class="is-size-7 text-secondary-custom">Renseignez les informations ci-dessous pour créer votre événement.</p>
         </div>
-        <a href="<?= UrlService::generateUrl("admin", "evenements") ?>" class="button is-white" style="border: 1px solid #D1D5DB; color: #202733;">
+        <a href="<?= UrlService::generateUrl("hub", "evenements") ?>" class="button is-white" style="border: 1px solid #D1D5DB; color: #202733;">
             <span class="icon is-small"><i class="fas fa-arrow-left"></i></span>
             <span>Retour à la liste</span>
         </a>
@@ -55,7 +69,7 @@ body {
     <?php endif; ?>
 
     <div class="surface-card p-5">
-        <form id="form" method="POST" action="<?= UrlService::generateUrl("admin", "evenements/creation") ?>">
+        <form id="form" method="POST" action="<?= UrlService::generateUrl("hub", "evenements/creation") ?>">
 
 
             <div class="columns">
@@ -63,7 +77,7 @@ body {
                     <div class="field">
                         <label class="label" for="nom">Titre de l'événement <span class="has-text-danger">*</span></label>
                         <div class="control">
-                            <input class="input <?= isset($err['nom']) ? 'is-danger' : '' ?>" type="text" id="titre" name="titre" required maxlength="254" placeholder="ex : Salon des anciens de l'IUT" value=" ">
+                            <input class="input <?= isset($err['nom']) ? 'is-danger' : '' ?>" type="text" id="titre" name="titre" required maxlength="254" placeholder="ex : Salon des anciens de l'IUT" >
                         </div>
                         <?php if (isset($err['titre'])): ?>
                             <p class="help is-danger"><?= htmlspecialchars($err['titre']) ?></p>
@@ -73,21 +87,32 @@ body {
 
                 <div class="column is-half">
                     <div class="field">
-                        <label class="label" for="nom">Descriptif <span class="has-text-danger">*</span></label>
+                        <label class="label" for="type">Type d'événement <span class="has-text-danger">*</span></label>
                         <div class="control">
-                            <input class="input <?= isset($err['contenu']) ? 'is-danger' : '' ?>" type="text" id="contenu" name="contenu" required maxlength="500" placeholder="ex : Venez profiter d'une soirée pour reprendre contact avec vos anciens camarades" value=" ">
+                            <div class="select is-fullwidth <?= isset($err['type']) ? 'is-danger' : '' ?>">
+                                <select name="type" id="type" required>
+                                    <option value="">Sélectionner un type</option>
+                                    <?php foreach ($type as $typeEvenement): ?>
+                                        <option value="<?= $typeEvenement->value ?>" <?= $selectedType === $typeEvenement->value ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($typeEvenement->value) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
                         </div>
-                        <?php if (isset($err['contenu'])): ?>
-                            <p class="help is-danger"><?= htmlspecialchars($err['contenu']) ?></p>
+                        <?php if (isset($err['type'])): ?>
+                            <p class="help is-danger"><?= htmlspecialchars($err['type']) ?></p>
                         <?php endif; ?>
                     </div>
                 </div>
+            </div>
 
+            <div class="columns">
                 <div class="column is-half">
                     <div class="field">
                         <label class="label" for="nom">Date de début <span class="has-text-danger">*</span></label>
                         <div class="control">
-                            <input class="input <?= isset($err['dateDebut']) ? 'is-danger' : '' ?>" type="date" id="dateDebut" name="dateDebut" value=" ">
+                            <input class="input <?= isset($err['dateDebut']) ? 'is-danger' : '' ?>" type="datetime-local" id="dateDebut" name="dateDebut" min="<?= $dateMin ?>" required>
                         </div>
                         <?php if (isset($err['dateDebut'])): ?>
                             <p class="help is-danger"><?= htmlspecialchars($err['dateDebut']) ?></p>
@@ -97,15 +122,55 @@ body {
 
                 <div class="column is-half">
                     <div class="field">
-                        <label class="label" for="nom">Date de fin <span class="has-text-danger">*</span></label>
+                        <label class="label" for="nom">Date de fin</label>
                         <div class="control">
-                            <input class="input <?= isset($err['dateValidite']) ? 'is-danger' : '' ?>" type="date" id="dateValidite" name="dateValidite" value=" ">
+                            <input class="input <?= isset($err['dateFin']) ? 'is-danger' : '' ?>" type="datetime-local" id="dateFin" name="dateFin" value="">
                         </div>
-                        <?php if (isset($err['dateValidite'])): ?>
-                            <p class="help is-danger"><?= htmlspecialchars($err['dateValidite']) ?></p>
+                        <?php if (isset($err['dateFin'])): ?>
+                            <p class="help is-danger"><?= htmlspecialchars($err['dateFin']) ?></p>
                         <?php endif; ?>
                     </div>
                 </div>
+            </div>
+
+            <div class="columns">
+                <div class="column">
+                    <div class="field">
+                        <label class="label" for="nom">Descriptif <span class="has-text-danger">*</span></label>
+                        <div class="control">
+                            <textarea class="textarea <?= isset($err['contenu']) ? 'is-danger' : '' ?>" type="textarea" id="contenu" name="contenu" required maxlength="500" placeholder="ex : Venez profiter d'une soirée pour reprendre contact avec vos anciens camarades" value=" " rows="4"></textarea>
+                        </div>
+                        <?php if (isset($err['contenu'])): ?>
+                            <p class="help is-danger"><?= htmlspecialchars($err['contenu']) ?></p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field mt-5 is-grouped is-grouped-left">
+                <div id="afficheEvenement" class="file has-name">
+                    <label class="file-label">
+                        <input class="file-input" type="file" name="resume" />
+                        <span class="file-cta">
+                            <span class="file-icon">
+                                <i class="fas fa-upload"></i>
+                            </span>
+                            <span class="file-label"> Ajouter une affiche </span>
+                            </span>
+                        <span class="file-name"> Aucun fichier ajouté </span>
+                    </label>
+                </div>
+
+                <script>
+                    const fileInput = document.querySelector("#afficheEvenement input[type=file]");
+                    fileInput.onchange = () => {
+                        if (fileInput.files.length > 0) {
+                            const fileName = document.querySelector("#afficheEvenement .file-name");
+                            fileName.textContent = fileInput.files[0].name;
+                        }
+                    };
+                </script>
+            </div>
 
 
                 <div class="field mt-5 is-grouped is-grouped-right">
@@ -119,6 +184,7 @@ body {
                         </button>
                     </div>
                 </div>
+
         </form>
     </div>
     <script type="module" src="js/buttonSubmitMain.js"></script>
