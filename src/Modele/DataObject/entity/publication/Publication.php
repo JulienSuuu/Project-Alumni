@@ -14,10 +14,10 @@ abstract class Publication implements Entity, PublicationInterface
 	private string $titre;
 	private string $contenu;
 	private DateTime $datePublication;
-	private DateTime $dureeDeVie;
+	private DateTime $dateExpiration;
 	private string $idCreateur;
 	private EtatPublication $etatPublication;
-	private string $image;
+	private string $affiche;
 
 	public function hasEtat(EtatPublication $etatPublication): bool
 	{
@@ -41,14 +41,14 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->image = $builder->getImage();
 	}
 
-	public function getImage(): string
+	public function getAffiche(): string
 	{
-		return $this->image;
+		return $this->affiche;
 	}
 
-	public function setImage(string $image): void
+	public function setAffiche(string $affiche): void
 	{
-		$this->image = $image;
+		$this->affiche = $affiche;
 	}
 
 	public function getId(): string
@@ -86,6 +86,11 @@ abstract class Publication implements Entity, PublicationInterface
 		return $this->etatPublication;
 	}
 
+	public function getDateExpiration(): DateTime
+	{
+		return $this->dateExpiration;
+	}
+
 	public function setTitre(string $titre): void
 	{
 		$this->titre = $titre;
@@ -114,5 +119,10 @@ abstract class Publication implements Entity, PublicationInterface
 	public function setEtatPublication(EtatPublication $etatPublication): void
 	{
 		$this->etatPublication = $etatPublication;
+	}
+
+	public function setDateExpiration(DateTime $dateExpiration): void
+	{
+		$this->dateExpiration = $dateExpiration;
 	}
 }
