@@ -9,13 +9,14 @@ use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
+use WebApp\Modele\Repository\base\Savor\AlumniParcoursSavorInterface;
 
 /**
  * Repository portant sur l'association Alumni et Parcours (0,*-*)
  * <p>Peut être injecté via l'interface {@link AlumniParcoursInjectorInterface}</p>
  */
 #[RepositoryAttribute]
-class AlumniParcoursRepository extends Repository implements AlumniParcoursInjectorInterface
+class AlumniParcoursRepository extends Repository implements AlumniParcoursInjectorInterface, AlumniParcoursSavorInterface
 {
     public function __construct(private ParcoursRepository $parcoursRepository)
     {

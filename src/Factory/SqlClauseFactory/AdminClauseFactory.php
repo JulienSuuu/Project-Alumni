@@ -1,0 +1,40 @@
+<?php
+
+namespace WebApp\Factory\SqlClauseFactory;
+
+use WebApp\Attributes\component\Factory;
+use WebApp\Modele\DataObject\entity\utilisateur\AdminSysteme;
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
+use WebApp\Modele\DataObject\enum\Role;
+
+/**
+ * @template-implements SqlClauseFactoryInterface<AdminSysteme>
+ */
+#[Factory]
+class AdminClauseFactory implements SqlClauseFactoryInterface
+{
+
+    public function supports(?Role $role): bool
+    {
+        return $role === Role::AdminSystem;
+    }
+
+    /**
+     * @param AdminSysteme $user
+     * @return array
+     */
+    public function getCandidatureClauseForUser(Utilisateur $user): array
+    {
+        return [];
+    }
+
+
+    /**
+     * @param AdminSysteme $user
+     * @return array
+     */
+    public function getUserListClauseForUser(Utilisateur $user): array
+    {
+        return [];
+    }
+}

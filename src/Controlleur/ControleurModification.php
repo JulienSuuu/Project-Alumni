@@ -13,6 +13,7 @@ use WebApp\Exceptions\InputException;
 use WebApp\Exceptions\ValidationException;
 use WebApp\Factory\ProfilFactory;
 use WebApp\Factory\UserModificationFormFactory;
+use WebApp\Factory\ViewFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationPhotoForm;
@@ -34,7 +35,8 @@ class ControleurModification extends Controleur
         private ProfilUpdateManager $manager,
         private FormValidator $validator,
         private FormHydrator $hydrator,
-        private AvatarService $avatarService
+        private AvatarService $avatarService,
+        private ViewFactory $viewFactory,
     )
     {
         $this->controleurErreur = new ControleurErreur("layout.php");
@@ -61,6 +63,8 @@ class ControleurModification extends Controleur
 
             $access= $this->manager->execute($me, $target);
 
+            $intermediaire = $this->viewFactory->createViewForUpdateUser($user->getRole());
+
             if(!$access){
                 $this->redirectToProfile($id, $redirectTarget);
             }
@@ -77,7 +81,8 @@ class ControleurModification extends Controleur
                 'titre' => "Modifier le profil",
                 'form'=> $oldData,
                 'erreurs' => Session::getInstance()->popOrNull("erreurs") ?? [],
-                'user'=> $user
+                'user'=> $user,
+                'intermediaire' => $intermediaire,
             ]
         );
     }

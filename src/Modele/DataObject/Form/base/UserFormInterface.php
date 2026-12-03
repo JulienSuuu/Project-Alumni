@@ -2,9 +2,6 @@
 
 namespace WebApp\Modele\DataObject\Form\base;
 
-use WebApp\Modele\DataObject\enum\Role;
-
-interface UserFormInterface extends FormInterface
+interface UserFormInterface extends FormInterface, IdentityFormInterface
 {
-    function getRole() : ?Role;
 }
