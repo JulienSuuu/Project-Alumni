@@ -79,7 +79,14 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
             </p>
         </div>
 
-        <div class="is-flex is-align-items-center" style="gap: 10px;">
+        <div class="is-flex" style="gap: 10px;">
+            <?= Ui::buttonLink(
+                    label : "Nouvel événement",
+                    url : UrlService::generateUrl("hub", "evenements/formulaire"),
+                    color : '',
+                    faIcon : "fas fa-plus",
+                    extraClasses : "btn-primary-custom has-text-weight-semibold"
+            )?>
             <?= UI::buttonLink(
                 label: 'Tableau de bord',
                 url: UrlService::generateUrl('hub', 'index'),
@@ -88,15 +95,6 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                 extraClasses: 'btn-border-custom'
             ) ?>
         </div>
-
-        <?= Ui::buttonLink(
-                label : "Nouvel événement",
-                url : UrlService::generateUrl("hub", "evenements/formulaire"),
-                color : '',
-                faIcon : "fas fa-plus",
-                extraClasses : "btn-primary-custom has-text-weight-semibold"
-        )?>
-
     </div>
 
     <?= $view->render('composants/filter_bar', ['filterConfig' => $filterConfig]) ?>

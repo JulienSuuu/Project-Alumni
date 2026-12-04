@@ -47,12 +47,13 @@ $tableHeaderConfig = TableHeaderBuilder::create()
     ->addColumn('ACTIONS')
     ->build();
 
-$criteriaBarConfig = CriteriaBarBuilder::create('#filter-form')
-    ->addField('id', 'Identifiant', ['equals', 'not_equals', 'inf', 'sup', 'between'])
-    ->addField('nom', 'Nom', ['equals', 'not_equals'])
-    ->addField('prenom', 'Prenom', ['equals', 'not_equals'])
-    ->addField('email', 'Email', ['equals', 'not_equals'])
-    ->build();
+$criteriaBarConfig = CriteriaBarBuilder::create('filter-form')
+        ->withActiveCriteria($_GET['where'] ?? [])
+        ->addField('id', 'Identifiant', ['equals', 'not_equals', 'inf', 'sup', 'between'])
+        ->addField('nom', 'Nom', ['equals', 'not_equals'])
+        ->addField('prenom', 'Prenom', ['equals', 'not_equals'])
+        ->addField('email', 'Email', ['equals', 'not_equals'])
+        ->build();
 
 $renderRow = static function (UtilisateurData $utilisateur) use ($view): string {
     $roleName = $utilisateur->getRole()->name;

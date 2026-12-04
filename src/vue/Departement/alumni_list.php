@@ -40,7 +40,8 @@ $tableHeaderConfig = TableHeaderBuilder::create()
         ->addColumn('ACTIONS')
         ->build();
 
-$criteriaBarConfig = CriteriaBarBuilder::create('#filter-form')
+$criteriaBarConfig = CriteriaBarBuilder::create('filter-form')
+        ->withActiveCriteria($_GET['where'] ?? [])
         ->addField('nom', 'Nom', ['equals', 'not_equals'])
         ->addField('prenom', 'Prénom', ['equals', 'not_equals'])
         ->addField('email', 'Email', ['equals', 'not_equals'])
