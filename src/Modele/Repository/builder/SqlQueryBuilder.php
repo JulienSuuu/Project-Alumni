@@ -175,11 +175,28 @@ class SqlQueryBuilder implements SqlQueryInterface
             return;
         }
 
-        $isListOfRanges = array_is_list($rangeOrList)
-            && isset($rangeOrList[0])
-            && is_array($rangeOrList[0]);
+        if (isset($rangeOrList['min']) || isset($rangeOrList['max'])) {
+            $mins = is_array($rangeOrList['min'] ?? null)
+                ? array_values($rangeOrList['min'])
+                : [$rangeOrList['min'] ?? null];
+            $maxs = is_array($rangeOrList['max'] ?? null)
+                ? array_values($rangeOrList['max'])
+                : [$rangeOrList['max'] ?? null];
 
-        $ranges = $isListOfRanges ? $rangeOrList : [$rangeOrList];
+            $count = max(count($mins), count($maxs));
+            $ranges = [];
+            for ($i = 0; $i < $count; $i++) {
+                $ranges[] = [
+                    'min' => $mins[$i] ?? null,
+                    'max' => $maxs[$i] ?? null,
+                ];
+            }
+        } elseif (array_is_list($rangeOrList) && isset($rangeOrList[0]) && is_array($rangeOrList[0])) {
+            $ranges = $rangeOrList;
+        } else {
+            $ranges = [$rangeOrList];
+        }
+
         $parts = [];
         $sqlBetween = $negated ? 'NOT BETWEEN' : 'BETWEEN';
 
@@ -187,10 +204,14 @@ class SqlQueryBuilder implements SqlQueryInterface
             if (!is_array($range)) {
                 continue;
             }
-            $min = $range['min'] ?? ($range[0] ?? null);
-            $max = $range['max'] ?? ($range[1] ?? null);
 
-            if ($min === null || $min === '' || $max === null || $max === '') {
+            $rawMin = $range['min'] ?? ($range[0] ?? null);
+            $rawMax = $range['max'] ?? ($range[1] ?? null);
+
+            $min = is_scalar($rawMin) ? trim((string) $rawMin) : '';
+            $max = is_scalar($rawMax) ? trim((string) $rawMax) : '';
+
+            if ($min === '' || $max === '') {
                 continue;
             }
 

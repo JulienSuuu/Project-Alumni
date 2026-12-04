@@ -74,3 +74,13 @@ dialog.user-modal {
 dialog.user-modal::backdrop {
     background: rgba(32, 39, 51, 0.45);
 }
+
+@media screen and (min-width: 1024px) {
+    .criteria-sticky-col {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 4.5rem;
+        align-self: flex-start;
+        z-index: 10;
+    }
+}

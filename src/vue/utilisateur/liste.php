@@ -44,13 +44,12 @@ $pagination = PaginationConfig::fromRequest(
 );
 
 $view->share('pagination', $pagination);
-$view->addStyle("liste.css?v4");
+$view->addStyle("liste.css?v5");
 ?>
 
-<div class="container">
-    <?= UI::tag(label: $espaceLabel, figure: 'is_square', extraClasses: "has-text-weight-bold mb-2") ?>
+<?= UI::tag(label: $espaceLabel, figure: 'is_square', extraClasses: "has-text-weight-bold mb-2") ?>
 
-    <div class="is-flex is-justify-content-space-between is-align-items-center mb-5">
+    <div class="is-flex is-justify-content-space-between is-align-items-center mb-5" style="width: 100%;">
         <h1 class="title is-3 mb-0" style="color: #202733;"><?= htmlspecialchars($titrePage, ENT_QUOTES, 'UTF-8') ?></h1>
         <div class="is-flex" style="gap: 10px;">
             <?= $extraButtons ?>
@@ -64,14 +63,47 @@ $view->addStyle("liste.css?v4");
         </div>
     </div>
 
-    <?php if ($filterConfig !== null): ?>
+<?php if ($filterConfig !== null): ?>
+    <div class="criteria-filter-anchor" style="width: 100%; position: relative;">
         <?= $view->render("composants/filter_bar", ['filterConfig' => $filterConfig]) ?>
-    <?php endif; ?>
+    </div>
+<?php endif; ?>
 
-    <div class="surface-card">
+<?php if ($criteriaBarConfig !== null): ?>
+    <div class="columns is-variable is-3 is-align-items-start" style="width: 100%; max-width: 100%;">
+        <div class="column is-12-mobile is-4-tablet is-3-desktop criteria-sticky-col" style="max-width: 100%; box-sizing: border-box;">
+            <?= $view->render("composants/criteria_bar", ['criteriaBarConfig' => $criteriaBarConfig]) ?>
+        </div>
+        <div class="column" style="min-width: 0; flex: 1;">
+            <div class="surface-card" style="width: 100%; max-width: 100%;">
+                <?= $view->render("composants/list_header", ['titreListe' => $titreListe]) ?>
+
+                <div class="table-container mb-0" style="width: 100%;">
+                    <table class="table is-fullwidth is-hoverable mb-0">
+                        <?php if ($tableHeaderConfig !== null): ?>
+                            <?= $view->render("composants/table_header", ['tableHeaderConfig' => $tableHeaderConfig]) ?>
+                        <?php endif; ?>
+                        <tbody>
+                        <?php if (empty($utilisateurs)): ?>
+                            <?= UI::emptyRow($colCount, "Aucun utilisateur ne correspond à vos critères") ?>
+                        <?php elseif ($rowRenderer !== null): ?>
+                            <?php foreach ($utilisateurs as $utilisateur): ?>
+                                <?= $rowRenderer($utilisateur, $view) ?>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <?= $view->render("composants/pagination_bar") ?>
+            </div>
+        </div>
+    </div>
+<?php else: ?>
+    <div class="surface-card" style="width: 100%; max-width: 100%;">
         <?= $view->render("composants/list_header", ['titreListe' => $titreListe]) ?>
 
-        <div class="table-container mb-0">
+        <div class="table-container mb-0" style="width: 100%;">
             <table class="table is-fullwidth is-hoverable mb-0">
                 <?php if ($tableHeaderConfig !== null): ?>
                     <?= $view->render("composants/table_header", ['tableHeaderConfig' => $tableHeaderConfig]) ?>
@@ -90,4 +122,4 @@ $view->addStyle("liste.css?v4");
 
         <?= $view->render("composants/pagination_bar") ?>
     </div>
-</div>
+<?php endif; ?>

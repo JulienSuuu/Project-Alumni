@@ -8,6 +8,7 @@ use WebApp\HTML\DataObject\PaginationConfig;
 use WebApp\HTML\UiHelper as UI;
 use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
+use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Services\UrlService;
 
@@ -18,42 +19,60 @@ use WebApp\Services\UrlService;
  */
 
 $pagination = PaginationConfig::fromRequest(
-    controller: 'hub',
-    action: 'utilisateurs',
-    totalItems: $totalUtilisateurs ?? count($utilisateurs),
-    filterKeys: ['recherche', 'role', 'tri', 'ordre', 'where']
+        controller: 'hub',
+        action: 'utilisateurs',
+        totalItems: $totalUtilisateurs ?? count($utilisateurs),
+        filterKeys: ['recherche', 'tri', 'ordre', 'where']
 );
 
 $filterConfig = FilterBarBuilder::create(controller: 'hub', action: 'utilisateurs')
-    ->withParPage($pagination->parPage)
-    ->withSearch(
-        placeholder: 'Rechercher par nom, prénom, email...',
-        ariaLabel: 'Rechercher par nom, prénom, email'
-    )
-    ->addSelect(
-        name: 'role',
-        placeholder: 'Tous les rôles',
-        options: Role::forSelect(),
-        ariaLabel: 'Filtrer par rôle',
-    )
-    ->withFlash(__DIR__ . '/../flash.php')
-    ->build();
+        ->withParPage($pagination->parPage)
+        ->withSearch(
+                placeholder: 'Rechercher par nom, prénom, email...',
+                ariaLabel: 'Rechercher par nom, prénom, email'
+        )
+        ->withFlash(__DIR__ . '/../flash.php')
+        ->build();
 
 $tableHeaderConfig = TableHeaderBuilder::create()
-    ->withSortContext('hub', 'utilisateurs', $pagination->parPage, ['recherche', 'role', 'where'])
-    ->addSortableColumn('UTILISATEUR', 'nom')
-    ->addColumn('EMAIL & CONTACT')
-    ->addSortableColumn('RÔLE', 'role')
-    ->addColumn('ÉTAT DU COMPTE')
-    ->addColumn('ACTIONS')
-    ->build();
+        ->withSortContext('hub', 'utilisateurs', $pagination->parPage, ['recherche', 'where'])
+        ->addSortableColumn('UTILISATEUR', 'nom')
+        ->addColumn('EMAIL & CONTACT')
+        ->addSortableColumn('RÔLE', 'role')
+        ->addColumn('ÉTAT DU COMPTE')
+        ->addColumn('ACTIONS')
+        ->build();
 
-$criteriaBarConfig = CriteriaBarBuilder::create('#filter-form')
-    ->addField('id', 'Identifiant', ['equals', 'not_equals', 'inf', 'sup', 'between'])
-    ->addField('nom', 'Nom', ['equals', 'not_equals'])
-    ->addField('prenom', 'Prenom', ['equals', 'not_equals'])
-    ->addField('email', 'Email', ['equals', 'not_equals'])
-    ->build();
+$criteriaBarConfig = CriteriaBarBuilder::create('#filtre-utilisateurs')
+        ->withTitle('Filtres')
+        ->withActiveCriteria($_GET['where'] ?? [])
+        ->forForm('filter-form')
+        ->withResetUrl(UrlService::generateUrl('hub', 'utilisateurs', ['parPage'=>$pagination->parPage]))
+        ->addField('id', 'Identifiant', ['equals', 'not_equals'])
+        ->addField('nom', 'Nom', ['equals', 'not_equals'])
+        ->addField('prenom', 'Prenom', ['equals', 'not_equals'])
+        ->addField('email', 'Email', ['equals', 'not_equals'])
+        ->addOptionList(
+                groupLabel: 'Rôles',
+                field: 'role',
+                items: Role::forSelect(),
+                operator: 'equals',
+                multiple: true,
+        )
+        ->addOptionList(
+                groupLabel: 'Etats',
+                field: 'etat',
+                items: EtatUtilisateur::forSelect(),
+                operator: 'equals',
+                multiple: true,
+        )
+        ->withSearchTexts(
+                label: 'Critère de recherche',
+                placeholder: 'Ex: Dupont ou 2022',
+                addButtonLabel: 'Ajouter',
+        )
+        ->withMaxHeight('52vh')
+        ->build();
 
 $extraButtons = Ui::buttonLink(
     label: 'Nouvel Utilisateur',
