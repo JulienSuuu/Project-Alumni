@@ -14,6 +14,7 @@ use WebApp\Services\UrlService;
  * @var Utilisateur $user
  * @var PersonForm $form
  * @var array $erreurs
+ * @var ?Closure $extra
  */
 
 $erreurs ??= [];
@@ -125,10 +126,11 @@ $initiales = strtoupper(
 
                 <?= Ui::box('Informations générales', 'fas fa-id-card', 'has-text-info', $identiteHtml) ?>
 
-                <?php if ($form instanceof ModificationAlumni): ?>
-                    <?= $view->render('utilisateur/modifier/partials/alumni.php', ['form' => $form, 'erreurs' => $erreurs]) ?>
-                <?php elseif ($form instanceof ModificationDepartement): ?>
-                    <?= $view->render('utilisateur/modifier/partials/admin_departement.php', ['form' => $form, 'erreurs' => $erreurs]) ?>
+
+
+
+                <?php if (isset($extra)): ?>
+                    <?=$extra($form)?>
                 <?php endif; ?>
 
             </form>

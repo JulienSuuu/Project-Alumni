@@ -1,10 +1,11 @@
 <?php
 
-namespace WebApp\Services;
+namespace WebApp\Services\utilisateur;
 
-use WebApp\Attributes\Inject;
 use Exception;
+use WebApp\Attributes\Inject;
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Exceptions\ValidationException;
 use WebApp\Factory\UserEntityFactory;
 use WebApp\Factory\UserRepositoryFactory;
 use WebApp\Lib\MotDePasse;
@@ -18,16 +19,16 @@ use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\utilisateur\extension\UtilisateurLookupRepository;
 use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 use WebApp\Services\base\MailerServiceInterface;
+use WebApp\Services\MailerService;
+use WebApp\Services\utilisateur\workflow\UserCreation;
 use WebApp\Validator\FormValidator;
-use WebApp\Exceptions\ValidationException;
 
 readonly class UtilisateurService
 {
     public function __construct(
         private UtilisateurLookupRepository $repository,
         private UserRepositoryFactory $repositoryFactory,
-        private AlumniParcoursRepository $alumniParcoursRepository,
-        private UserEntityFactory $entityFactory,
+        private UserCreation $worker,
         private FormValidator $validator,
         #[Inject(MailerService::class)] private MailerServiceInterface $mailer
     ) {}
@@ -78,23 +79,8 @@ readonly class UtilisateurService
     public function createAndSave(UserCreateDtoForm $form) : void {
         $this->validator->validateWithException($form);
 
-        $role = $form->getRole();
-        $motDePasseClair = MotDePasse::genererMDPaleatoire();
+        [$user, $motDePasseClair] = $this->worker->execute($form);
 
-        $user = $this->entityFactory->createFromRequest($form);
-        $user->setMotDePasse(MotDePasse::genereMDP($motDePasseClair));
-
-        $repository = $this->getRepositoryByRole($role);
-        $repository->save($user);
-        if($form instanceof AlumniCreateDtoForm){
-            $alumniParcours = new AlumniParcours(
-                $user->id,
-                $form->parcours,
-                $form->anneeObtention
-            );
-
-            $this->alumniParcoursRepository->saveOrUpdate($alumniParcours);
-        }
         MailerService::verifierEmailUtilisateur($user);
 
         $this->sendCreateMail($user, $motDePasseClair);

@@ -11,5 +11,4 @@ interface DepartementAwareInterface
      */
     function getNamedDepartements() : array;
     function hasDepartement(string|array $departement) : bool;
-
 }

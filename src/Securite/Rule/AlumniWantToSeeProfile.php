@@ -8,6 +8,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\security\Profil\ProfilDepartementInterface;
+use WebApp\Modele\DataObject\security\Profil\ProfilInterface;
 use WebApp\Securite\Rule\base\ProfileReadInterface;
 
 #[Rule]
@@ -15,7 +16,7 @@ class AlumniWantToSeeProfile implements ProfileReadInterface
 {
     /**
      * @param UserInterface $user
-     * @param DataObjectInterface $target
+     * @param ProfilInterface $target
      * @return bool
      */
     function verify(UserInterface $user, DataObjectInterface $target): bool
@@ -24,7 +25,7 @@ class AlumniWantToSeeProfile implements ProfileReadInterface
 
         if($user instanceof DepartementAwareInterface) {
             return match($target->getRole()) {
-                Role::Departement => $target instanceof ProfilDepartementInterface && $target->hasDepartement($user->getNamedDepartements()),
+                Role::Departement => $target->hasDepartement($user->getNamedDepartements()),
                 Role::PREA => true,
                 default => false,
             };

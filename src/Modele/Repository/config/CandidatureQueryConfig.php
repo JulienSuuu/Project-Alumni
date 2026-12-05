@@ -28,8 +28,17 @@ final readonly class CandidatureQueryConfig implements TableQueryConfigInterface
     public function getAllowedFilters(): array
     {
         return [
-            'nomdepartement' => 'nomdepartement',
+            'id'=> 'id',
+            'nom_candidat' => 'nomcandidat',
+            'prenom_candidat' => 'prenomcandidat',
+            'email_candidat' => 'emailcandidat',
+            'date_naissance_candidat' => 'datenaissancecandidat',
+            'annee_obtention' => 'anneeobtentiondiplome',
+            'num_etudiant_candidat' => 'numetudiantcandidat',
+            'diplome_candidat' => 'diplomecandidat',
+            'parcours_candidat' => 'parcourscandidat',
             'etat' => 'etat',
+            'date_depot' => 'datedepot',
         ];
     }
 

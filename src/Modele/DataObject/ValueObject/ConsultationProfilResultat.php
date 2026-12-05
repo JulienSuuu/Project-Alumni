@@ -10,15 +10,16 @@ readonly class ConsultationProfilResultat
         public bool $redirectToSelf,
         public ?string $view,
         public ?Utilisateur $profil,
+        public ?string $intermediaire,
     ) {}
 
     public static function redirectToSelf(): self
     {
-        return new self(true, null, null);
+        return new self(true, null, null, null);
     }
 
-    public static function renderView(string $view, Utilisateur $profil): self
+    public static function renderView(string $view, Utilisateur $profil, string $intermediaire): self
     {
-        return new self(false, $view, $profil);
+        return new self(false, $view, $profil, $intermediaire);
     }
 }

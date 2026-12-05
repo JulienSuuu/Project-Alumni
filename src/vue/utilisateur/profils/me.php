@@ -1,14 +1,16 @@
 <?php
 
 use WebApp\HTML\UiHelper as UI;
+use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Services\UrlService;
 
 /**
- * @var \WebApp\HTML\View $view
+ * @var View $view
  * @var Utilisateur $profil
  * @var string $titre
+ * @var string $intermediaire
  */
 
 
@@ -25,7 +27,7 @@ $actions.= UI::buttonLink(
                 faIcon: "fa fa-edit"
         );
 
-echo $view->render('utilisateur/profils/profil.php', [
+echo $view->render($intermediaire, [
         'profil' => $profil,
         'actions' => $actions
 ]);

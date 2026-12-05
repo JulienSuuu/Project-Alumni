@@ -8,7 +8,7 @@ use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireStates;
 use WebApp\Exceptions\DataNotFoundException;
-use WebApp\Factory\WhereClauseCandidatureFactory;
+use WebApp\Factory\WhereClauseFactory;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
@@ -25,7 +25,7 @@ class ControleurRevision extends Controleur
     function __construct(
         private CandidatureService            $candidatureService,
         private CandidatureRepository         $candidatureRepository,
-        private WhereClauseCandidatureFactory $candidatureFactory,
+        private WhereClauseFactory $candidatureFactory,
     )
     {
     }
@@ -41,27 +41,27 @@ class ControleurRevision extends Controleur
         $pageActuelle = max(1, (int)($_GET['page'] ?? 1));
         $parPage = max(1, (int)($_GET['parPage'] ?? 10));
         $recherche = trim($_GET['recherche'] ?? '');
-        $filtreStatut = trim($_GET['statut'] ?? '');
         $tri = $_GET['tri'] ?? 'date';
         $ordre = strtoupper($_GET['ordre'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
+        $where = $_GET['where'] ?? [];
 
         try {
             $clauses = array_merge([
                 "recherche" => $recherche,
-                "etat" => $filtreStatut,
-            ], $this->candidatureFactory->getClauseForUser(Session::getInstance()->getOrNullFromUser('id') ?? ''));
+            ], $this->candidatureFactory->getClauseCandidatureForUser(Session::getInstance()->getOrNullFromUser('id') ?? ''));
 
-            $totalCandidatures = $this->candidatureRepository->getTotalCandidatures($clauses);
+            $totalCandidatures = $this->candidatureRepository->getTotals($where, $clauses);
             $totalPages = max(1, (int)ceil($totalCandidatures / $parPage));
             $pageActuelle = min($pageActuelle, $totalPages);
 
 
             $candidatures = $this->candidatureRepository->getPage(
-                $clauses,
-                $pageActuelle,
-                $parPage,
-                $tri,
-                $ordre
+                page: $pageActuelle,
+                parPage: $parPage,
+                filters: $clauses,
+                where: $where,
+                sortKey: $tri,
+                direction: $ordre
             );
 
             $conflitsDoublons = $this->candidatureService->getInfosConflitsPourPage($candidatures);
@@ -75,7 +75,6 @@ class ControleurRevision extends Controleur
                 'totalCandidatures' => $totalCandidatures,
                 'totalPages' => $totalPages,
                 'recherche' => $recherche,
-                'filtreStatut' => $filtreStatut,
                 'tri' => $tri,
                 'ordre' => $ordre,
             ]);

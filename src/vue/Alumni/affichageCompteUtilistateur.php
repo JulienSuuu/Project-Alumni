@@ -2,6 +2,7 @@
 /**
  * @var View $view
  * @var Utilisateur $profil
+ * @var string $intermediaire
  */
 
 use WebApp\HTML\View;
@@ -18,7 +19,7 @@ $actionsHtml = UI::buttonLink(
     faIcon: 'fas fa-arrow-left'
 );
 
-echo $view->render("utilisateur/profils/profil.php", [
+echo $view->render($intermediaire, [
     'profil' => $profil,
     'actions' => $actionsHtml
 ]);

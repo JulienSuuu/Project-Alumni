@@ -10,4 +10,31 @@ enum EtatUtilisateur : string
     case INACTIF = "inactif";
     case ARCHIVE = "archivé";
     case SUSPENDU = "suspendu";
+
+    public function label() : ?string
+    {
+        return match ($this) {
+            self::INVITE => 'Invité',
+            self::ACTIF => 'Actif',
+            self::INACTIF => 'Inactif',
+            self::ARCHIVE => 'Archivé',
+            self::SUSPENDU => 'Suspendu',
+            default => null
+        };
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function forSelect() : array
+    {
+        $options = [];
+        foreach (self::cases() as $case) {
+            $label = $case->label();
+            if(is_null($label)) {continue;}
+            $options[$case->value] = $label;
+        }
+
+        return $options;
+    }
 }

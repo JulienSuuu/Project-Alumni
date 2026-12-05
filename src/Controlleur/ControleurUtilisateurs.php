@@ -6,22 +6,22 @@ use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\AdminOnly;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
+use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
-use WebApp\Exceptions\ValidationException;
-use WebApp\Factory\UserCreateFactoryDto;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
 use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
+
 use WebApp\Services\DepartementService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\ProfileConsultationService;
 use WebApp\Services\UserCreationService;
-use WebApp\Services\UtilisateurService;
-use WebApp\Validator\Hydrator\FormHydrator;
+use WebApp\Services\utilisateur\UserListService;
+use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Controler]
 #[AdminOnly]
@@ -33,6 +33,7 @@ class ControleurUtilisateurs extends Controleur
 
     public function __construct(
         private UtilisateurService $service,
+        private UserListService $userListService,
         private UserCreationService $userCreationService,
         private ParcoursService $parcoursService,
         private DepartementService $departementService,
@@ -125,6 +126,7 @@ class ControleurUtilisateurs extends Controleur
             $this->afficherVue($resultat->view, [
                 'titre' => 'Compte d\'utilisateur',
                 'profil' => $resultat->profil,
+                'intermediaire' => $resultat->intermediaire,
             ]);
         }
         catch (ForbiddenException $e){
@@ -140,6 +142,58 @@ class ControleurUtilisateurs extends Controleur
         catch (\Throwable $e) {
             Session::getInstance()->flash_warning("Utilisateur $id inconnu");
             $this->fallBack($fallBack);
+        }
+    }
+
+    #[GetMapping("/hub/utilisateurs")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    public function gestionUtilisateur(): void
+    {
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $parPage = max(1, (int) ($_GET['parPage'] ?? 10));
+        $sort = isset($_GET['tri']) && (string) $_GET['tri'] !== '' ? (string) $_GET['tri'] : 'nom';
+        $direction = isset($_GET['ordre']) && (string) $_GET['ordre'] !== '' ? (string) $_GET['ordre'] : 'ASC';
+
+        $filters = [
+            'recherche' => $_GET['recherche'] ?? null,
+            'role' => $_GET['role'] ?? null,
+        ];
+
+        /** @var array<string, array<string, mixed>> $whereCriteria */
+        $whereCriteria = is_array($_GET['where'] ?? null) ? $_GET['where'] : [];
+
+        try {
+            $id = Session::getInstance()->getFromUser("id");
+            $role = Session::getInstance()->getFromUser("role");
+            $list_target = (string) Session::getInstance()->getOrNull("key_list_target") ?? null;
+
+            $resultat = $this->userListService->recupererListe(
+                page: $page,
+                parPage: $parPage,
+                filters: $filters,
+                sort: $sort,
+                direction: $direction,
+                whereCriteria: $whereCriteria,
+                role: $role,
+                currentUserId: $id,
+                list_target: $list_target
+            );
+
+            Session::getInstance()->setReturnButton($resultat->button);
+            Session::getInstance()->setFallBack($resultat->fallback);
+
+            self::afficherVue($resultat->view, [
+                'titre' => $resultat->title,
+                'utilisateurs' => $resultat->utilisateurs,
+                'totalUtilisateurs' => $resultat->totalUtilisateurs,
+                'pageActuelle' => $resultat->pageActuelle,
+                'totalPages' => $resultat->totalPages,
+                'filters' => $resultat->filters,
+                'whereCriteria' => $resultat->whereCriteria,
+            ]);
+        } catch (DataNotFoundException|\Exception $exception) {
+            Session::getInstance()->flash_warning($exception->getMessage());
+            $this->redirect("hub", "index");
         }
     }
 
