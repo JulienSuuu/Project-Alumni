@@ -2,6 +2,8 @@
 
 namespace WebApp\Controlleur;
 
+use DateMalformedStringException;
+use DateTime;
 use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
@@ -97,13 +99,22 @@ class ControleurEvenement extends Controleur
         ]);
     }
 
-    #[GetMapping("/hub/evenements/creation")]
+	/**
+	 * @throws DateMalformedStringException
+	 */
+	#[GetMapping("/hub/evenements/creation")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function creerEvenement(): void {
         //On récupère toutes les infos passées dans le $_POST
         //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
         //dateDebut est obligatoirement supérieure à la date actuelle
         //Il faut vérifier que dateFin>dateDebut
+		$type = TypeEvenement::from($_POST["type"]);
+		$dateDebut = new DateTime($_POST["dateDebut"]);
+		$dateFin = new DateTime($_POST["dateFin"]);
+		if($dateFin >= $dateDebut) {
+
+		}
 
     }
 
