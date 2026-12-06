@@ -30,6 +30,14 @@ readonly class AlumniData extends UtilisateurData
         return $this->departements;
     }
 
+    public function getNumEtudiant() : ?int {
+        return $this->getData()['numetudiant'];
+    }
+
+    public function getDateNaissance() : ?\DateTime {
+        return $this->getFromData('datenaissance');
+    }
+
     /**
      * @return AlumniParcours[]
      */

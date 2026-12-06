@@ -40,7 +40,8 @@ $tableHeaderConfig = TableHeaderBuilder::create()
         ->addColumn('ACTIONS')
         ->build();
 
-$criteriaBarConfig = CriteriaBarBuilder::create('#filter-form')
+$criteriaBarConfig = CriteriaBarBuilder::create('filter-form')
+        ->withActiveCriteria($_GET['where'] ?? [])
         ->addField('nom', 'Nom', ['equals', 'not_equals'])
         ->addField('prenom', 'Prénom', ['equals', 'not_equals'])
         ->addField('email', 'Email', ['equals', 'not_equals'])
@@ -51,7 +52,7 @@ $view->share('pagination', $pagination);
 $renderRow = static function (AlumniData $alumni) use ($view): string {
     $profilUrl = UrlService::generateUrl('hub', 'utilisateurs/profil', ['id' => $alumni->getId()]);
     $nomComplet = htmlspecialchars($alumni->getPrenom() . ' ' . $alumni->getNom(), ENT_QUOTES, 'UTF-8');
-    $idText = htmlspecialchars($alumni->getId(), ENT_QUOTES, 'UTF-8');
+    $idText = htmlspecialchars( $alumni->getNumEtudiant() !== null ? 'n°'.$alumni->getNumEtudiant() : 'Non spécifié', ENT_QUOTES, 'UTF-8');
     $parcoursList =  $alumni->getParcoursList();
     $actionMenuConfig = SimpleActionMenuBuilder::create()->addLink(
             label: 'voir profil',
@@ -80,7 +81,7 @@ $renderRow = static function (AlumniData $alumni) use ($view): string {
                     <?= UI::icon('fas fa-id-card fa-xs', 'has-text-info is-small ml-1') ?>
                 </a>
             </div>
-            <p class="is-size-7 text-secondary-custom mb-0">#<?= $idText ?></p>
+            <p class="is-size-7 text-secondary-custom mb-0"><?= $idText ?></p>
         </td>
 
         <td class="is-vcentered has-text-centered nowrap-cell">

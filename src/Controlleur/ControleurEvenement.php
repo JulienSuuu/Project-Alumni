@@ -5,7 +5,10 @@ namespace WebApp\Controlleur;
 use WebApp\Attributes\component\Controler;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
+use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\RequireActif;
+use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\DataObject\enum\TypeEvenement;
 use WebApp\Services\DepartementService;
 
 #[Controler]
@@ -81,6 +84,30 @@ class ControleurEvenement extends Controleur
         ]);
 
     }
+
+    #[GetMapping("/hub/evenements/formulaire")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    public function afficherFormulaireCreationEvenement(): void
+    {
+        //Donner un arttibut pour les erreurs du nom errors
+        $type = TypeEvenement::cases();
+        $this->afficherVue('evenement/creer.php', [
+            'titre' => "Creer un événement",
+            'type' => $type,
+        ]);
+    }
+
+    #[GetMapping("/hub/evenements/creation")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    public function creerEvenement(): void {
+        //On récupère toutes les infos passées dans le $_POST
+        //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
+        //dateDebut est obligatoirement supérieure à la date actuelle
+        //Il faut vérifier que dateFin>dateDebut
+
+    }
+
+
 
     /**
      * Jeu de données temporaires pour valider l'UI avant le branchement du back-end.

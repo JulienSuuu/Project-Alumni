@@ -8,6 +8,7 @@ use WebApp\Factory\Enricher\base\UserEnricherInterface;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
+use WebApp\Modele\DataObject\Form\base\UserFormInterface;
 use WebApp\Modele\DataObject\Form\UserCreation\DepartmentCreateDtoForm;
 use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 use WebApp\Modele\Repository\DepartementRepository;
@@ -21,14 +22,14 @@ class DepartementUserFormEnricher implements UserEnricherInterface
     }
 
     /**
-     * @param object $user
-     * @param BuilderUtilisateur $builder
+     * @param DepartmentCreateDtoForm $user
+     * @param BuilderDepartement $builder
      * @return void
      */
-    function enrich(object $user, BuilderInterface $builder): void
+    function enrich(UserFormInterface $user, BuilderInterface $builder): void
     {
-        if($user instanceof DepartmentCreateDtoForm && $builder instanceof  BuilderDepartement){
-            $builder->setNomDepartement($user->departement)->setDepartementInjector($this->injector);
-        }
+        $builder
+            ->setNomDepartement($user->departement)
+            ->setDepartementInjector($this->injector);
     }
 }

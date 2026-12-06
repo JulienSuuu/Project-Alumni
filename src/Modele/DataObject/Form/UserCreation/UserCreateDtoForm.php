@@ -34,4 +34,19 @@ class UserCreateDtoForm implements UserFormInterface
     {
         return is_null($this->role) ? null : Role::tryFrom($this->role);
     }
+
+    function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    function getNom(): ?string
+    {
+        return $this->nom;
+    }
+
+    function getPrenom(): ?string
+    {
+        return $this->prenom;
+    }
 }

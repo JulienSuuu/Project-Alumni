@@ -126,6 +126,7 @@ class ControleurUtilisateurs extends Controleur
             $this->afficherVue($resultat->view, [
                 'titre' => 'Compte d\'utilisateur',
                 'profil' => $resultat->profil,
+                'intermediaire' => $resultat->intermediaire,
             ]);
         }
         catch (ForbiddenException $e){

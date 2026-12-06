@@ -1,0 +1,29 @@
+<?php
+
+namespace WebApp\Factory\SqlClauseFactory;
+
+use WebApp\Exceptions\ForbiddenException;
+use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
+use WebApp\Modele\DataObject\enum\Role;
+
+/**
+ * @template U of Utilisateur
+ */
+interface SqlClauseFactoryInterface
+{
+    public function supports(?Role $role): bool;
+
+    /**
+     * @param U $user
+     * @return array
+     * @throws ForbiddenException
+     */
+    public function getCandidatureClauseForUser(Utilisateur $user) : array;
+
+    /**
+     * @param U $user
+     * @return array
+     * @throws ForbiddenException
+     */
+    public function getUserListClauseForUser(Utilisateur $user): array;
+}

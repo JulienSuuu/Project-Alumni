@@ -9,9 +9,13 @@ use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
 * @var PersonForm $form
  * @var array $erreurs
  * @var Utilisateur $user
+ * @var string $intermediaire
 */
 
-echo $view->render('utilisateur/modifier/formulaire.php', [
+
+
+
+echo $view->render($intermediaire, [
     'form' => $form,
     'user' => $user,
     'erreurs' => $erreurs,

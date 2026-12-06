@@ -51,9 +51,8 @@ class ProfileConsultationService
             throw new ForbiddenException("Vous n'avez pas les droits d'afficher ce profil");
         }
 
-        $view = $this->vueFactory->createViewForUserProfile($me->getRole());
-
-        return ConsultationProfilResultat::renderView($view, $utilisateur);
+        [$view,$intermediaire] = $this->vueFactory->createViewForUserProfile($me->getRole(), $utilisateur->getRole());
+        return ConsultationProfilResultat::renderView($view, $utilisateur, $intermediaire);
     }
 
 }

@@ -17,7 +17,6 @@ abstract class AbstractPaginatedLookupRepository
         [$sql, $params] = $builder->build();
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $stmt = $pdo->prepare($sql);
-
         foreach ($params as $param => $value) {
             $stmt->bindValue($param, $value);
         }
