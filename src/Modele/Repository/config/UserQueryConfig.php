@@ -2,6 +2,11 @@
 
 namespace WebApp\Modele\Repository\config;
 
+use WebApp\Modele\Repository\Filtering\Equals;
+use WebApp\Modele\Repository\Filtering\FilterColumn;
+use WebApp\Modele\Repository\Filtering\NotEquals;
+
+
 class UserQueryConfig implements TableQueryConfigInterface
 {
     public function getTable(): string
@@ -17,17 +22,40 @@ class UserQueryConfig implements TableQueryConfigInterface
         return ['id', 'nom', 'prenom', 'email'];
     }
 
-
-    public function getAllowedFilters(): array
+    /**
+     * @return array<string, array{column: string, filters: list<class-string<FilterColumn>>}>
+     */
+    public function getFilterDefinitions(): array
     {
         return [
-            'nom' => 'nom',
-            'prenom' => 'prenom',
-            'id' => 'id',
-            'role' => 'roleutilisateur',
-            'etat' => 'etatu',
-            'email' => 'email',
-            'inactivite' => 'derniereConnexion',
+            'id' => [
+                'column' => 'id',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'nom' => [
+                'column' => 'nom',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'prenom' => [
+                'column' => 'prenom',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'email' => [
+                'column' => 'email',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'role' => [
+                'column' => 'roleutilisateur',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'etat' => [
+                'column' => 'etatu',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'inactivite' => [
+                'column' => 'derniereConnexion',
+                'filters' => [NotEquals::class],
+            ],
         ];
     }
 

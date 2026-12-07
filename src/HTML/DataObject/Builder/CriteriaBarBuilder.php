@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace WebApp\HTML\DataObject\Builder;
 
 use WebApp\HTML\DataObject\CriteriaBarConfig;
+use WebApp\Modele\Repository\config\CriteriaConfigInterface;
+
 
 class CriteriaBarBuilder
 {
@@ -14,7 +16,6 @@ class CriteriaBarBuilder
     public static string  $INFERIOR = 'inf';
     public static string  $SUPERIOR = 'sup';
     public static string $BETWEEN = 'between';
-
 
     private array $fieldTypes = [];
     private array $fieldConstraints = [];
@@ -61,22 +62,21 @@ class CriteriaBarBuilder
 
     private string $maxHeight = '75vh';
 
-    public static function create(string $formSelector = 'form'): self
+    public static function create(string $formSelector = 'form'): static
     {
-        $instance = new self();
+        $instance = new static();
         $instance->formSelector = $formSelector;
-
         return $instance;
     }
 
-    public function forForm(string $formSelector): self
+    public function forForm(string $formSelector): static
     {
         $this->formSelector = $formSelector;
 
         return $this;
     }
 
-    public function withTitle(string $title): self
+    public function withTitle(string $title): static
     {
         $this->title = $title;
 
@@ -86,7 +86,7 @@ class CriteriaBarBuilder
     /**
      * @param string[]|null $allowedOperatorKeys
      */
-    public function addField(string $key, string $label, ?array $allowedOperatorKeys = null, string $typeField = "text", array $constraints = []): self
+    public function addField(string $key, string $label, ?array $allowedOperatorKeys = null, string $typeField = "text", array $constraints = []): static
     {
 
         $this->fieldTypes[$key] = $typeField;
@@ -115,7 +115,7 @@ class CriteriaBarBuilder
         string $field,
         string $operator = 'equals',
         ?int $count = null,
-    ): self {
+    ): static {
         $this->optionGroups[] = [
             'type' => 'single',
             'value' => $value,
@@ -134,7 +134,7 @@ class CriteriaBarBuilder
         ?array $allowedOperatorKeys = null,
         string $inputType = 'date',
         array $constraints = []
-    ): self {
+    ): static {
         $fieldType = in_array($inputType, ['date', 'datetime-local'], true) ? $inputType : 'date';
         return $this->addField($key, $label, $allowedOperatorKeys, $fieldType, $constraints );
     }
@@ -152,7 +152,7 @@ class CriteriaBarBuilder
         string $operator = 'equals',
         array $selected = [],
         bool $multiple = true,
-    ): self {
+    ): static {
         $this->optionGroups[] = [
             'type' => 'list',
             'groupLabel' => $groupLabel,
@@ -169,7 +169,7 @@ class CriteriaBarBuilder
     /**
      * @param list<array{field: string, operator: string, value: string, label?: string}> $criteria
      */
-    public function withActiveCriteria(array $criteria): self
+    public function withActiveCriteria(array $criteria): static
     {
         $this->activeCriteria = $criteria;
 
@@ -181,7 +181,7 @@ class CriteriaBarBuilder
         string $placeholder = 'Saisir un critère...',
         string $addButtonLabel = 'Ajouter',
         string $submitButtonLabel = 'Appliquer',
-    ): self {
+    ): static {
         $this->searchLabel = $label;
         $this->searchPlaceholder = $placeholder;
         $this->addButtonLabel = $addButtonLabel;
@@ -190,14 +190,14 @@ class CriteriaBarBuilder
         return $this;
     }
 
-    public function withResetUrl(string $resetUrl): self
+    public function withResetUrl(string $resetUrl): static
     {
         $this->resetUrl = $resetUrl;
 
         return $this;
     }
 
-    public function withMaxHeight(string $maxHeight): self
+    public function withMaxHeight(string $maxHeight): static
     {
         $this->maxHeight = $maxHeight;
 

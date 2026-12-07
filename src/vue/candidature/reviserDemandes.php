@@ -1,7 +1,6 @@
 <?php
 
-use WebApp\HTML\DataObject\Builder\actions\SimpleActionMenuBuilder;
-use WebApp\HTML\DataObject\Builder\CriteriaBarBuilder;
+use WebApp\HTML\DataObject\Builder\CriteriaConfigBarBuilder;
 use WebApp\HTML\DataObject\Builder\FilterBarBuilder;
 use WebApp\HTML\DataObject\Builder\TableHeaderBuilder;
 use WebApp\HTML\DataObject\PaginationConfig;
@@ -10,13 +9,14 @@ use WebApp\HTML\View;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
+use WebApp\Modele\Repository\config\CandidatureQueryConfig;
 use WebApp\Services\UrlService;
-
 /**
  * @var View $view
  * @var CandidatureDTO[] $candidatures
  * @var array<int, array<string, mixed>> $conflitsDoublons
  */
+
 $candidatures = $candidatures ?? [];
 $conflitsDoublons = $conflitsDoublons ?? [];
 
@@ -59,45 +59,45 @@ $dateNaissanceMin = new \DateTimeImmutable('today -100 years')->format('Y-m-d');
 $dateAujourdhui = new \DateTimeImmutable('today')->format('Y-m-d');
 $anneeCourante = (int)new \DateTimeImmutable('today')->format('Y');
 
-$criteriaBarConfig = CriteriaBarBuilder::create()
+$criteriaBarConfig = CriteriaConfigBarBuilder::create(config: new CandidatureQueryConfig())
         ->withTitle('Filtres')
         ->forForm('filter-form')
         ->withActiveCriteria($_GET['where'] ?? [])
         ->withResetUrl(UrlService::generateUrl('revision', 'candidatures', ['parPage' => $pagination->parPage]))
-        ->addField('id', 'Identifiant', null, 'number', [
+        ->addFieldFromConfig('id', 'Identifiant', 'number', [
                 'min' => 1,
                 'step' => 1,
         ])
-        ->addField('nom_candidat', 'Nom', CriteriaBarBuilder::$EQUALS_OPERATORS_GROUP, 'text', [
+        ->addFieldFromConfig('nom_candidat', 'Nom', 'text', [
                 'maxlength' => 100,
         ])
-        ->addField('prenom_candidat', 'Prenom', CriteriaBarBuilder::$EQUALS_OPERATORS_GROUP, 'text', [
+        ->addFieldFromConfig('prenom_candidat', 'Prenom', 'text', [
                 'maxlength' => 100,
         ])
-        ->addField('email_candidat', 'Email', CriteriaBarBuilder::$EQUALS_OPERATORS_GROUP, 'email', [
+        ->addFieldFromConfig('email_candidat', 'Email', 'email', [
                 'maxlength' => 255,
         ])
-        ->addDateField('date_naissance_candidat', 'Date de Naissance', constraints: [
+        ->addDateFieldFromConfig('date_naissance_candidat', 'Date de Naissance',constraints: [
                 'min' => $dateNaissanceMin,
                 'max' => $dateAujourdhui,
         ])
-        ->addField('num_etudiant_candidat', 'N°étudiant', constraints: [
+        ->addFieldFromConfig('num_etudiant_candidat', 'N°étudiant', constraints: [
                 'maxlength' => 8,
                 'pattern' => '[1-9][0-9]{7}',
                 'inputmode' => 'numeric',
         ])
-        ->addField('diplome_candidat', 'Diplome', CriteriaBarBuilder::$EQUALS_OPERATORS_GROUP, 'text', [
+        ->addFieldFromConfig('diplome_candidat', 'Diplome', 'text', [
                 'maxlength' => 80,
         ])
-        ->addField('parcours_candidat', 'Parcours', CriteriaBarBuilder::$EQUALS_OPERATORS_GROUP, 'text', [
+        ->addFieldFromConfig('parcours_candidat', 'Parcours', 'text', [
                 'maxlength' => 120,
         ])
-        ->addField('annee_obtention', "Année d'obtention", null, 'number', [
+        ->addFieldFromConfig('annee_obtention', "Année d'obtention", 'number', [
                 'min' => 1969,
                 'max' => $anneeCourante,
                 'step' => 1,
         ])
-        ->addDateField('date_depot', 'Date de Depot', null, 'date', [
+        ->addDateFieldFromConfig('date_depot', 'Date de Depot', 'date', [
                 'max' => $dateAujourdhui,
         ])
         ->addOptionList("Etat Candidature", 'etat', EtatCandidature::forSelect())
