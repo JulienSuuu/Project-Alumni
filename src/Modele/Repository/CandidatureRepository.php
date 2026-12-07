@@ -14,6 +14,7 @@ use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
 use WebApp\Modele\Repository\builder\Pagination;
 use WebApp\Modele\Repository\builder\SqlQueryBuilder;
 use WebApp\Modele\Repository\config\CandidatureQueryConfig;
+use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedUserLookupInterface;
 
 /**
  * Repository portant sur la table Candidature
@@ -184,28 +185,15 @@ class CandidatureRepository extends Repository
         return $this->findByKey("nonce", $nonce);
     }
 
-    private function where(array $where) : string{
-        $whereClause = [];
-        foreach ($where as $item => $value) {
-            if(empty($value))continue;
-            if($item === 'recherche'){
-                $whereClause[] = "CONCAT_WS(' ', nomcandidat, prenomcandidat, emailcandidat, CAST(numetudiantcandidat AS TEXT)) ILIKE :recherche";
-            }else {
-                $whereClause[] = $item . " = :" . $item;
-            }
-
-        }
-        return empty($whereClause) ? '' : "WHERE " . implode(' AND ', $whereClause);
-    }
-
-    public function getTotalCandidatures(array $clauses): int
+    public function getTotals(array $where = [], array $filters = []): int
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
 
         [$sql, $params] = new SqlQueryBuilder()
             ->fromConfig(
                 config: $this->candidatureQueryConfig,
-                filters: $clauses
+                filters: $filters,
+                whereCriteria: $where
             )
             ->buildCount();
 
@@ -220,22 +208,18 @@ class CandidatureRepository extends Repository
         return (int) $stmt->fetchColumn();
     }
 
-    public function getPage(
-        array $where,
-        int $page,
-        int $parPage = 10,
-        string $tri = 'date',
-        string $ordre = 'DESC',
-    ): array {
+    public function getPage(int $page, int $parPage = 10, array $filters = [], array $where = [], ?string $sortKey = null, ?string $direction = null,): array
+    {
         $pdo = ConnexionBaseDeDonnees::getPdo();
 
         $builder = new PaginatedSqlQueryBuilder()
             ->paginate(new Pagination($page, $parPage))
             ->fromConfig(
                 config: $this->candidatureQueryConfig,
-                filters: $where,
-                sortKey: $tri,
-                direction: $ordre,
+                filters: $filters,
+                sortKey: $sortKey,
+                direction: $direction,
+                whereCriteria: $where
             );
 
         [$sql, $params] = $builder->build();

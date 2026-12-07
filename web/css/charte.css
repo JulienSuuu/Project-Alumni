@@ -18,6 +18,11 @@
     --radius-card: 8px;
 }
 
+html,
+body {
+    overflow-x: clip;
+}
+
 body {
     background-color: var(--color-bg);
     color: var(--color-text-main);
