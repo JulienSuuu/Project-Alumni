@@ -11,6 +11,7 @@ use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
+use Exception;
 
 /**
  * Repository portant sur l'association Alumni et Parcours (0,*-*)
@@ -24,16 +25,21 @@ class AArchiverRepository extends Repository implements AArchiverInjectorInterfa
      * <p>Cherche si un alumni à envoyé une demande d'archivage</p>
      * @param string $idUtilisateur,
      * @return bool
+     * @throws Exception
      */
     public function hasBeenAskedToArchive(string $idUtilisateur): bool
     {
-        $res = $this->findByField("id", $idUtilisateur);
-        return $res['a_archiver'] ?? false;
+        //try {
+            $res = $this->findByKey("id", $idUtilisateur);
+            return $res->getAArchiver() ?? false;
+        /*} catch (\Exception $exception) {
+            return false;
+        }*/
     }
 
     protected function create(array $data): Entity
     {
-        return new AlumniParcours(
+        return new AArchiver(
             $data["id"],
             $data["a_archiver"] ?? false
         );
@@ -77,7 +83,7 @@ class AArchiverRepository extends Repository implements AArchiverInjectorInterfa
     {
         return [
             "id" => $entity->id,
-            "a_archiver" => $entity->a_archiver,
+            "a_archiver" => $entity->demande_archivage,
         ];
     }
 
@@ -88,7 +94,7 @@ class AArchiverRepository extends Repository implements AArchiverInjectorInterfa
     protected function formatMutableData(Entity $entity): array
     {
         return [
-            "a_archiver" => $entity->a_archiver
+            "a_archiver" => $entity->demande_archivage
         ];
     }
 }

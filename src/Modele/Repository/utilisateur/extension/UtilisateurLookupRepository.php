@@ -4,10 +4,13 @@ namespace WebApp\Modele\Repository\utilisateur\extension;
 
 use PDO;
 use WebApp\Attributes\component\Repository;
+use WebApp\Attributes\Inject;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AArchiverRepository;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
+use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 use WebApp\Modele\Repository\utilisateur\extension\base\AbstractPaginatedLookupRepository;
 use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
 use WebApp\Modele\Repository\builder\Pagination;
@@ -15,11 +18,14 @@ use WebApp\Modele\Repository\config\UserQueryConfig;
 use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedUserLookupInterface;
 
 /**
- * Classe utilitaire de la la table utilisateur portant sur l'accès aux données des utilisateurs
+ * Classe utilitaire de la table utilisateur portant sur l'accès aux données des utilisateurs
  */
 #[Repository]
 class UtilisateurLookupRepository extends AbstractPaginatedLookupRepository implements PaginatedUserLookupInterface
 {
+    public function __construct(#[Inject(AArchiverRepository::class)] private AArchiverInjectorInterface $AArchiverInjector)
+    {}
+
     /**
      * <p>Cherche le rôle associé à un utilisateur pour instancier ensuite la bonne classe {@see Utilisateur}</p>
      * @param string $id l'id de l'utilisateur
@@ -87,9 +93,9 @@ class UtilisateurLookupRepository extends AbstractPaginatedLookupRepository impl
             );
 
         $stmt = $this->executePageQuery($builder, $builder);
-
+        $toArchInject = $this->AArchiverInjector;
         return array_map(
-            static fn(array $element): UtilisateurData => new UtilisateurData($element),
+            static fn(array $element): UtilisateurData => new UtilisateurData($element,$toArchInject),
             $stmt->fetchAll(PDO::FETCH_ASSOC)
         );
     }

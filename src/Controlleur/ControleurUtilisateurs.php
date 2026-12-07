@@ -10,6 +10,7 @@ use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
+use WebApp\Exceptions\ForbiddenException;
 use WebApp\Exceptions\ValidationException;
 use WebApp\Factory\UserCreateFactoryDto;
 use WebApp\HTML\DataObject\Builder\ConfirmDialogBuilder;

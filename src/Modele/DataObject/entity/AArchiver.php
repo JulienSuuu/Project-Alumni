@@ -8,7 +8,6 @@ use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
 
 class AArchiver implements Entity
 {
-    private ?Parcours $parcours = null;
 
     public function __construct(
         readonly public string $id,
