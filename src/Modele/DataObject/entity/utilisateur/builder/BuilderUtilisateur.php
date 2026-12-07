@@ -131,7 +131,7 @@ abstract class BuilderUtilisateur implements BuilderInterface
      * @param string $motdepasse
      * @return B
      */
-    public function sea_archiver_2tMotdepasse(string $motdepasse): BuilderUtilisateur
+    public function setMotdepasse(string $motdepasse): BuilderUtilisateur
     {$this->motdepasse = $motdepasse;return $this->self();}
 
     /**
