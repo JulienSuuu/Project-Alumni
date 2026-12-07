@@ -27,7 +27,7 @@ class Alumni extends Utilisateur implements AlumniAwareInterface, DepartementAwa
     private ?string $nomUsage;
     private ?string $emailSecondaire;
 
-    private ?AArchiverInjectorInterface $injector;
+    private ?AlumniParcoursInjectorInterface $injector;
 
     /**
      * @var AlumniParcours[]
