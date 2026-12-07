@@ -196,14 +196,14 @@ class ControleurModification extends Controleur
     public function demandeDArchivageDUtilisateur(){
         $id = $_GET["id"] ?? '';
         $this->updateAArchiver($id,true);
-        $this->redirect('hub', 'utilisateur/profil/modifier', ['id' => $id]);
+        $this->redirect('hub', 'utilisateurs/profil', ['id' => $id]);
     }
 
     #[GetMapping("/hub/utilisateur/desarchivage")]
     public function demandeDeDesarchivageDUtilisateur(){
         $id = $_GET["id"] ?? '';
         $this->updateAArchiver($id,false);
-        $this->redirect('hub', 'utilisateur/profil/modifier', ['id' => $id]);
+        $this->redirect('hub', 'utilisateurs/profil', ['id' => $id]);
 
     }
 
