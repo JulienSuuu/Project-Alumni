@@ -155,13 +155,6 @@ class ControleurEvenement extends Controleur
         ]);
     }
 
-    #[GetMapping("/hub/evenements/creation")]
-    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
-    public function creerEvenement(): void
-    {
-        // Route préparée par Tiphaine / Clément pour la création d'événement
-    }
-
     private function verifierDepartement(array $event, string $codeDep): bool
     {
         if ($codeDep === 'GLOBAL') {
@@ -260,18 +253,6 @@ class ControleurEvenement extends Controleur
         }
 
         return true;
-    }
-
-    #[GetMapping("/hub/evenements/formulaire")]
-    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
-    public function afficherFormulaireCreationEvenement(): void
-    {
-        //Donner un arttibut pour les erreurs du nom errors
-        $type = TypeEvenement::cases();
-        $this->afficherVue('evenement/creer.php', [
-            'titre' => "Creer un événement",
-            'type' => $type,
-        ]);
     }
 
     #[GetMapping("/hub/evenements/creation")]

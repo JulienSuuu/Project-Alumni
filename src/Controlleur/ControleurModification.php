@@ -17,6 +17,7 @@ use WebApp\Factory\ViewFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationPhotoForm;
+use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Services\AvatarService;
 use WebApp\Services\utilisateur\UtilisateurService;
 use WebApp\Validator\FormValidator;
@@ -190,4 +191,38 @@ class ControleurModification extends Controleur
             $this->redirectToHomePage();
         }
     }
+
+    #[GetMapping("/hub/utilisateur/archivage")]
+    public function demandeDArchivageDUtilisateur(){
+        $id = $_GET["id"] ?? '';
+        $this->updateAArchiver($id,true);
+        $this->redirect('hub', 'utilisateur/profil/modifier', ['id' => $id]);
+    }
+
+    #[GetMapping("/hub/utilisateur/desarchivage")]
+    public function demandeDeDesarchivageDUtilisateur(){
+        $id = $_GET["id"] ?? '';
+        $this->updateAArchiver($id,false);
+        $this->redirect('hub', 'utilisateur/profil/modifier', ['id' => $id]);
+
+    }
+
+    private function updateAArchiver(string $id, bool $val): void{
+        if (!empty($id)) {
+            try {
+                $this->changeAArchiverValue($id, $val);
+            } catch (\Exception $exception) {
+                Session::getInstance()->flash_error("Erreur interne");
+            }
+        }
+    }
+
+    private function changeAArchiverValue(string $id, bool $val): void{
+        $sql = 'UPDATE a_archiver SET a_archiver=:value WHERE id = :id';
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $statement = $pdo->prepare($sql);
+        $statement->execute([':id' => $id, ':value' => $val]);
+    }
+
+
 }
