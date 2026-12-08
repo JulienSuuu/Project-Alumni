@@ -3,9 +3,9 @@
 use WebApp\HTML\UiHelper as UI;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
+use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Services\UrlService;
-use \WebApp\Services\UtilisateurService;
 
 /**
  * @var \WebApp\HTML\View $view
@@ -27,22 +27,22 @@ $actions.= UI::buttonLink(
     color: "is-light is-small",
     faIcon: "fa fa-edit"
 );
-
-if(!$profil->getToArchive()) {
-    $actions .= UI::buttonLink(
-        "Archiver mon profil",
-        UrlService::generateUrl("hub", "utilisateur/archivage", ['id' => $profil->id]),
-        color: 'is-light is-small',
-        faIcon: 'fa fa-archive'
-    );
-}
-else{
-    $actions .= UI::buttonLink(
-        "Desarchiver mon profil",
-        UrlService::generateUrl("hub", "utilisateur/desarchivage", ['id' => $profil->id]),
-        color: 'is-light is-small',
-        faIcon: 'fa fa-archive'
-    );
+if(!$profil->hasRole(Role::AdminSystem)) {
+    if (!$profil->getToArchive()) {
+        $actions .= UI::buttonLink(
+            "Archiver mon profil",
+            UrlService::generateUrl("hub", "utilisateur/archivage", ['id' => $profil->id]),
+            color: 'is-light is-small',
+            faIcon: 'fa fa-archive'
+        );
+    } else {
+        $actions .= UI::buttonLink(
+            "Desarchiver mon profil",
+            UrlService::generateUrl("hub", "utilisateur/desarchivage", ['id' => $profil->id]),
+            color: 'is-light is-small',
+            faIcon: 'fa fa-archive'
+        );
+    }
 }
 
 echo $view->render('utilisateur/profils/profil.php', [
