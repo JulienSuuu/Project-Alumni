@@ -153,4 +153,6 @@ abstract class UtilisateurRepository extends JoinableRepository
      * @return bool
      */
     abstract function supports(Role $role): bool;
+
+    abstract function toArchive(string $idUtilisateur):bool;
 }

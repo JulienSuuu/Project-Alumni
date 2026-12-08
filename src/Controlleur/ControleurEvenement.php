@@ -155,13 +155,6 @@ class ControleurEvenement extends Controleur
         ]);
     }
 
-    #[GetMapping("/hub/evenements/creation")]
-    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
-    public function creerEvenement(): void
-    {
-        // Route préparée par Tiphaine / Clément pour la création d'événement
-    }
-
     private function verifierDepartement(array $event, string $codeDep): bool
     {
         if ($codeDep === 'GLOBAL') {
@@ -169,6 +162,18 @@ class ControleurEvenement extends Controleur
         }
         return in_array($codeDep, $event['departements'] ?? [], true);
     }
+
+    #[GetMapping("/hub/evenements/creation")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    public function creerEvenement(): void {
+        //On récupère toutes les infos passées dans le $_POST
+        //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
+        //dateDebut est obligatoirement supérieure à la date actuelle
+        //Il faut vérifier que dateFin>dateDebut
+
+    }
+
+
 
     /**
      * Applique les critères de la CriteriaBar (equals, not_equals, inf, sup, between) sur un événement.
@@ -261,6 +266,8 @@ class ControleurEvenement extends Controleur
 
         return true;
     }
+
+
 
     /**
      * @param array<string, string> $departements

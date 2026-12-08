@@ -7,6 +7,7 @@ use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AArchiverRepository;
 use WebApp\Modele\Repository\DepartementRepository;
 
 
@@ -20,7 +21,7 @@ class AdminDepartementRepository extends UtilisateurRepository
     /**
      * @param DepartementRepository $departementRepository le repository à injecter pour le département de l'admin
      */
-    public function __construct(private DepartementRepository $departementRepository)
+    public function __construct(private DepartementRepository $departementRepository,private AArchiverRepository $aArchiverRepository)
     {}
 
     protected function getChildEntityName(): string
@@ -82,11 +83,17 @@ class AdminDepartementRepository extends UtilisateurRepository
             ->setDataFromDb($data)
             ->setNomDepartement($data['departementassocie'])
             ->setDepartementInjector($this->departementRepository)
+            ->setToArchiveInjector($this->aArchiverRepository)
             ->build();
     }
 
     public function supports(Role $role): bool
     {
         return $role === Role::Departement;
+    }
+
+    public function toArchive(string $idUtilisateur):bool{
+        $toArchive = $this->aArchiverRepository->hasBeenAskedToArchive($idUtilisateur);
+        return $toArchive;
     }
 }

@@ -8,7 +8,9 @@ use WebApp\Attributes\Inject;
 use WebApp\Attributes\InjectArray;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\AlumniData;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AArchiverRepository;
 use WebApp\Modele\Repository\AlumniParcoursRepository;
+use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
 use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
@@ -25,7 +27,9 @@ class AlumniLookupRepository extends AbstractPaginatedLookupRepository implement
 
     public function __construct(
         private AlumniQueryConfig $config,
-        #[Inject(AlumniParcoursRepository::class)] private AlumniParcoursInjectorInterface $injector)
+        #[Inject(AlumniParcoursRepository::class)] private AlumniParcoursInjectorInterface $injector,
+        #[Inject(AArchiverRepository::class)] private AArchiverInjectorInterface $AArchiverInjector
+    )
     {}
 
 
@@ -46,8 +50,9 @@ class AlumniLookupRepository extends AbstractPaginatedLookupRepository implement
 
         $stmt = $this->executePageQuery($paginated, $paginated);
         $injector = $this->injector;
+        $toArchiveInjector = $this->AArchiverInjector;
         return array_map(
-            static fn(array $element): AlumniData => new AlumniData($element, $injector),
+            static fn(array $element): AlumniData => new AlumniData($element, $injector,$toArchiveInjector),
             $stmt->fetchAll(PDO::FETCH_ASSOC)
         );
     }

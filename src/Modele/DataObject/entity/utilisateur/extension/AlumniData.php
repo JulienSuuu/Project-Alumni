@@ -3,6 +3,7 @@
 namespace WebApp\Modele\DataObject\entity\utilisateur\extension;
 
 use WebApp\Modele\DataObject\entity\AlumniParcours;
+use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
 
@@ -14,9 +15,9 @@ readonly class AlumniData extends UtilisateurData
     /** @var AlumniParcours[] */
     private array $parcoursList;
 
-    public function __construct(array $data, private AlumniParcoursInjectorInterface $injector)
+    public function __construct(array $data, private AlumniParcoursInjectorInterface $injector,private AArchiverInjectorInterface $AArchiverInjector)
     {
-        parent::__construct($data);
+        parent::__construct($data,$this->AArchiverInjector);
         $this->departements = isset($data['departements']) && trim((string) $data['departements']) !== ''
             ? (string) $data['departements']
             : null;

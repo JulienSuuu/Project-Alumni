@@ -54,11 +54,12 @@ $renderRow = static function (AlumniData $alumni) use ($view): string {
     $nomComplet = htmlspecialchars($alumni->getPrenom() . ' ' . $alumni->getNom(), ENT_QUOTES, 'UTF-8');
     $idText = htmlspecialchars( $alumni->getNumEtudiant() !== null ? 'n°'.$alumni->getNumEtudiant() : 'Non spécifié', ENT_QUOTES, 'UTF-8');
     $parcoursList =  $alumni->getParcoursList();
+    $askedToBeArchive = $alumni->askedToBeArchived();
     $actionMenuConfig = SimpleActionMenuBuilder::create()->addLink(
             label: 'voir profil',
             icon: 'fas fa-eye',
             url : $profilUrl,
-
+            askedToBeArchived: $askedToBeArchive
     )->build();
 
     ob_start();
