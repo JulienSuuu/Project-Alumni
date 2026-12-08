@@ -20,6 +20,7 @@ class AlumniRepository extends UtilisateurRepository
 {
     /**
      * @param AlumniParcoursRepository $alumniParcoursRepository le repository à injecter à l'alumni pour le lazy loading
+     * @param AArchiverRepository $aArchiverRepository le aArchiver à injecter à l'alumni pour le lazy loading
      */
     public function __construct(private AlumniParcoursRepository $alumniParcoursRepository,private AArchiverRepository $aArchiverRepository)
     {}

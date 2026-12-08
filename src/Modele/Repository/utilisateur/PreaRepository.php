@@ -17,6 +17,7 @@ use WebApp\Modele\Repository\AArchiverRepository;
 class PreaRepository extends UtilisateurRepository
 {
 
+
     public function __construct(private AArchiverRepository $aArchiverRepository)
     {}
 
@@ -66,6 +67,7 @@ class PreaRepository extends UtilisateurRepository
     {
         return (new BuilderPrea())
             ->setDataFromDb($data)
+            ->setToArchiveInjector($this->aArchiverRepository)
             ->build();
     }
 

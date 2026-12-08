@@ -37,6 +37,14 @@ class AArchiverRepository extends Repository implements AArchiverInjectorInterfa
         }
     }
 
+    public function changeAArchiverValue(string $id, bool $val): void{
+        $sql = 'UPDATE a_archiver SET a_archiver=:value WHERE id = :id';
+        $pdo = ConnexionBaseDeDonnees::getPdo();
+        $statement = $pdo->prepare($sql);
+        $this->bindValues(["id" => $id, "value" => $val], $statement);
+        $statement->execute();
+    }
+
     protected function create(array $data): Entity
     {
         return new AArchiver(

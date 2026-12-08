@@ -17,6 +17,7 @@ use WebApp\Factory\ViewFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationPhotoForm;
+use WebApp\Modele\Repository\AArchiverRepository;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Services\AvatarService;
 use WebApp\Services\utilisateur\UtilisateurService;
@@ -38,6 +39,7 @@ class ControleurModification extends Controleur
         private FormHydrator $hydrator,
         private AvatarService $avatarService,
         private ViewFactory $viewFactory,
+        private AArchiverRepository $archiverRepository,
     )
     {
         $this->controleurErreur = new ControleurErreur("layout.php");
@@ -210,19 +212,13 @@ class ControleurModification extends Controleur
     private function updateAArchiver(string $id, bool $val): void{
         if (!empty($id)) {
             try {
-                $this->changeAArchiverValue($id, $val);
+                $this->archiverRepository->changeAArchiverValue($id, $val);
             } catch (\Exception $exception) {
                 Session::getInstance()->flash_error("Erreur interne");
             }
         }
     }
 
-    private function changeAArchiverValue(string $id, bool $val): void{
-        $sql = 'UPDATE a_archiver SET a_archiver=:value WHERE id = :id';
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-        $statement = $pdo->prepare($sql);
-        $statement->execute([':id' => $id, ':value' => $val]);
-    }
 
 
 }
