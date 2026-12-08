@@ -26,4 +26,6 @@ interface SqlClauseFactoryInterface
      * @throws ForbiddenException
      */
     public function getUserListClauseForUser(Utilisateur $user): array;
+
+    public function sanitizeUserListWhere(array $whereCriteria, Utilisateur $user): array;
 }

@@ -1,23 +1,55 @@
 <?php
 
+declare(strict_types=1);
+
+use WebApp\HTML\Form\FormOptions;
+use WebApp\HTML\Form\FormRenderer;
+use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\Departement;
 use WebApp\Modele\DataObject\entity\Parcours;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\DataObject\Form\base\AbstractFormDto;
 use WebApp\Modele\DataObject\Form\UserCreation\AlumniCreateDtoForm;
 use WebApp\Modele\DataObject\Form\UserCreation\DepartmentCreateDtoForm;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
 use WebApp\Services\UrlService;
 
 /**
- * @var Role[] $roles
  * @var Departement[] $departementsList
  * @var Parcours[] $parcoursList
  * @var UserCreateDtoForm $oldData
- * @var array|null $errors
+ * @var FormOptions|null $formOptions
+ * @var array<string, mixed>|null $errors
+ * @var View $view
  */
 
 $err = $errors ?? [];
 $selectedRole = $oldData->role ?? '';
+
+if ($oldData instanceof AbstractFormDto) {
+    $oldData->syncValuesFromProperties();
+}
+
+$renderer = new FormRenderer();
+$formOptions ??= new FormOptions()->set('role', Role::forSelect());
+
+$renderErrorHelp = static function (string $key) use ($err): string {
+    if (empty($err[$key])) {
+        return '';
+    }
+
+    $messages = is_array($err[$key]) ? $err[$key] : [$err[$key]];
+    $html = '';
+    foreach ($messages as $message) {
+        if (is_scalar($message)) {
+            $html .= '<p class="help is-danger">' . htmlspecialchars((string) $message, ENT_QUOTES, 'UTF-8') . '</p>';
+        }
+    }
+
+    return $html;
+};
+
+$view->addStyle("field.css");
 ?>
 
 <style>
@@ -36,84 +68,53 @@ $selectedRole = $oldData->role ?? '';
             <h1 class="title is-3 mb-1" style="color: #202733;">Créer un nouvel utilisateur</h1>
             <p class="is-size-7 text-secondary-custom">Renseignez les informations ci-dessous pour créer un compte.</p>
         </div>
-        <a href="<?= UrlService::generateUrl("hub", "utilisateurs") ?>" class="button is-white" style="border: 1px solid #D1D5DB; color: #202733;">
+        <a href="<?= UrlService::generateUrl('hub', 'utilisateurs') ?>" class="button is-white" style="border: 1px solid #D1D5DB; color: #202733;">
             <span class="icon is-small"><i class="fas fa-arrow-left"></i></span>
             <span>Retour à la liste</span>
         </a>
     </div>
 
-    <?php require __DIR__."/../flash.php" ?>
+    <?php require __DIR__ . '/../flash.php' ?>
 
     <?php if (!empty($err['global'])): ?>
         <div class="notification is-danger is-light mb-4">
-            <?= htmlspecialchars($err['global']) ?>
+            <?php foreach ((is_array($err['global']) ? $err['global'] : [$err['global']]) as $globalMsg): ?>
+                <?php if (is_scalar($globalMsg)): ?>
+                    <div><?= htmlspecialchars((string) $globalMsg, ENT_QUOTES, 'UTF-8') ?></div>
+                <?php endif; ?>
+            <?php endforeach; ?>
         </div>
     <?php endif; ?>
 
     <div class="surface-card p-5">
-        <form id="form" method="POST" action="<?= UrlService::generateUrl("admin", "utilisateurs/creation") ?>">
+        <form id="form" method="POST" action="<?= UrlService::generateUrl('admin', 'utilisateurs/creation') ?>">
 
             <div class="columns">
                 <div class="column is-half">
-                    <div class="field">
-                        <label class="label" for="role">Rôle principal <span class="has-text-danger">*</span></label>
-                        <div class="control">
-                            <div class="select is-fullwidth <?= isset($err['role']) ? 'is-danger' : '' ?>">
-                                <select name="role" id="role" required>
-                                    <option value="">Sélectionner un rôle</option>
-                                    <?php foreach ($roles as $roleEnum): ?>
-                                        <option value="<?= $roleEnum->value ?>" <?= $selectedRole === $roleEnum->name ? 'selected' : '' ?>>
-                                            <?= htmlspecialchars($roleEnum->name) ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                        </div>
-                        <?php if (isset($err['role'])): ?>
-                            <p class="help is-danger"><?= htmlspecialchars($err['role']) ?></p>
-                        <?php endif; ?>
-                    </div>
+                    <?= $renderer->renderField($oldData, 'role', $formOptions, [
+                            '_placeholder' => 'Sélectionner un rôle',
+                    ]) ?>
                 </div>
 
                 <div class="column is-half">
-                    <div class="field">
-                        <label class="label" for="email">E-mail <span class="has-text-danger">*</span></label>
-                        <div class="control has-icons-left">
-                            <input class="input <?= isset($err['email']) ? 'is-danger' : '' ?>" type="email" id="email" name="email" required maxlength="254" placeholder="prenom.nom@exemple.fr" value="<?= htmlspecialchars($oldData->email ?? '') ?>">
-                            <span class="icon is-small is-left">
-                                <i class="fas fa-envelope"></i>
-                            </span>
-                        </div>
-                        <?php if (isset($err['email'])): ?>
-                            <p class="help is-danger"><?= htmlspecialchars($err['email']) ?></p>
-                        <?php endif; ?>
-                    </div>
+                    <?= $renderer->renderField($oldData, 'email', $formOptions, [
+                            'placeholder' => 'prenom.nom@exemple.fr',
+                            '_icon' => 'fas fa-envelope',
+                    ]) ?>
                 </div>
             </div>
 
             <div class="columns">
                 <div class="column is-half">
-                    <div class="field">
-                        <label class="label" for="prenom">Prénom <span class="has-text-danger">*</span></label>
-                        <div class="control">
-                            <input class="input <?= isset($err['prenom']) ? 'is-danger' : '' ?>" type="text" id="prenom" name="prenom" required maxlength="254" placeholder="Prénom" value="<?= htmlspecialchars($oldData->prenom ?? '') ?>">
-                        </div>
-                        <?php if (isset($err['prenom'])): ?>
-                            <p class="help is-danger"><?= htmlspecialchars($err['prenom']) ?></p>
-                        <?php endif; ?>
-                    </div>
+                    <?= $renderer->renderField($oldData, 'prenom', $formOptions, [
+                            'placeholder' => 'Prénom',
+                    ]) ?>
                 </div>
 
                 <div class="column is-half">
-                    <div class="field">
-                        <label class="label" for="nom">Nom <span class="has-text-danger">*</span></label>
-                        <div class="control">
-                            <input class="input <?= isset($err['nom']) ? 'is-danger' : '' ?>" type="text" id="nom" name="nom" required maxlength="254" placeholder="Nom de famille" value="<?= htmlspecialchars($oldData->nom ?? '') ?>">
-                        </div>
-                        <?php if (isset($err['nom'])): ?>
-                            <p class="help is-danger"><?= htmlspecialchars($err['nom']) ?></p>
-                        <?php endif; ?>
-                    </div>
+                    <?= $renderer->renderField($oldData, 'nom', $formOptions, [
+                            'placeholder' => 'Nom de famille',
+                    ]) ?>
                 </div>
             </div>
 
@@ -127,11 +128,9 @@ $selectedRole = $oldData->role ?? '';
                         <div class="field">
                             <label class="label" for="numEtudiant">Numéro étudiant</label>
                             <div class="control">
-                                <input class="input <?= isset($err['numEtudiant']) ? 'is-danger' : '' ?>" type="text" id="numEtudiant" name="numEtudiant" maxlength="8" pattern="\d{8}" placeholder="8 chiffres" value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? $oldData->numEtudiant ?? '' : '') ?>" <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
+                                <input class="input <?= !empty($err['numEtudiant']) ? 'is-danger' : '' ?>" type="text" id="numEtudiant" name="numEtudiant" maxlength="8" pattern="\d{8}" placeholder="8 chiffres" value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? ($oldData->numEtudiant ?? '') : '', ENT_QUOTES, 'UTF-8') ?>" <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
                             </div>
-                            <?php if (isset($err['numEtudiant'])): ?>
-                                <p class="help is-danger"><?= htmlspecialchars($err['numEtudiant']) ?></p>
-                            <?php endif; ?>
+                            <?= $renderErrorHelp('numEtudiant') ?>
                         </div>
                     </div>
 
@@ -139,11 +138,9 @@ $selectedRole = $oldData->role ?? '';
                         <div class="field">
                             <label class="label" for="dateNaissance">Date de naissance</label>
                             <div class="control">
-                                <input class="input <?= isset($err['dateNaissance']) ? 'is-danger' : '' ?>" type="date" id="dateNaissance" name="dateNaissance" value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? $oldData->dateNaissance ?? '' : '') ?>" <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
+                                <input class="input <?= !empty($err['dateNaissance']) ? 'is-danger' : '' ?>" type="date" id="dateNaissance" name="dateNaissance" value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? ($oldData->dateNaissance ?? '') : '', ENT_QUOTES, 'UTF-8') ?>" <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
                             </div>
-                            <?php if (isset($err['dateNaissance'])): ?>
-                                <p class="help is-danger"><?= htmlspecialchars($err['dateNaissance']) ?></p>
-                            <?php endif; ?>
+                            <?= $renderErrorHelp('dateNaissance') ?>
                         </div>
                     </div>
                 </div>
@@ -153,21 +150,19 @@ $selectedRole = $oldData->role ?? '';
                         <div class="field">
                             <label class="label" for="parcours">Parcours</label>
                             <div class="control">
-                                <div class="select is-fullwidth <?= isset($err['parcours']) ? 'is-danger' : '' ?>">
+                                <div class="select is-fullwidth <?= !empty($err['parcours']) ? 'is-danger' : '' ?>">
                                     <select id="parcours" name="parcours" <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
                                         <option value="">Sélectionner un parcours</option>
                                         <?php foreach ($parcoursList as $parcours): ?>
-                                            <?php $selectedParcours = (($oldData instanceof AlumniCreateDtoForm) ? $oldData->parcours ?? '' : ''); ?>
-                                            <option value="<?= htmlspecialchars($parcours->nomParcours) ?>" <?= $selectedParcours === $parcours->nomParcours ? 'selected' : '' ?>>
-                                                <?= htmlspecialchars($parcours->description) ?>
+                                            <?php $selectedParcours = ($oldData instanceof AlumniCreateDtoForm) ? ($oldData->parcours ?? '') : ''; ?>
+                                            <option value="<?= htmlspecialchars($parcours->nomParcours, ENT_QUOTES, 'UTF-8') ?>" <?= $selectedParcours === $parcours->nomParcours ? 'selected' : '' ?>>
+                                                <?= htmlspecialchars($parcours->description, ENT_QUOTES, 'UTF-8') ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
                             </div>
-                            <?php if (isset($err['parcours'])): ?>
-                                <p class="help is-danger"><?= htmlspecialchars($err['parcours']) ?></p>
-                            <?php endif; ?>
+                            <?= $renderErrorHelp('parcours') ?>
                         </div>
                     </div>
 
@@ -175,19 +170,17 @@ $selectedRole = $oldData->role ?? '';
                         <div class="field">
                             <label class="label" for="anneeObtention">Année d'obtention</label>
                             <div class="control">
-                                <input class="input <?= isset($err['anneeObtention']) ? 'is-danger' : '' ?>"
+                                <input class="input <?= !empty($err['anneeObtention']) ? 'is-danger' : '' ?>"
                                        type="number"
                                        id="anneeObtention"
                                        name="anneeObtention"
                                        min="1968"
                                        max="<?= date('Y') ?>"
                                        placeholder="Ex: <?= date('Y') ?>"
-                                       value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? $oldData->anneeObtention ?? '' : '') ?>"
+                                       value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? ($oldData->anneeObtention ?? '') : '', ENT_QUOTES, 'UTF-8') ?>"
                                         <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
                             </div>
-                            <?php if (isset($err['anneeObtention'])): ?>
-                                <p class="help is-danger"><?= htmlspecialchars($err['anneeObtention']) ?></p>
-                            <?php endif; ?>
+                            <?= $renderErrorHelp('anneeObtention') ?>
                         </div>
                     </div>
                 </div>
@@ -199,27 +192,25 @@ $selectedRole = $oldData->role ?? '';
                 <div class="field">
                     <label class="label" for="departement">Département rattaché</label>
                     <div class="control">
-                        <div class="select is-fullwidth <?= isset($err['departement']) ? 'is-danger' : '' ?>">
+                        <div class="select is-fullwidth <?= !empty($err['departement']) ? 'is-danger' : '' ?>">
                             <select id="departement" name="departement" <?= $selectedRole === 'Departement' ? '' : 'disabled' ?>>
                                 <option value="">Sélectionner un département</option>
                                 <?php foreach ($departementsList as $dept): ?>
-                                    <?php $selectedDept = (($oldData instanceof DepartmentCreateDtoForm) ? $oldData->departement ?? '' : ''); ?>
-                                    <option value="<?= htmlspecialchars($dept->nomDepartement) ?>" <?= $selectedDept === $dept->nomDepartement ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($dept->description) ?>
+                                    <?php $selectedDept = ($oldData instanceof DepartmentCreateDtoForm) ? ($oldData->departement ?? '') : ''; ?>
+                                    <option value="<?= htmlspecialchars($dept->nomDepartement, ENT_QUOTES, 'UTF-8') ?>" <?= $selectedDept === $dept->nomDepartement ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($dept->description, ENT_QUOTES, 'UTF-8') ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                     </div>
-                    <?php if (isset($err['departement'])): ?>
-                        <p class="help is-danger"><?= htmlspecialchars($err['departement']) ?></p>
-                    <?php endif; ?>
+                    <?= $renderErrorHelp('departement') ?>
                 </div>
             </div>
 
             <div class="field mt-5 is-grouped is-grouped-right">
                 <div class="control">
-                    <a href="<?= UrlService::generateUrl("admin", "utilisateurs") ?>" class="button is-light">Annuler</a>
+                    <a href="<?= UrlService::generateUrl('admin', 'utilisateurs') ?>" class="button is-light">Annuler</a>
                 </div>
                 <div class="control">
                     <button id="btnSubmit" type="submit" class="button btn-primary-custom has-text-weight-semibold">
@@ -234,20 +225,39 @@ $selectedRole = $oldData->role ?? '';
 </div>
 
 <script>
-    document.getElementById('role').addEventListener('change', function() {
-        const selectedRole = this.value;
+    (function () {
+        const roleSelect = document.getElementById('role');
+        if (!roleSelect) {
+            return;
+        }
 
-        document.querySelectorAll('.role-specific-container').forEach(el => {
-            el.style.display = 'none';
-            el.querySelectorAll('input, select').forEach(input => input.disabled = true);
-        });
+        function updateRoleFields() {
+            const selectedRole = roleSelect.value;
 
-        if (selectedRole) {
-            const activeBlock = document.getElementById('fields-' + selectedRole);
-            if (activeBlock) {
-                activeBlock.style.display = 'block';
-                activeBlock.querySelectorAll('input, select').forEach(input => input.disabled = false);
+            document.querySelectorAll('.role-specific-container').forEach(el => {
+                el.style.display = 'none';
+                el.querySelectorAll('input, select').forEach(input => {
+                    input.disabled = true;
+                });
+            });
+
+            if (selectedRole) {
+                const activeBlock = document.getElementById('fields-' + selectedRole);
+                if (activeBlock) {
+                    activeBlock.style.display = 'block';
+                    activeBlock.querySelectorAll('input, select').forEach(input => {
+                        input.disabled = false;
+                    });
+                }
             }
         }
-    });
+
+        roleSelect.addEventListener('change', updateRoleFields);
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', updateRoleFields);
+        } else {
+            updateRoleFields();
+        }
+    })();
 </script>

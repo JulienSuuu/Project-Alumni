@@ -49,32 +49,31 @@ readonly class UserListService
             'recherche' => isset($filters['recherche']) && trim((string) $filters['recherche']) !== ''
                 ? trim((string) $filters['recherche'])
                 : null,
-            'role' => isset($filters['role']) && trim((string) $filters['role']) !== ''
-                ? trim((string) $filters['role'])
-                : null,
             ...$filters,
         ];
 
         $effectiveWhereCriteria = $whereCriteria;
 
+        $queryParams = array_filter([
+            ...$normalizedFilters,
+            'where' => $effectiveWhereCriteria !== [] ? $effectiveWhereCriteria : null,
+            'tri' => $sortKey,
+            'direction' => $direction,
+            'page' => $pageActuelle,
+            'parPage' => $parPageNormalise,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
+
         if ($currentUserId !== null && $currentUserId !== '') {
-            $effectiveWhereCriteria['not_equals']['id'] = [$currentUserId];
-
-            $userClause = $this->whereClauseFactory->getClauseUserListForUser($currentUserId, $whereCriteria);
-            foreach ($userClause as $operator => $items) {
-                if (!is_array($items)) {
-                    continue;
-                }
-
-                $effectiveWhereCriteria[$operator] = [
-                    ...($effectiveWhereCriteria[$operator] ?? []),
-                    ...$items,
-                ];
-            }
+            $effectiveWhereCriteria = $this->whereClauseFactory->getClauseUserListForUser(
+                id: $currentUserId,
+                whereClause: $whereCriteria,
+            );
+        } elseif ($effectiveWhereCriteria !== []) {
+            $effectiveWhereCriteria['not_equals']['id'] ??= [];
         }
 
         $fallback = $this->fallBackFactory->createFallBackForUserList($role);
-        $button = $this->buttonFactory->createReturnButtonForUserList($role);
+        $button = $this->buttonFactory->createReturnButtonForUserList($role, $queryParams);
 
         $lookupKey = $role === Role::Departement || $list_target === 'alumni' ? 'alumni' : 'user';
         $repository = $this->userLookupRepositoryFactory->forRole($role, $lookupKey);

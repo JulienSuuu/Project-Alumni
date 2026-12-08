@@ -11,6 +11,7 @@ use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
+use WebApp\HTML\Form\FormOptions;
 use WebApp\Exceptions\ValidationException;
 use WebApp\Factory\UserCreateFactoryDto;
 use WebApp\HTML\DataObject\Builder\ConfirmDialogBuilder;
@@ -145,7 +146,7 @@ class ControleurUtilisateurs extends Controleur
             );
         }
         catch (\Throwable $e) {
-            Session::getInstance()->flash_warning($e->getMessage());
+            Session::getInstance()->flash_warning("Utilisateur $id inconnu");
             $this->fallBack($fallBack);
         }
     }
@@ -206,17 +207,31 @@ class ControleurUtilisateurs extends Controleur
     public function afficherFormulaireDeCreation(){
         $oldData = Session::getInstance()->popOrNull('oldData') ?? new UserCreateDtoForm();
         $errors = Session::getInstance()->popOrNull("errors") ?? [];
-        $roles = Role::cases();
         $parcoursList = $this->parcoursService->getParcours();
         $departementsList = $this->departementService->getAllDepartements();
 
-        $this->afficherVue("utilisateur/creer.php", [
+        $parcoursChoices = [];
+        foreach ($parcoursList as $parcours) {
+            $parcoursChoices[$parcours->nomParcours] = $parcours->description;
+        }
+
+        $deptChoices = [];
+        foreach ($departementsList as $dept) {
+            $deptChoices[$dept->nomDepartement] = $dept->description;
+        }
+
+        $formOptions = new FormOptions()
+            ->set('role', Role::forSelect())
+            ->set('parcours', $parcoursChoices)
+            ->set('departement', $deptChoices);
+
+        $this->afficherVue('utilisateur/creer.php', [
             'titre' => "Création d'un nouvel utilisateur",
             'oldData' => $oldData,
-            'roles' => $roles,
             'parcoursList' => $parcoursList,
             'departementsList' => $departementsList,
-            'errors' => $errors
+            'formOptions' => $formOptions,
+            'errors' => $errors,
         ]);
     }
 

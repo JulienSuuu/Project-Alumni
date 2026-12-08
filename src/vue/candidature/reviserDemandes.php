@@ -205,7 +205,7 @@ $erreurModale = Session::getInstance()->popOrNull("erreur_modale_candidature");
         <?= $view->render("composants/criteria_bar", ['criteriaBarConfig' => $criteriaBarConfig]) ?>
     </div
     <div class="column" style="min-width: 0; flex: 1;">
-        <div class="surface-card" style="width: 100%; max-width: 100%;">
+        <div class="surface-card" style="width: 100%; max-width: 100%; margin-top: 2vh">
             <?= $view->render("composants/list_header", ['titreListe' => 'Candidatures enregistrées']) ?>
             <div class="table-container mb-0">
                 <table class="table is-fullwidth is-hoverable mb-0">

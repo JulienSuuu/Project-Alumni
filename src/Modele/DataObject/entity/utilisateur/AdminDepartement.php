@@ -56,13 +56,13 @@ class AdminDepartement extends Utilisateur implements AdminDepartementAwareInter
     }
 
     /**
-     * @param array $details
+     * @param ModificationDepartement $form
      * @return Utilisateur
      */
-    public function updateDetails(array $details): Utilisateur
+    public function updateDetails(PersonForm $form): Utilisateur
     {
-        parent::updateDetails($details);
-        $this->nomDepartement = $details["nomdepartement"] ?? $this->nomDepartement;
+        parent::updateDetails($form);
+        $this->nomDepartement = $form->departement ?? $this->nomDepartement;
 
         return $this;
     }

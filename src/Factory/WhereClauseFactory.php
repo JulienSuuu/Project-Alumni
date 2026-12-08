@@ -16,6 +16,7 @@ use WebApp\Services\utilisateur\UtilisateurService;
 #[Factory]
 class WhereClauseFactory
 {
+
     /**
      * @param AbstractSqlClauseFactory[] $factories
      */
@@ -50,8 +51,6 @@ class WhereClauseFactory
     }
 
     /**
-     * @param array<string, mixed> $whereClause
-     * @return array<string, mixed>
      * @throws DataNotFoundException
      * @throws ForbiddenException
      */

@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur;
 
+use WebApp\HTML\Form\Constraints\PersonName;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\base\SessionUser;
@@ -9,6 +10,8 @@ use WebApp\Modele\DataObject\entity\utilisateur\base\UserInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
+use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
 use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 
 abstract class Utilisateur implements Entity, SessionUser, UserInterface
@@ -227,12 +230,10 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         );
     }
 
-    public function updateDetails(array $details) : self{
-        $this->setNom(trim($details["nom"] ?? $this->nom));
-        $this->setPrenom(trim($details["prenom"] ?? $this->prenom));
-        $this->setEmail(trim($details["email"] ?? $this->email));
-        $this->setNumeroTelephone(trim($details["numTel"]) ?? $this->numeroTelephone);
-        $this->setPhotoprofil($details["photoProfil"] ?? $this->photoprofil);
+    public function updateDetails(PersonForm $form) : self{
+        $this->setNom(trim($form->nom ?? $this->nom));
+        $this->setPrenom(trim($form->prenom ?? $this->prenom));
+        $this->setNumeroTelephone(trim($form->numTel) ?? $this->numeroTelephone);
 
         return $this;
     }

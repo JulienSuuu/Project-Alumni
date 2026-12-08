@@ -10,6 +10,8 @@ use WebApp\Modele\DataObject\entity\utilisateur\base\AlumniAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
+use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 
 class Alumni extends Utilisateur implements AlumniAwareInterface, DepartementAwareInterface
@@ -61,29 +63,40 @@ class Alumni extends Utilisateur implements AlumniAwareInterface, DepartementAwa
             'lienLinkedin' => $this->lienLinkedin,
             'emailSecondaire' => $this->emailSecondaire,
             'Date de naissance' => $this->dateNaissance?->format('d/m/Y'),
-            'Mentorat' => $this->dispoMentorat,
-            'Témoignage' => $this->dispoTemoignage,
-            'Participation à des jurys' => $this->dispoJury,
-            'Recrutement de stagiaires' => $this->dispoRecrutement,
+            'disponibilites' => [
+                'mentorat' => $this->dispoMentorat,
+                'temoignage' => $this->dispoTemoignage,
+                'jury' => $this->dispoJury,
+                'recrutement' => $this->dispoRecrutement,
+            ]
         ];
     }
-
     /**
+     * @param ModificationAlumni $form
      * @throws DateMalformedStringException
      */
-    public function updateDetails(array $details) : self
+    public function updateDetails(PersonForm $form): self
     {
-        parent::updateDetails($details);
-        $this->setNumEtudiant($details["numEtudiant"] ?? $this->numEtudiant);
-        $this->setLienLinkedin($details["lienLinkedin"] ?? $this->lienLinkedin);
-        $this->setStatutActuel($details["statutPro"] ?? $this->statutActuel);
-        $this->setDispoMentorat(isset($details["disponibilites"]["mentorat"]));     // true si la case est cochée (elle apparait)
-        $this->setDispoTemoignage(isset($details["disponibilites"]["temoignage"])); // false si la case est décochée (elle n'apparait pas)
-        $this->setDispoJury(isset($details["disponibilites"]["jury"]));
-        $this->setDispoRecrutement(isset($details["disponibilites"]["recrutement"]));
-        $this->setDateNaissance(isset($details["dateNaissance"]) ? new DateTime($details["dateNaissance"]) : $this->dateNaissance);
-        $this->setNomUsage($details["nomUsage"] ?? $this->nomUsage);
-        $this->setEmailSecondaire($details["emailSecondaire"] ?? $this->emailSecondaire);
+        parent::updateDetails($form);
+
+        $this->setNumEtudiant($form->numEtudiant ?? $this->numEtudiant);
+        $this->setLienLinkedin($form->lienLinkedin ?? $this->lienLinkedin);
+        $this->setStatutActuel($form->statutPro ?? $this->statutActuel);
+        $this->setNomUsage($form->nomUsage ?? $this->nomUsage);
+        $this->setEmailSecondaire($form->emailSecondaire ?? $this->emailSecondaire);
+
+        if (!empty($form->dateNaissance)) {
+            $this->setDateNaissance(new DateTime($form->dateNaissance));
+        }
+
+        $dispos = is_array($form->disponibilites)
+            ? array_map('strval', $form->disponibilites)
+            : [];
+
+        $this->setDispoMentorat(in_array('mentorat', $dispos, true));
+        $this->setDispoTemoignage(in_array('temoignage', $dispos, true));
+        $this->setDispoJury(in_array('jury', $dispos, true));
+        $this->setDispoRecrutement(in_array('recrutement', $dispos, true));
 
         return $this;
     }
