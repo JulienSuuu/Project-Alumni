@@ -34,7 +34,7 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
 
     private bool $est_verifie;
 
-    private bool $toArchive;
+    private ?bool $toArchive = null;
 
     private AArchiverInjectorInterface $toArchiveInjector;
 
@@ -75,7 +75,6 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
         $this->photoprofil = $builder->getPhotoprofil();
         $this->nonce= $builder->getNonce();
         $this->est_verifie = $builder->isEstVerifie();
-        $this->toArchive=$builder->getToArchive();
         $this->toArchiveInjector=$builder->getToArchiveInjector();
 	}
 
@@ -184,6 +183,7 @@ abstract class Utilisateur implements Entity, SessionUser, UserInterface
     }
 
     public function getToArchive(): bool{
+        if(is_null($this->toArchive)) $this->toArchive = $this->toArchiveInjector->hasBeenAskedToArchive($this->id);
         return $this->toArchive;
     }
 

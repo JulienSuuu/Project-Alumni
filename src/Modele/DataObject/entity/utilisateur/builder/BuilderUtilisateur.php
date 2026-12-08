@@ -26,7 +26,6 @@ abstract class BuilderUtilisateur implements BuilderInterface
     private ?string $photoprofil = null;
     private ?string $nonce  = null;
     private bool $est_verifie = false;
-    private bool $toArchive = false;
     private ?AArchiverInjectorInterface $toArchiveInjector = null;
 
     public function getId(): string
@@ -85,12 +84,6 @@ abstract class BuilderUtilisateur implements BuilderInterface
     {
         return $this->est_verifie;
     }
-
-    public function getToArchive(): bool
-    {
-        return $this->toArchive;
-    }
-
 
 
     private Role $role;
@@ -166,15 +159,6 @@ abstract class BuilderUtilisateur implements BuilderInterface
     public function setEstVerifie(bool $est_verifie): BuilderUtilisateur
     {
         $this->est_verifie = $est_verifie;return $this->self();
-    }
-
-    /**
-     * @param bool $toArchive
-     * @return B
-     */
-    public function setToArchive(bool $toArchive): BuilderUtilisateur
-    {
-        $this->toArchive = $toArchive;return $this->self();
     }
 
 
