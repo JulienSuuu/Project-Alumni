@@ -109,12 +109,12 @@ class ControleurEvenement extends Controleur
         //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
         //dateDebut est obligatoirement supérieure à la date actuelle
         //Il faut vérifier que dateFin>dateDebut
-		$type = TypeEvenement::from($_POST["type"]);
-		$dateDebut = new DateTime($_POST["dateDebut"]);
-		$dateFin = new DateTime($_POST["dateFin"]);
-		if($dateFin >= $dateDebut) {
-
-		}
+//		$type = TypeEvenement::from($_POST["type"]);
+//		$dateDebut = new DateTime($_POST["dateDebut"]);
+//		$dateFin = new DateTime($_POST["dateFin"]);
+//		if($dateFin >= $dateDebut) {
+//
+//		}
 
     }
 
