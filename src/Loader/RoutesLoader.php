@@ -2,7 +2,6 @@
 
 namespace WebApp\Loader;
 
-use PSpell\Config;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionMethod;

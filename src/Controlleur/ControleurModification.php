@@ -123,7 +123,7 @@ class ControleurModification extends Controleur
             }
 
             $this->validator->validateWithException($form);
-            $user->updateDetails($_POST);
+            $user->updateDetails($form);
             $this->service->updateUtilisateur($user);
 
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');

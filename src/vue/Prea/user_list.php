@@ -14,6 +14,7 @@ use WebApp\Services\UrlService;
  * @var UtilisateurData[] $utilisateurs
  * @var View $view
  * @var int $totalUtilisateurs
+ * @var array $whereCriteria
  */
 
 $pagination = PaginationConfig::fromRequest(

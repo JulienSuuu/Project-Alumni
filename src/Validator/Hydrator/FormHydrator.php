@@ -1,18 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WebApp\Validator\Hydrator;
 
 use ReflectionClass;
-use WebApp\Attributes\component\Hydrator;
+use WebApp\Modele\DataObject\Form\base\AbstractFormDto;
 
 /**
- * Hydrate par réflection des données de formulaire en un objet typé
+ * Hydrate par réflexion des données de formulaire en un objet typé
+ * et synchronise les FormField associés.
  */
-class FormHydrator
+final class FormHydrator
 {
     /**
-     * @template T of object
+     * @template T of AbstractFormDto
      * @param class-string<T> $dtoClass
+     * @param array<string, mixed> $data
      * @return T
      */
     public function hydrate(string $dtoClass, array $data): object
@@ -39,9 +43,26 @@ class FormHydrator
                 }
             }
 
+            $dto->syncValuesFromProperties();
+
             return $dto;
-        }catch (\Exception $e){
-            return new $dtoClass();
+        } catch (\Throwable) {
+            return $this->createFallbackInstance($dtoClass);
         }
+    }
+
+    /**
+     * @template T of AbstractFormDto
+     * @param class-string<T> $dtoClass
+     * @return T
+     */
+    private function createFallbackInstance(string $dtoClass): object
+    {
+        $reflection = new ReflectionClass($dtoClass);
+        $dto = $reflection->newInstance();
+
+        $dto->syncValuesFromProperties();
+
+        return $dto;
     }
 }

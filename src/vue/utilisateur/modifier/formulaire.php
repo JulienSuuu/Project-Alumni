@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
+use WebApp\HTML\Form\FormOptions;
+use WebApp\HTML\Form\FormRenderer;
 use WebApp\HTML\UiHelper as Ui;
 use WebApp\HTML\View;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
-use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
-use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartement;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
 use WebApp\Services\UrlService;
 
@@ -13,69 +15,47 @@ use WebApp\Services\UrlService;
  * @var View $view
  * @var Utilisateur $user
  * @var PersonForm $form
- * @var array $erreurs
+ * @var FormOptions|null $formOptions
+ * @var array<string, mixed> $erreurs
  * @var ?Closure $extra
  */
 
 $erreurs ??= [];
-$nomPattern = '^[A-Za-zÀ-ÖØ-öø-ÿ]+([\s\'\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$';
-$nomTitle = "Lettres, espaces, apostrophes et tirets simples uniquement (ex: Dupont, De Smet, D'Onofrio)";
+$formOptions ??= new FormOptions();
+$renderer = new FormRenderer();
+
 $returnTarget = Session::getInstance()->getOrNullReturn('updateReturnTarget');
-
-$identiteHtml = '<div class="columns is-multiline">'
-        . '<div class="column is-half">'
-        . Ui::formInput(
-                name: 'nom',
-                label: 'Nom',
-                type: 'text',
-                value: $form->nom ?? '',
-                error: $erreurs['nom'] ?? null,
-                placeholder: 'Votre nom',
-                pattern: $nomPattern,
-                title: $nomTitle,
-                required: false,
-                maxLength: 50
-        )
-        . '</div>'
-        . '<div class="column is-half">'
-        . Ui::formInput(
-                name: 'prenom',
-                label: 'Prénom',
-                value: $form->prenom ?? '',
-                error: $erreurs['prenom'] ?? null,
-                placeholder: 'Votre prénom',
-                pattern: $nomPattern,
-                title: $nomTitle,
-                required: false,
-                maxLength: 50
-        )
-        . '</div>'
-        . '<div class="column is-half">'
-        . Ui::formInput(
-                name: 'numTel',
-                label: 'Numéro de téléphone',
-                type: 'tel',
-                value: $form->numTel ?? '',
-                error: $erreurs['numTel'] ?? null,
-                placeholder: '0765432109',
-                faIcon: 'fas fa-phone',
-                required: false,
-                maxLength: 20
-        )
-        . '</div>'
-        . '</div>';
-
-$initiales = strtoupper(
-        mb_substr($user->getPrenom() ?? '', 0, 1) . mb_substr($user->getNom() ?? '', 0, 1)
-);
+$view->addStyle("field.css");
+ob_start();
+?>
+<div class="columns is-multiline">
+    <div class="column is-half">
+        <?= $renderer->renderField($form, 'nom', $formOptions, [
+                'placeholder' => 'Votre nom',
+        ]) ?>
+    </div>
+    <div class="column is-half">
+        <?= $renderer->renderField($form, 'prenom', $formOptions, [
+                'placeholder' => 'Votre prénom',
+        ]) ?>
+    </div>
+    <div class="column is-half">
+        <?= $renderer->renderField($form, 'numTel', $formOptions, [
+                'placeholder' => '0765432109',
+                '_icon' => 'fas fa-phone',
+        ]) ?>
+    </div>
+</div>
+<?php
+$identiteHtml = (string) ob_get_clean();
 ?>
 <div class="container is-max-desktop py-4">
-    <?php require __DIR__."/../../flash.php"?>
+    <?php require __DIR__ . '/../../flash.php' ?>
 
     <div class="card shadow-sm" style="border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden;">
         <div class="card-content p-6">
             <?php if (!empty($erreurs['global'])): ?>
-                <?= Ui::notification(Ui::e($erreurs['global']), 'is-danger', 'fas fa-exclamation-circle') ?>
+                <?= Ui::notification(Ui::e((string) $erreurs['global']), 'is-danger', 'fas fa-exclamation-circle') ?>
             <?php endif; ?>
 
             <form action="<?= UrlService::generateUrl('hub', 'utilisateur/profil/modifier') ?>" method="POST">
@@ -98,7 +78,7 @@ $initiales = strtoupper(
                             <div class="tags are-small mb-3">
                                 <?= Ui::tag('Modification', icon: 'fas fa-user-edit') ?>
                                 <?php if ($user->getRole() !== null): ?>
-                                    <?= Ui::tag($user->getRole()->name, color: 'is-link', icon:  'fas fa-id-badge') ?>
+                                    <?= Ui::tag($user->getRole()->name, color: 'is-link', icon: 'fas fa-id-badge') ?>
                                 <?php endif; ?>
                             </div>
 
@@ -126,15 +106,10 @@ $initiales = strtoupper(
 
                 <?= Ui::box('Informations générales', 'fas fa-id-card', 'has-text-info', $identiteHtml) ?>
 
-
-
-
                 <?php if (isset($extra)): ?>
-                    <?=$extra($form)?>
+                    <?= $extra($form) ?>
                 <?php endif; ?>
-
             </form>
-
         </div>
     </div>
 </div>
