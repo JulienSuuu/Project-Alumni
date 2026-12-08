@@ -3,11 +3,13 @@
 namespace WebApp\Controlleur;
 
 use WebApp\Attributes\component\Controler;
+use WebApp\Attributes\routeur\AdminOnly;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
+use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\EtatEvenement;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\enum\TypeEvenement;
@@ -18,8 +20,11 @@ use WebApp\Services\DepartementService;
 #[RequireActif]
 class ControleurEvenement extends Controleur
 {
+
+
     public function __construct(
-        private DepartementService $departementService
+        private DepartementService $departementService,
+        private EvenementService $evenementService,
     ) {}
 
     protected function getLayout(): string
@@ -188,15 +193,31 @@ class ControleurEvenement extends Controleur
         ];
     }
 
-    #[PostMapping("/evenements/supprimer")]
-    public function refuserDemande(): void
+    #[PostMapping("/evenements/archiver")]
+    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    public function archiverEvenement(): void
     {
         try {
             $this->evenementService->gererDemande($_POST['id'], EtatEvenement::ARCHIVER);
-            Session::getInstance()->flash_info("L'événement à été archivé");
+            Session::getInstance()->flash_info("L'événement a été archivé");
         } catch (\Throwable $e) {
             Session::getInstance()->set("erreur_modale_evenement", $e->getMessage());
         }
         $this->redirect("hub", "evenements");
     }
+
+
+    #[PostMapping("/evenements/supprimer")]
+    #[AdminOnly]
+    public function supprimerEvenement(): void
+    {
+    try {
+        $this->evenementService->deleteById($_POST['id']);
+        Session::getInstance()->flash_info("L'événement a été supprimé");
+    } catch (\Throwable $e) {
+        Session::getInstance()->set("erreur_modale_evenement", $e->getMessage());
+    }
+    $this->redirect("hub", "evenements");
+    }
+
 }
