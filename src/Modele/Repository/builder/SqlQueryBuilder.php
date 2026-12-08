@@ -3,6 +3,16 @@
 namespace WebApp\Modele\Repository\builder;
 
 use WebApp\Modele\Repository\config\TableQueryConfigInterface;
+use WebApp\Modele\Repository\Filtering\Any;
+use WebApp\Modele\Repository\Filtering\Between;
+use WebApp\Modele\Repository\Filtering\Equals;
+use WebApp\Modele\Repository\Filtering\FilterColumn;
+use WebApp\Modele\Repository\Filtering\Inf;
+use WebApp\Modele\Repository\Filtering\Inferior;
+use WebApp\Modele\Repository\Filtering\NotBetween;
+use WebApp\Modele\Repository\Filtering\NotEquals;
+use WebApp\Modele\Repository\Filtering\Sup;
+use WebApp\Modele\Repository\Filtering\Superior;
 
 /**
  * @template B of SqlQueryBuilder
@@ -22,6 +32,17 @@ class SqlQueryBuilder implements SqlQueryInterface
     private array $orderByParts = [];
 
     private int $paramCounter = 0;
+
+    /** @var list<class-string<FilterColumn>> */
+    private array $registeredFilterClasses = [
+        Equals::class,
+        NotEquals::class,
+        Inferior::class,
+        Superior::class,
+        Between::class,
+        NotBetween::class,
+        Any::class,
+    ];
 
     public function from(string $table): self
     {
@@ -68,32 +89,44 @@ class SqlQueryBuilder implements SqlQueryInterface
 
     /**
      * @param array<string, array<string, mixed>> $criteria
-     * @param array<string, string> $allowedColumns [clé_filtre => colonne_sql]
+     * @param array<string, string>|array<string, array{column: string, filters?: list<class-string<FilterColumn>>}> $allowedFilters
      */
-    public function applyCriteriaWhere(array $criteria, array $allowedColumns): self
+    public function applyCriteriaWhere(array $criteria, array $allowedFilters): self
     {
         foreach ($criteria as $operator => $items) {
-            if (!is_array($items)) {
+            if (!is_string($operator) || !is_array($items)) {
                 continue;
             }
 
             foreach ($items as $key => $value) {
-                if (!isset($allowedColumns[$key])) {
+                if (!is_string($key) || !isset($allowedFilters[$key])) {
                     continue;
                 }
 
-                $column = $allowedColumns[$key];
+                $entry = $allowedFilters[$key];
+                $column = is_array($entry) ? ($entry['column'] ?? null) : $entry;
+                if (!is_string($column) || $column === '') {
+                    continue;
+                }
 
-                match ($operator) {
-                    'equals' => $this->applyMultiScalar($column, $value, $key, '=', 'OR'),
-                    'not_equals' => $this->applyMultiScalar($column, $value, $key, '!=', 'AND'),
-                    'inf' => $this->applyMultiScalar($column, $value, $key, '<', 'OR'),
-                    'sup' => $this->applyMultiScalar($column, $value, $key, '>', 'OR'),
-                    'between' => $this->applyMultiBetween($column, $value, $key, false, 'OR'),
-                    'not_between' => $this->applyMultiBetween($column, $value, $key, true, 'AND'),
-                    'any' => $this->applyMultiAny($column, $value, $key),
-                    default => null,
-                };
+                $candidateClasses = (is_array($entry) && isset($entry['filters']))
+                    ? $entry['filters']
+                    : $this->registeredFilterClasses;
+
+                $filter = $this->resolveFilterInstance($operator, $key, $value, $candidateClasses);
+                if ($filter === null) {
+                    continue;
+                }
+
+                [$sql, $params] = $filter->toSql(
+                    $column,
+                    fn(string $name): string => $this->normalizeParamName($name)
+                );
+
+                if ($sql !== '') {
+                    $this->whereParts[] = $sql;
+                    $this->params = array_merge($this->params, $params);
+                }
             }
         }
 
@@ -101,138 +134,25 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param mixed $value Scalaire ou liste de scalaires
+     * @param list<class-string<FilterColumn>> $candidateClasses
      */
-    private function applyMultiScalar(
-        string $column,
+    private function resolveFilterInstance(
+        string $operator,
+        string $key,
         mixed $value,
-        string $key,
-        string $sqlOp,
-        string $booleanJoin
-    ): void {
-        $values = is_array($value) ? $value : [$value];
-        $parts = [];
-
-        foreach ($values as $item) {
-            if ($item === null || $item === '' || is_array($item)) {
-                continue;
+        array $candidateClasses
+    ): ?FilterColumn {
+        foreach ($candidateClasses as $filterClass) {
+            if ($filterClass::supports($operator)) {
+                return $filterClass::on($key, $value);
             }
-            $param = $this->normalizeParamName($key);
-            $parts[] = "{$column} {$sqlOp} {$param}";
-            $this->params[$param] = $item;
         }
 
-        if ($parts === []) {
-            return;
-        }
-
-        $this->whereParts[] = count($parts) === 1
-            ? $parts[0]
-            : '(' . implode(" {$booleanJoin} ", $parts) . ')';
+        return null;
     }
 
     /**
-     * Génère (:p1 = ANY(colonne) OR :p2 = ANY(colonne)) à partir d'un scalaire ou d'un tableau.
-     */
-    private function applyMultiAny(
-        string $column,
-        mixed $value,
-        string $key,
-        string $booleanJoin = 'OR'
-    ): void {
-        $values = is_array($value) ? $value : [$value];
-        $parts = [];
-
-        foreach ($values as $item) {
-            if ($item === null || $item === '' || is_array($item)) {
-                continue;
-            }
-            $param = $this->normalizeParamName($key);
-            $parts[] = "{$param} = ANY({$column})";
-            $this->params[$param] = $item;
-        }
-
-        if ($parts === []) {
-            return;
-        }
-
-        $this->whereParts[] = count($parts) === 1
-            ? $parts[0]
-            : '(' . implode(" {$booleanJoin} ", $parts) . ')';
-    }
-
-    /**
-     * @param mixed $rangeOrList Une plage ['min' => ..., 'max' => ...] ou une liste de plages
-     */
-    private function applyMultiBetween(
-        string $column,
-        mixed $rangeOrList,
-        string $key,
-        bool $negated,
-        string $booleanJoin
-    ): void {
-        if (!is_array($rangeOrList)) {
-            return;
-        }
-
-        if (isset($rangeOrList['min']) || isset($rangeOrList['max'])) {
-            $mins = is_array($rangeOrList['min'] ?? null)
-                ? array_values($rangeOrList['min'])
-                : [$rangeOrList['min'] ?? null];
-            $maxs = is_array($rangeOrList['max'] ?? null)
-                ? array_values($rangeOrList['max'])
-                : [$rangeOrList['max'] ?? null];
-
-            $count = max(count($mins), count($maxs));
-            $ranges = [];
-            for ($i = 0; $i < $count; $i++) {
-                $ranges[] = [
-                    'min' => $mins[$i] ?? null,
-                    'max' => $maxs[$i] ?? null,
-                ];
-            }
-        } elseif (array_is_list($rangeOrList) && isset($rangeOrList[0]) && is_array($rangeOrList[0])) {
-            $ranges = $rangeOrList;
-        } else {
-            $ranges = [$rangeOrList];
-        }
-
-        $parts = [];
-        $sqlBetween = $negated ? 'NOT BETWEEN' : 'BETWEEN';
-
-        foreach ($ranges as $range) {
-            if (!is_array($range)) {
-                continue;
-            }
-
-            $rawMin = $range['min'] ?? ($range[0] ?? null);
-            $rawMax = $range['max'] ?? ($range[1] ?? null);
-
-            $min = is_scalar($rawMin) ? trim((string) $rawMin) : '';
-            $max = is_scalar($rawMax) ? trim((string) $rawMax) : '';
-
-            if ($min === '' || $max === '') {
-                continue;
-            }
-
-            $pMin = $this->normalizeParamName($key . '_min');
-            $pMax = $this->normalizeParamName($key . '_max');
-            $parts[] = "{$column} {$sqlBetween} {$pMin} AND {$pMax}";
-            $this->params[$pMin] = $min;
-            $this->params[$pMax] = $max;
-        }
-
-        if ($parts === []) {
-            return;
-        }
-
-        $this->whereParts[] = count($parts) === 1
-            ? $parts[0]
-            : '(' . implode(" {$booleanJoin} ", $parts) . ')';
-    }
-
-    /**
-     * @param array<string, string> $allowedColumns [clé_filtre => colonne_sql]
+     * @param array<string, list<string, FilterColumn[]>> $allowedColumns [clé_filtre => colonne_sql]
      * @param array<string, mixed> $filters
      */
     public function applyExactFilters(array $filters, array $allowedColumns): self
@@ -241,7 +161,7 @@ class SqlQueryBuilder implements SqlQueryInterface
             if (!isset($allowedColumns[$key])) {
                 continue;
             }
-            $this->whereEquals($allowedColumns[$key], $value, $key);
+            $this->whereEquals($allowedColumns[$key]['column'], $value, $key);
         }
 
         return $this->self();
@@ -350,10 +270,10 @@ class SqlQueryBuilder implements SqlQueryInterface
             isset($filters['recherche']) ? (string) $filters['recherche'] : null
         );
 
-        $this->applyExactFilters($filters, $config->getAllowedFilters());
+        $this->applyExactFilters($filters, $config->getFilterDefinitions());
 
         if ($whereCriteria !== []) {
-            $this->applyCriteriaWhere($whereCriteria, $config->getAllowedFilters());
+            $this->applyCriteriaWhere($whereCriteria, $config->getFilterDefinitions());
         }
 
         if ($orderByList !== []) {

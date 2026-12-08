@@ -48,7 +48,7 @@ class ControleurRevision extends Controleur
         try {
             $clauses = array_merge([
                 "recherche" => $recherche,
-            ], $this->candidatureFactory->getClauseCandidatureForUser(Session::getInstance()->getOrNullFromUser('id') ?? ''));
+            ], $this->candidatureFactory->getClauseCandidatureForUser(Session::getInstance()->getOrNullFromUser('id') ?? '', $where));
 
             $totalCandidatures = $this->candidatureRepository->getTotals($where, $clauses);
             $totalPages = max(1, (int)ceil($totalCandidatures / $parPage));

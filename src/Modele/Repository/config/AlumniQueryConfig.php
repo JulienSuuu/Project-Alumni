@@ -2,6 +2,11 @@
 
 namespace WebApp\Modele\Repository\config;
 
+use WebApp\Modele\Repository\Filtering\Any;
+use WebApp\Modele\Repository\Filtering\Equals;
+use WebApp\Modele\Repository\Filtering\FilterColumn;
+use WebApp\Modele\Repository\Filtering\NotEquals;
+
 readonly class AlumniQueryConfig implements TableQueryConfigInterface
 {
     public function __construct(private UserQueryConfig $config = new UserQueryConfig())
@@ -27,18 +32,36 @@ readonly class AlumniQueryConfig implements TableQueryConfigInterface
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, array{column: string, filters: list<class-string<FilterColumn>>}>
      */
-    public function getAllowedFilters(): array
+    public function getFilterDefinitions(): array
     {
         return [
-            ...$this->config->getAllowedFilters(),
-            'departements' => 'departements',
-            'parcours' => 'parcours',
-            'annees_obtention' => 'annees_obtention',
-            'departements_liste' => 'departements_liste',
-            'parcours_liste' => 'parcours_liste',
-            'annees_obtention_liste' => 'annees_obtention_liste',
+            ...$this->config->getFilterDefinitions(),
+            'departements' => [
+                'column' => 'departements',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'parcours' => [
+                'column' => 'parcours',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'annees_obtention' => [
+                'column' => 'annees_obtention',
+                'filters' => [Equals::class, NotEquals::class],
+            ],
+            'departements_liste' => [
+                'column' => 'departements_liste',
+                'filters' => [Any::class],
+            ],
+            'parcours_liste' => [
+                'column' => 'parcours_liste',
+                'filters' => [Any::class],
+            ],
+            'annees_obtention_liste' => [
+                'column' => 'annees_obtention_liste',
+                'filters' => [Any::class],
+            ],
         ];
     }
 

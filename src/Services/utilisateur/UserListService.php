@@ -60,7 +60,7 @@ readonly class UserListService
         if ($currentUserId !== null && $currentUserId !== '') {
             $effectiveWhereCriteria['not_equals']['id'] = [$currentUserId];
 
-            $userClause = $this->whereClauseFactory->getClauseUserListForUser($currentUserId);
+            $userClause = $this->whereClauseFactory->getClauseUserListForUser($currentUserId, $whereCriteria);
             foreach ($userClause as $operator => $items) {
                 if (!is_array($items)) {
                     continue;
