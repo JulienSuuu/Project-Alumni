@@ -51,16 +51,10 @@ $isNavActive = static function (string $controller, string $action) use ($curren
     <nav class="navbar navbar-charte px-4" role="navigation" aria-label="navigation principale">
         <div class="container is-fluid px-0" style="max-width: 100%;">
             <div class="navbar-brand">
-                <a class="navbar-item is-size-5 brand-title" href="<?= UrlService::generateUrl("hub", "index") ?>">
+                <div class="navbar-item is-size-5 brand-title">
                     <span class="icon mr-2 brand-icon"><i class="fas fa-graduation-cap"></i></span>
                     <span>Alumni IUT</span>
-                </a>
-                <button type="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarHubMenu">
-                    <span aria-hidden="true"></span>
-                    <span aria-hidden="true"></span>
-                    <span aria-hidden="true"></span>
-                    <span aria-hidden="true"></span>
-                </button>
+                </div>
             </div>
             <div id="navbarHubMenu" class="navbar-menu">
                 <div class="navbar-start">
@@ -82,6 +76,16 @@ $isNavActive = static function (string $controller, string $action) use ($curren
                     >
                         <span class="icon mr-1 has-text-primary"><i class="fas fa-calendar-alt"></i></span>
                         <span>Événements</span>
+                    </a>
+
+                    <?php $offresActive = $isNavActive('hub', 'offres'); ?>
+                    <a
+                            class="navbar-item<?= $offresActive ? ' is-nav-underlined' : '' ?>"
+                            href="<?= UrlService::generateUrl("hub", "offres") ?>"
+                            <?= $offresActive ? 'aria-current="page"' : '' ?>
+                    >
+                        <span class="icon mr-1 has-text-primary"><i class="fas fa-briefcase"></i></span>
+                        <span>Offres</span>
                     </a>
 
                     <?php if ($canReviewCandidatures): ?>
