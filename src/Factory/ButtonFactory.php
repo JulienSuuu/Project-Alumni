@@ -13,10 +13,10 @@ class ButtonFactory
     /**
      * @throws ForbiddenException
      */
-    function createReturnButtonForUserList(?Role $role) : ButtonReturn
+    function createReturnButtonForUserList(?Role $role, array $params) : ButtonReturn
     {
         return match ($role) {
-            Role::AdminSystem, Role::PREA, Role::Departement => new ButtonReturn("hub", 'utilisateurs', title: "Retour à la liste"),
+            Role::AdminSystem, Role::PREA, Role::Departement => new ButtonReturn("hub", 'utilisateurs', title: "Retour à la liste", params: $params),
             default => throw new ForbiddenException("Vous n'avez pas les droits d'accès")
         };
     }

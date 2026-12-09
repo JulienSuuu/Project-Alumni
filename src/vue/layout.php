@@ -3,7 +3,11 @@
  * @var string $cheminCorpsVue
  * @var string $contenuCorps
  * @var string|null $titre
+ * @var View $view
  */
+
+use WebApp\HTML\View;
+
 ?>
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
@@ -14,22 +18,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/charte.css">
-    <style>
-        .flash-fixed-container {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 600px;
-            padding: 0 15px;
-            pointer-events: none;
-            z-index: 1000;
-        }
-        .flash-fixed-container .notification {
-            pointer-events: auto;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/flash_popup.css">
+    <?php foreach ($view->getStyles() as $cssPath): ?>
+        <link rel="stylesheet" href="/css/<?= htmlspecialchars($cssPath, ENT_QUOTES, 'UTF-8') ?>">
+    <?php endforeach; ?>
+
 </head>
 <body>
 <main class="main-content section">

@@ -2,14 +2,19 @@
 
 namespace WebApp\Modele\DataObject\entity\utilisateur\extension;
 
+use WebApp\Attributes\Inject;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AArchiverRepository;
+use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 
 readonly class UtilisateurData
 {
-    public function __construct(private array $data)
+    private bool $toArchive;
+    public function __construct(private array $data,#[Inject(AArchiverRepository::class)]private AArchiverInjectorInterface $AArchiverInjector)
     {
-
+        $loadedToArchive = $this->AArchiverInjector->hasBeenAskedToArchive($this->getId());
+        $this->toArchive = $loadedToArchive;
     }
 
 
@@ -103,5 +108,10 @@ readonly class UtilisateurData
     public function canBeArchived(): bool
     {
         return $this->getEtat() !== EtatUtilisateur::ARCHIVE;
+    }
+
+    public function askedToBeArchived(): bool
+    {
+        return $this->toArchive;
     }
 }

@@ -11,6 +11,10 @@ use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
+use WebApp\HTML\Form\FormOptions;
+use WebApp\Exceptions\ValidationException;
+use WebApp\Factory\UserCreateFactoryDto;
+use WebApp\HTML\DataObject\Builder\ConfirmDialogBuilder;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
@@ -19,9 +23,11 @@ use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
 use WebApp\Services\DepartementService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\ProfileConsultationService;
+use WebApp\Services\UrlService;
 use WebApp\Services\UserCreationService;
 use WebApp\Services\utilisateur\UserListService;
 use WebApp\Services\utilisateur\UtilisateurService;
+use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Controler]
 #[AdminOnly]
@@ -37,9 +43,9 @@ class ControleurUtilisateurs extends Controleur
         private UserCreationService $userCreationService,
         private ParcoursService $parcoursService,
         private DepartementService $departementService,
-        private ProfileConsultationService $profilConsultationService,
+        private ProfileConsultationService $profilConsultationService)
 
-    ){
+    {
         $this->controleurErreur = new ControleurErreur('layout.php');
     }
 
@@ -201,17 +207,31 @@ class ControleurUtilisateurs extends Controleur
     public function afficherFormulaireDeCreation(){
         $oldData = Session::getInstance()->popOrNull('oldData') ?? new UserCreateDtoForm();
         $errors = Session::getInstance()->popOrNull("errors") ?? [];
-        $roles = Role::cases();
         $parcoursList = $this->parcoursService->getParcours();
         $departementsList = $this->departementService->getAllDepartements();
 
-        $this->afficherVue("utilisateur/creer.php", [
+        $parcoursChoices = [];
+        foreach ($parcoursList as $parcours) {
+            $parcoursChoices[$parcours->nomParcours] = $parcours->description;
+        }
+
+        $deptChoices = [];
+        foreach ($departementsList as $dept) {
+            $deptChoices[$dept->nomDepartement] = $dept->description;
+        }
+
+        $formOptions = new FormOptions()
+            ->set('role', Role::forSelect())
+            ->set('parcours', $parcoursChoices)
+            ->set('departement', $deptChoices);
+
+        $this->afficherVue('utilisateur/creer.php', [
             'titre' => "Création d'un nouvel utilisateur",
             'oldData' => $oldData,
-            'roles' => $roles,
             'parcoursList' => $parcoursList,
             'departementsList' => $departementsList,
-            'errors' => $errors
+            'formOptions' => $formOptions,
+            'errors' => $errors,
         ]);
     }
 

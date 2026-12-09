@@ -1,51 +1,87 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WebApp\Modele\DataObject\Form\UserCreation;
 
-use WebApp\Attributes\form\Email;
-use WebApp\Attributes\form\Length;
-use WebApp\Attributes\form\NotBlank;
-use WebApp\Attributes\form\PersonName;
+use WebApp\HTML\Form\Constraints\Email;
+use WebApp\HTML\Form\Constraints\Length;
+use WebApp\HTML\Form\Constraints\NotBlank;
+use WebApp\HTML\Form\Constraints\PersonName;
+use WebApp\HTML\Form\FormField;
+use WebApp\HTML\Form\InputType;
 use WebApp\Modele\DataObject\enum\Role;
-use WebApp\Modele\DataObject\Form\base\FormInterface;
+use WebApp\Modele\DataObject\Form\base\AbstractFormDto;
 use WebApp\Modele\DataObject\Form\base\UserFormInterface;
 
-class UserCreateDtoForm implements UserFormInterface
+class UserCreateDtoForm extends AbstractFormDto implements UserFormInterface
 {
-    #[NotBlank]
-    #[Length(max: 254, message: "Le nom doit faire au maximum 255 caractères")]
-    #[PersonName]
     public ?string $nom = null;
-
-    #[NotBlank]
-    #[Length(max: 254, message: "Le prénom doit faire au maximum 255 caractères")]
-    #[PersonName]
     public ?string $prenom = null;
-
-    #[NotBlank]
-    #[Length(max : 254, message: "Le prénom doit faire au maximum 255 caractères")]
-    #[Email]
-    public ?string $email=null;
-
-    #[NotBlank]
+    public ?string $email = null;
     public ?string $role = null;
 
-    public function getRole() : ?Role
+    protected function configureFields(): void
+    {
+        $this->addField(new FormField(
+            name: 'nom',
+            label: 'Nom',
+            type: InputType::Text,
+            constraints: [
+                new NotBlank(),
+                new Length(max: 254, message: 'Le nom doit faire au maximum 255 caractères'),
+                new PersonName(),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'prenom',
+            label: 'Prénom',
+            type: InputType::Text,
+            constraints: [
+                new NotBlank(),
+                new Length(max: 254, message: 'Le prénom doit faire au maximum 255 caractères'),
+                new PersonName(),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'email',
+            label: 'Adresse email',
+            type: InputType::Email,
+            constraints: [
+                new NotBlank(),
+                new Length(max: 254, message: 'Le prénom doit faire au maximum 255 caractères'),
+                new Email(),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'role',
+            label: 'Rôle',
+            type: InputType::Select,
+            constraints: [
+                new NotBlank(),
+            ],
+        ));
+    }
+
+    public function getRole(): ?Role
     {
         return is_null($this->role) ? null : Role::tryFrom($this->role);
     }
 
-    function getEmail(): ?string
+    public function getEmail(): ?string
     {
         return $this->email;
     }
 
-    function getNom(): ?string
+    public function getNom(): ?string
     {
         return $this->nom;
     }
 
-    function getPrenom(): ?string
+    public function getPrenom(): ?string
     {
         return $this->prenom;
     }

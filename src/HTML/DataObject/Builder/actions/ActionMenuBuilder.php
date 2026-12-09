@@ -21,12 +21,13 @@ abstract class ActionMenuBuilder
      * @param string $extraClasses
      * @return B
      */
-    public function addLink(string $label, string $icon, string $url, string $extraClasses = 'is-light'): self
+    public function addLink(string $label, string $icon, string $url, bool $askedToBeArchived, string $extraClasses = 'is-light'): self
     {
         $this->items[] = new ActionItemConfig(
             label: $label,
             icon: $icon,
             extraClasses: $extraClasses,
+            askedToBeArchive: $askedToBeArchived,
             url: $url,
             modalId: null
         );
@@ -46,6 +47,7 @@ abstract class ActionMenuBuilder
             label: $label,
             icon: $icon,
             extraClasses: $extraClasses,
+            askedToBeArchive: false,
             url: null,
             modalId: $modalId
         );

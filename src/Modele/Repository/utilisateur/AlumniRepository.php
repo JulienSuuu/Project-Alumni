@@ -2,12 +2,12 @@
 
 namespace WebApp\Modele\Repository\utilisateur;
 
-use Exception;
 use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\AArchiverRepository;
 use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use PDO;
@@ -20,9 +20,15 @@ class AlumniRepository extends UtilisateurRepository
 {
     /**
      * @param AlumniParcoursRepository $alumniParcoursRepository le repository à injecter à l'alumni pour le lazy loading
+     * @param AArchiverRepository $aArchiverRepository le aArchiver à injecter à l'alumni pour le lazy loading
      */
-    public function __construct(private AlumniParcoursRepository $alumniParcoursRepository)
+    public function __construct(private AlumniParcoursRepository $alumniParcoursRepository,private AArchiverRepository $aArchiverRepository)
     {}
+
+    public function toArchive(string $idUtilisateur):bool{
+        $toArchive = $this->aArchiverRepository->hasBeenAskedToArchive($idUtilisateur);
+        return $toArchive;
+    }
 
     /**
      * <p>Récupère les données ou null pour vérifier si un alumni existe déjà</p>
@@ -135,6 +141,7 @@ class AlumniRepository extends UtilisateurRepository
             ->setNomusage($data["nomusage"])
             ->setEmailSecondaire($data["emailsecondaire"])
             ->setAlumniParcoursInjector($this->alumniParcoursRepository)
+            ->setToArchiveInjector($this->aArchiverRepository)
             ->build();
     }
 

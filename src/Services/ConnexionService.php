@@ -10,7 +10,6 @@ use WebApp\Modele\DataObject\entity\utilisateur\extension\AuthDto;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\Repository\utilisateur\extension\AuthRepository;
-use WebApp\Modele\Repository\utilisateur\UtilisateurRepository;
 
 #[Service]
 class ConnexionService

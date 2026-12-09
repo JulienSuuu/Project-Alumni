@@ -8,6 +8,7 @@ use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationDepartement;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
+use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 
 class AdminDepartement extends Utilisateur implements AdminDepartementAwareInterface
@@ -55,13 +56,13 @@ class AdminDepartement extends Utilisateur implements AdminDepartementAwareInter
     }
 
     /**
-     * @param array $details
+     * @param ModificationDepartement $form
      * @return Utilisateur
      */
-    public function updateDetails(array $details): Utilisateur
+    public function updateDetails(PersonForm $form): Utilisateur
     {
-        parent::updateDetails($details);
-        $this->nomDepartement = $details["nomdepartement"] ?? $this->nomDepartement;
+        parent::updateDetails($form);
+        $this->nomDepartement = $form->departement ?? $this->nomDepartement;
 
         return $this;
     }
