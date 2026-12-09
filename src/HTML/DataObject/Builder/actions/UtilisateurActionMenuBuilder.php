@@ -6,7 +6,6 @@ use WebApp\HTML\DataObject\ActionMenuConfig;
 use WebApp\HTML\DataObject\Builder\ConfirmDialogBuilder;
 use WebApp\HTML\DataObject\ConfirmDialogConfig;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
-use WebApp\Modele\DataObject\enum\base\Access;
 use WebApp\Services\UrlService;
 
 /**
@@ -14,11 +13,11 @@ use WebApp\Services\UrlService;
  */
 class UtilisateurActionMenuBuilder extends ActionMenuBuilder
 {
-
     /**
      * @return UtilisateurActionMenuBuilder
      */
-    public static function create(): UtilisateurActionMenuBuilder {
+    public static function create(): UtilisateurActionMenuBuilder
+    {
         return new self();
     }
 
@@ -43,7 +42,7 @@ class UtilisateurActionMenuBuilder extends ActionMenuBuilder
             $builder->addLink(
                 label: 'Archiver',
                 icon: 'fas fa-archive',
-                url: UrlService::generateUrl('utilisateur', '', ['id' => $utilisateur->getId()]),
+                url: UrlService::generateUrl('administrateur', 'utilisateur/archiver', ['id' => $utilisateur->getId()]),
                 askedToBeArchived: $utilisateur->askedToBeArchived()
             );
         }

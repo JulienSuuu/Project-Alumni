@@ -18,7 +18,7 @@ use WebApp\Services\utilisateur\UtilisateurService;
 class ControleurAdministrateur extends Controleur
 {
     public function __construct(
-        private readonly AuthRepository               $authRepository,
+        private readonly AuthRepository $authRepository,
         private readonly UtilisateurService $utilisateurService,
     ) {}
 
@@ -32,32 +32,34 @@ class ControleurAdministrateur extends Controleur
     {
         $id = $_GET["id"] ?? '';
         $this->updateState($id, EtatUtilisateur::SUSPENDU);
-        $this->redirect("admin", "utilisateurs");
+        $this->redirect("hub", "utilisateurs");
     }
 
-    private function updateState(string $id, EtatUtilisateur $etat): void{
+    private function updateState(string $id, EtatUtilisateur $etat): void
+    {
         if (!empty($id)) {
             try {
                 $utilisateur = $this->utilisateurService->getUtilisateurById($id);
                 if ($utilisateur->getEtat() !== EtatUtilisateur::INVITE) {
                     $this->authRepository->updateState($id, $etat);
-                    Session::getInstance()->flash_success("le compte #$id a été $etat->value");
-                }else {
-                    Session::getInstance()->flash_warning("Le compte est en invité impossible de le modifier pour l'instant.");
+                    Session::getInstance()->flash_success("Le compte #$id a été $etat->value.");
+                } else {
+                    Session::getInstance()->flash_warning("Le compte est en invité, impossible de le modifier pour l'instant.");
                 }
-            }catch (DataNotFoundException $exception) {
+            } catch (DataNotFoundException $exception) {
                 Session::getInstance()->flash_error("Le compte #$id n'existe pas.");
             } catch (\Exception $exception) {
-                Session::getInstance()->flash_error("Erreur interne");
+                Session::getInstance()->flash_error("Erreur interne.");
             }
         }
     }
 
     #[GetMapping("/administrateur/utilisateur/archiver")]
-    public function archiver(): void {
+    public function archiver(): void
+    {
         $id = $_GET["id"] ?? '';
         $this->updateState($id, EtatUtilisateur::ARCHIVE);
-        $this->redirect("admin", "utilisateurs");
+        $this->redirect("hub", "utilisateurs");
     }
 
     #[GetMapping("/administrateur/utilisateur/reactiver")]
@@ -69,8 +71,9 @@ class ControleurAdministrateur extends Controleur
                 $this->authRepository->updateState($id, EtatUtilisateur::ACTIF);
                 Session::getInstance()->flash_success("Le compte #$id a été réactivé.");
             } catch (\Exception $exception) {
+                Session::getInstance()->flash_error("Erreur interne.");
             }
         }
-        $this->redirect("admin", "utilisateurs");
+        $this->redirect("hub", "utilisateurs");
     }
 }

@@ -144,7 +144,7 @@ $dateMin = date("Y-m-d\TH:i");
 
                 <div class="field mt-5 is-grouped is-grouped-right">
                     <div class="control">
-                        <a href="<?= UrlService::generateUrl("admin", "evenements") ?>" class="button is-light">Annuler</a>
+                        <a href="<?= UrlService::generateUrl("hub", "evenements") ?>" class="button is-light">Annuler</a>
                     </div>
                     <div class="control">
                         <button id="btnSubmit" type="submit" class="button btn-primary-custom has-text-weight-semibold">
