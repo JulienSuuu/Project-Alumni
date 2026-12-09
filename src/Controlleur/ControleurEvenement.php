@@ -22,7 +22,7 @@ class ControleurEvenement extends Controleur
 {
     public function __construct(
         private DepartementService $departementService,
-        private EvenementService $evenementService,
+//        private EvenementService $evenementService,
     ) {}
 
     protected function getLayout(): string
@@ -125,27 +125,6 @@ class ControleurEvenement extends Controleur
         ]);
     }
 
-    //#[PostMapping("/admin/evenements/supprimer")]
-   // #[AdminOnly]
-   // public function supprimerEvenement(): void
-    //{
-      //  $id = trim((string)($_POST['id'] ?? ''));
-        //if ($id === '') {
-          //  Session::getInstance()->flash_warning("Identifiant de publication d'événement invalide.");
- //           $this->redirect('hub', 'evenements');
-   //     }
-
-        // TODO : remplacer par l'appel au futur EvenementService::supprimer($id)
-     //   $idsSupprimes = Session::getInstance()->getOrNull('evenements_supprimes_demo') ?? [];
-     //   if (!in_array($id, $idsSupprimes, true)) {
-       //     $idsSupprimes[] = $id;
-      //      Session::getInstance()->set('evenements_supprimes_demo', $idsSupprimes);
-       // }
-
-     //   Session::getInstance()->flash_success("La publication d'événement a bien été supprimée de l'affichage public.");
-    //    $this->redirect('hub', 'evenements');
-  //  }
-
     #[GetMapping("/hub/evenements/formulaire")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function afficherFormulaireCreationEvenement(): void
@@ -160,7 +139,8 @@ class ControleurEvenement extends Controleur
 
     #[PostMapping("/hub/evenements/creation")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
-    public function creerEvenement(): void {
+    public function creerEvenement(): void
+    {
         //On récupère toutes les infos passées dans le $_POST
         //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
         //dateDebut est obligatoirement supérieure à la date actuelle
@@ -355,12 +335,38 @@ class ControleurEvenement extends Controleur
         ];
     }
 
+    //#[PostMapping("/admin/evenements/supprimer")]
+    // #[AdminOnly]
+    // public function archiverEvenement(): void
+    //{
+    //  $id = trim((string)($_POST['id'] ?? ''));
+    //if ($id === '') {
+    //  Session::getInstance()->flash_warning("Identifiant de publication d'événement invalide.");
+    //           $this->redirect('hub', 'evenements');
+    //     }
+
+    // TODO : remplacer par l'appel au futur EvenementService::supprimer($id)
+    //   $idsSupprimes = Session::getInstance()->getOrNull('evenements_supprimes_demo') ?? [];
+    //   if (!in_array($id, $idsSupprimes, true)) {
+    //     $idsSupprimes[] = $id;
+    //      Session::getInstance()->set('evenements_supprimes_demo', $idsSupprimes);
+    // }
+
+    //   Session::getInstance()->flash_success("La publication d'événement a bien été supprimée de l'affichage public.");
+    //    $this->redirect('hub', 'evenements');
+    //  }
+
     #[PostMapping("/evenements/archiver")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function archiverEvenement(): void
     {
         try {
-            $this->evenementService->gererDemande($_POST['id'], EtatEvenement::ARCHIVER);
+            $id = trim((string)($_POST['id'] ?? ''));
+            if ($id === '') {
+                Session::getInstance()->flash_warning("Identifiant de publication d'événement invalide.");
+                $this->redirect('hub', 'evenements');
+            }
+            $this->evenementService->gererDemande($id, EtatEvenement::ARCHIVER);
             Session::getInstance()->flash_info("L'événement a été archivé");
         } catch (\Throwable $e) {
             Session::getInstance()->set("erreur_modale_evenement", $e->getMessage());
