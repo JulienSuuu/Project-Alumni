@@ -9,10 +9,10 @@ use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 
 /**
- * @template-implements SqlClauseFactoryInterface<Alumni>
+ * @template-implements AbstractSqlClauseFactory<Alumni>
  */
 #[Factory]
-class AlumniClauseFactory implements SqlClauseFactoryInterface
+class AlumniClauseFactory extends AbstractSqlClauseFactory
 {
 
     public function supports(?Role $role): bool
@@ -20,19 +20,15 @@ class AlumniClauseFactory implements SqlClauseFactoryInterface
         return $role === Role::Alumni;
     }
 
-    /**
-     * @throws ForbiddenException
-     */
+
     public function getCandidatureClauseForUser(Utilisateur $user): array
     {
-        throw new ForbiddenException("Vous n'êtes pas autorisé à accèder à cette ressource");
+        return [];
     }
 
-    /**
-     * @throws ForbiddenException
-     */
+
     public function getUserListClauseForUser(Utilisateur $user): array
     {
-        throw new ForbiddenException("Vous n'êtes pas autorisé à cette ressource");
+        return [];
     }
 }

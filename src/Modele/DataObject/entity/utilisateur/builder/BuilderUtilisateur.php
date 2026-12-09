@@ -7,6 +7,8 @@ use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\EtatUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
+use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
 
 /**
  * @template U of Utilisateur
@@ -24,6 +26,7 @@ abstract class BuilderUtilisateur implements BuilderInterface
     private ?string $photoprofil = null;
     private ?string $nonce  = null;
     private bool $est_verifie = false;
+    private ?AArchiverInjectorInterface $toArchiveInjector = null;
 
     public function getId(): string
     {
@@ -83,7 +86,6 @@ abstract class BuilderUtilisateur implements BuilderInterface
     }
 
 
-
     private Role $role;
     private EtatUtilisateur $etatUtilisateur = EtatUtilisateur::ATTENTE;
 
@@ -122,7 +124,7 @@ abstract class BuilderUtilisateur implements BuilderInterface
      * @param string $motdepasse
      * @return B
      */
-    public function setMotdepasse(string $motdepasse): BuilderUtilisateur
+    public function sea_archiver_2tMotdepasse(string $motdepasse): BuilderUtilisateur
     {$this->motdepasse = $motdepasse;return $this->self();}
 
     /**
@@ -160,7 +162,6 @@ abstract class BuilderUtilisateur implements BuilderInterface
     }
 
 
-
     /**
      * @param Role|string $role
      * @return B
@@ -190,7 +191,6 @@ abstract class BuilderUtilisateur implements BuilderInterface
             ->setNom($data["nom"])
             ->setPrenom($data["prenom"])
             ->setEmail($data["email"])
-            ->setMotdepasse($data["motdepasse"])
             ->setRole($data["roleutilisateur"])
             ->setEtatUtilisateur($data["etatu"])
             ->setTelephone($data["numtelephone"])
@@ -210,4 +210,13 @@ abstract class BuilderUtilisateur implements BuilderInterface
      * @return B
      */
     abstract function self() : BuilderUtilisateur;
+
+    public function setToArchiveInjector(AArchiverInjectorInterface $injector): BuilderUtilisateur {
+        $this->toArchiveInjector = $injector;
+        return $this->self();
+    }
+
+    public function getToArchiveInjector(): ?AArchiverInjectorInterface {
+        return $this->toArchiveInjector;
+    }
 }

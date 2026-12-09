@@ -17,6 +17,8 @@ use WebApp\Factory\ViewFactory;
 use WebApp\Lib\Session;
 use WebApp\Manager\ProfilUpdateManager;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationPhotoForm;
+use WebApp\Modele\Repository\AArchiverRepository;
+use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Services\AvatarService;
 use WebApp\Services\utilisateur\UtilisateurService;
 use WebApp\Validator\FormValidator;
@@ -37,6 +39,7 @@ class ControleurModification extends Controleur
         private FormHydrator $hydrator,
         private AvatarService $avatarService,
         private ViewFactory $viewFactory,
+        private AArchiverRepository $archiverRepository,
     )
     {
         $this->controleurErreur = new ControleurErreur("layout.php");
@@ -120,7 +123,7 @@ class ControleurModification extends Controleur
             }
 
             $this->validator->validateWithException($form);
-            $user->updateDetails($_POST);
+            $user->updateDetails($form);
             $this->service->updateUtilisateur($user);
 
             Session::getInstance()->flash_success('Votre modification à bien été prise en compte !');
@@ -190,4 +193,32 @@ class ControleurModification extends Controleur
             $this->redirectToHomePage();
         }
     }
+
+    #[GetMapping("/hub/utilisateur/archivage")]
+    public function demandeDArchivageDUtilisateur(){
+        $id = $_GET["id"] ?? '';
+        $this->updateAArchiver($id,true);
+        $this->redirect('hub', 'utilisateurs/profil', ['id' => $id]);
+    }
+
+    #[GetMapping("/hub/utilisateur/desarchivage")]
+    public function demandeDeDesarchivageDUtilisateur(){
+        $id = $_GET["id"] ?? '';
+        $this->updateAArchiver($id,false);
+        $this->redirect('hub', 'utilisateurs/profil', ['id' => $id]);
+
+    }
+
+    private function updateAArchiver(string $id, bool $val): void{
+        if (!empty($id)) {
+            try {
+                $this->archiverRepository->changeAArchiverValue($id, $val);
+            } catch (\Exception $exception) {
+                Session::getInstance()->flash_error("Erreur interne");
+            }
+        }
+    }
+
+
+
 }

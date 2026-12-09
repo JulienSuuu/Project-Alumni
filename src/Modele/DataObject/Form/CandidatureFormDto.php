@@ -1,41 +1,111 @@
 <?php
 
+declare(strict_types=1);
+
 namespace WebApp\Modele\DataObject\Form;
 
-use WebApp\Attributes\form\DateRange;
-use WebApp\Attributes\form\Email;
-use WebApp\Attributes\form\Length;
-use WebApp\Attributes\form\NotBlank;
-use WebApp\Attributes\form\OnlyNumber;
-use WebApp\Attributes\form\YearRange;
+use WebApp\HTML\Form\Constraints\DateRange;
+use WebApp\HTML\Form\Constraints\Email;
+use WebApp\HTML\Form\Constraints\Length;
+use WebApp\HTML\Form\Constraints\NotBlank;
+use WebApp\HTML\Form\Constraints\OnlyNumber;
+use WebApp\HTML\Form\Constraints\YearRange;
+use WebApp\HTML\Form\FormField;
+use WebApp\HTML\Form\InputType;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
 use WebApp\Modele\DataObject\Form\base\FormInterface;
 
-class CandidatureFormDto extends PersonForm implements FormInterface
+final class CandidatureFormDto extends PersonForm implements FormInterface
 {
-    #[NotBlank(message: "L'adresse email est obligatoire.")]
-    #[Length(254, "L'adresse email est trop longue.")]
-    #[Email(message: "Le format de l'adresse email est invalide.")]
     public ?string $email = null;
-
-    #[NotBlank(message: "La date de naissance est obligatoire.")]
-    #[DateRange('-100 years', 'today', "La date de naissance doit être comprise entre il y a 100 ans et aujourd'hui.")]
     public ?string $dateNaissance = null;
-
-    #[NotBlank(message: "Veuillez sélectionner un département.")]
     public ?string $departement = null;
-
-    #[OnlyNumber(exactLength: 8, message: "Le numéro étudiant doit contenir exactement 8 chiffres.")]
     public ?string $numEtudiant = null;
-
-    #[NotBlank(message: "Veuillez sélectionner un diplôme.")]
     public ?string $diplome = null;
-
-    #[NotBlank(message: "Veuillez sélectionner un parcours.")]
     public ?string $parcours = null;
-
-    #[NotBlank(message: "L'année d'obtention est obligatoire.")]
-    #[OnlyNumber(message: "L'année d'obtention doit être un nombre valide.")]
-    #[YearRange(min: 1968, max: 'current', message: "L'année d'obtention doit être comprise entre 1968 et l'année actuelle.")]
     public ?string $anneeObtention = null;
+
+    protected function configureFields(): void
+    {
+        parent::configureFields();
+
+        $this->addField(new FormField(
+            name: 'email',
+            label: 'Adresse email',
+            type: InputType::Email,
+            constraints: [
+                new NotBlank("L'adresse email est obligatoire."),
+                new Length(254, "L'adresse email est trop longue."),
+                new Email("Le format de l'adresse email est invalide."),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'dateNaissance',
+            label: 'Date de naissance',
+            type: InputType::Date,
+            constraints: [
+                new NotBlank('La date de naissance est obligatoire.'),
+                new DateRange(
+                    min: '-100 years',
+                    max: 'today',
+                    message: "La date de naissance doit être comprise entre il y a 100 ans et aujourd'hui.",
+                ),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'departement',
+            label: 'Département',
+            type: InputType::Select,
+            constraints: [
+                new NotBlank('Veuillez sélectionner un département.'),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'numEtudiant',
+            label: 'Numéro étudiant',
+            type: InputType::Text,
+            constraints: [
+                new OnlyNumber(
+                    exactLength: 8,
+                    message: 'Le numéro étudiant doit contenir exactement 8 chiffres.',
+                ),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'diplome',
+            label: 'Diplôme',
+            type: InputType::Select,
+            constraints: [
+                new NotBlank('Veuillez sélectionner un diplôme.'),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'parcours',
+            label: 'Parcours',
+            type: InputType::Select,
+            constraints: [
+                new NotBlank('Veuillez sélectionner un parcours.'),
+            ],
+        ));
+
+        $this->addField(new FormField(
+            name: 'anneeObtention',
+            label: "Année d'obtention",
+            type: InputType::Number,
+            constraints: [
+                new NotBlank("L'année d'obtention est obligatoire."),
+                new OnlyNumber(message: "L'année d'obtention doit être un nombre valide."),
+                new YearRange(
+                    min: 1968,
+                    max: 'current',
+                    message: "L'année d'obtention doit être comprise entre 1968 et l'année actuelle.",
+                ),
+            ],
+        ));
+    }
 }

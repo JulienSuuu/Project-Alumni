@@ -5,10 +5,13 @@ namespace WebApp\Controlleur;
 use DateMalformedStringException;
 use DateTime;
 use WebApp\Attributes\component\Controler;
+use WebApp\Attributes\routeur\AdminOnly;
 use WebApp\Attributes\routeur\All_Is_Granted;
 use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\Is_Granted;
+use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
+use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\enum\TypeEvenement;
 use WebApp\Services\DepartementService;
@@ -35,63 +38,118 @@ class ControleurEvenement extends Controleur
         $recherche = trim((string)($_GET['recherche'] ?? ''));
         $filtreDepartement = trim((string)($_GET['departement'] ?? ''));
         $filtreType = trim((string)($_GET['type'] ?? ''));
+        $where = is_array($_GET['where'] ?? null) ? $_GET['where'] : [];
+
+        $role = Session::getInstance()->getOrNullFromUser('role');
+        $estAdmin = in_array($role, [Role::AdminSystem, Role::AdminSystem->value], true);
+        $peutPublier = in_array($role, [
+            Role::AdminSystem, Role::AdminSystem->value,
+            Role::PREA, Role::PREA->value,
+            Role::Departement, Role::Departement->value
+        ], true);
+
+        $onglet = ($estAdmin && ($_GET['onglet'] ?? '') === 'supprimees') ? 'supprimees' : 'actives';
 
         $departements = $this->departementService->getDepartements();
-        $typesEvenements = [
-            'Table ronde'  => 'Table ronde',
-            'Conférence'   => 'Conférence',
-            'Intervention' => 'Intervention',
-            'Forum'        => 'Forum / Rencontre',
-        ];
+        $typesEvenements = [];
+        foreach (TypeEvenement::cases() as $case) {
+            $typesEvenements[$case->value] = $case->value;
+        }
 
         // TODO : remplacer par l'appel au futur EvenementService / EvenementRepository
         $tousLesEvenements = $this->getEvenementsTemporaires($departements);
+        $idsSupprimesSession = Session::getInstance()->getOrNull('evenements_supprimes_demo') ?? [];
 
-        $evenementsFiltres = array_values(array_filter($tousLesEvenements, function (array $event) use ($recherche, $filtreDepartement, $filtreType): bool {
-            if ($recherche !== '') {
-                $texte = mb_strtolower($event['titre'] . ' ' . $event['description'] . ' ' . $event['auteur'], 'UTF-8');
-                if (!str_contains($texte, mb_strtolower($recherche, 'UTF-8'))) {
-                    return false;
-                }
+        foreach ($tousLesEvenements as &$event) {
+            if (in_array($event['id'], $idsSupprimesSession, true)) {
+                $event['etat'] = 'supprimé';
             }
+        }
+        unset($event);
 
-            if ($filtreDepartement !== '') {
-                if ($filtreDepartement === 'GLOBAL') {
-                    if (!empty($event['departements'])) {
+        $evenementsFiltres = array_values(array_filter(
+            $tousLesEvenements,
+            function (array $event) use ($recherche, $filtreDepartement, $filtreType, $where): bool {
+                if ($recherche !== '') {
+                    $texte = mb_strtolower($event['titre'] . ' ' . $event['description'] . ' ' . $event['auteur'], 'UTF-8');
+                    if (!str_contains($texte, mb_strtolower($recherche, 'UTF-8'))) {
                         return false;
                     }
-                } elseif (!in_array($filtreDepartement, $event['departements'], true)) {
+                }
+
+                if ($filtreDepartement !== '' && !$this->verifierDepartement($event, $filtreDepartement)) {
                     return false;
                 }
+
+                if ($filtreType !== '' && mb_strtolower($event['type'], 'UTF-8') !== mb_strtolower($filtreType, 'UTF-8')) {
+                    return false;
+                }
+
+                if (!empty($where) && !$this->verifierCriteresWhere($event, $where)) {
+                    return false;
+                }
+
+                return true;
             }
+        ));
 
-            if ($filtreType !== '' && $event['type'] !== $filtreType) {
-                return false;
+        $evenementsActifs = [];
+        $evenementsSupprimes = [];
+        foreach ($evenementsFiltres as $event) {
+            if (($event['etat'] ?? '') === 'supprimé') {
+                $evenementsSupprimes[] = $event;
+            } else {
+                $evenementsActifs[] = $event;
             }
+        }
 
-            return true;
-        }));
+        $listeCourante = ($onglet === 'supprimees') ? $evenementsSupprimes : $evenementsActifs;
 
-        $totalEvenements = count($evenementsFiltres);
+        $totalEvenements = count($listeCourante);
         $totalPages = max(1, (int)ceil($totalEvenements / $parPage));
         $pageActuelle = min($pageActuelle, $totalPages);
         $offset = ($pageActuelle - 1) * $parPage;
-        $evenementsPage = array_slice($evenementsFiltres, $offset, $parPage);
+        $evenementsPage = array_slice($listeCourante, $offset, $parPage);
+
         $this->afficherVue('evenement/liste.php', [
             'titre' => "Publications d'événements",
             'evenements' => $evenementsPage,
             'totalEvenements' => $totalEvenements,
+            'nbActives' => count($evenementsActifs),
+            'nbSupprimees' => count($evenementsSupprimes),
+            'onglet' => $onglet,
+            'estAdmin' => $estAdmin,
+            'peutPublier' => $peutPublier,
             'departements' => $departements,
             'typesEvenements' => $typesEvenements,
         ]);
+    }
 
+    #[PostMapping("/admin/evenements/supprimer")]
+    #[AdminOnly]
+    public function supprimerEvenement(): void
+    {
+        $id = trim((string)($_POST['id'] ?? ''));
+        if ($id === '') {
+            Session::getInstance()->flash_warning("Identifiant de publication d'événement invalide.");
+            $this->redirect('hub', 'evenements');
+        }
+
+        // TODO : remplacer par l'appel au futur EvenementService::supprimer($id)
+        $idsSupprimes = Session::getInstance()->getOrNull('evenements_supprimes_demo') ?? [];
+        if (!in_array($id, $idsSupprimes, true)) {
+            $idsSupprimes[] = $id;
+            Session::getInstance()->set('evenements_supprimes_demo', $idsSupprimes);
+        }
+
+        Session::getInstance()->flash_success("La publication d'événement a bien été supprimée de l'affichage public.");
+        $this->redirect('hub', 'evenements');
     }
 
     #[GetMapping("/hub/evenements/formulaire")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function afficherFormulaireCreationEvenement(): void
     {
-        //Donner un arttibut pour les erreurs du nom errors
         $type = TypeEvenement::cases();
         $this->afficherVue('evenement/creer.php', [
             'titre' => "Creer un événement",
@@ -99,10 +157,15 @@ class ControleurEvenement extends Controleur
         ]);
     }
 
-	/**
-	 * @throws DateMalformedStringException
-	 */
-	#[GetMapping("/hub/evenements/creation")]
+    private function verifierDepartement(array $event, string $codeDep): bool
+    {
+        if ($codeDep === 'GLOBAL') {
+            return empty($event['departements']);
+        }
+        return in_array($codeDep, $event['departements'] ?? [], true);
+    }
+
+    #[GetMapping("/hub/evenements/creation")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function creerEvenement(): void {
         //On récupère toutes les infos passées dans le $_POST
@@ -121,7 +184,100 @@ class ControleurEvenement extends Controleur
 
 
     /**
-     * Jeu de données temporaires pour valider l'UI avant le branchement du back-end.
+     * Applique les critères de la CriteriaBar (equals, not_equals, inf, sup, between) sur un événement.
+     * @param array<string, mixed> $event
+     * @param array<string, mixed> $where
+     */
+    private function verifierCriteresWhere(array $event, array $where): bool
+    {
+        $mapChamp = static function (array $ev, string $field): string {
+        return match ($field) {
+            'titre' => (string)($ev['titre'] ?? ''),
+            'auteur' => (string)($ev['auteur'] ?? ''),
+            'type' => (string)($ev['type'] ?? ''),
+            'date_debut' => substr((string)($ev['dateDebut'] ?? ''), 0, 10),
+            'date_fin' => substr((string)($ev['dateFin'] ?? ''), 0, 10),
+            'date_publication' => substr((string)($ev['datePublication'] ?? ''), 0, 10),
+            default => (string)($ev[$field] ?? ''),
+        };
+    };
+
+        foreach ($where as $op => $fields) {
+            if (!is_array($fields)) {
+                continue;
+            }
+
+            foreach ($fields as $field => $values) {
+                if ($field === 'departement') {
+                    $list = is_array($values) ? $values : [$values];
+                    $matchAny = false;
+                    foreach ($list as $val) {
+                        if (is_scalar($val) && $this->verifierDepartement($event, (string)$val)) {
+                            $matchAny = true;
+                            break;
+                        }
+                    }
+                    if ($op === 'equals' && !$matchAny) {
+                        return false;
+                    }
+                    if ($op === 'not_equals' && $matchAny) {
+                        return false;
+                    }
+                    continue;
+                }
+
+                $valEvent = mb_strtolower($mapChamp($event, (string)$field), 'UTF-8');
+
+                if ($op === 'between' && is_array($values)) {
+                    $mins = is_array($values['min'] ?? null) ? array_values($values['min']) : [];
+                    $maxs = is_array($values['max'] ?? null) ? array_values($values['max']) : [];
+                    $matchedRange = false;
+                    $count = max(count($mins), count($maxs));
+                    for ($i = 0; $i < $count; $i++) {
+                        $min = mb_strtolower(trim((string)($mins[$i] ?? '')), 'UTF-8');
+                        $max = mb_strtolower(trim((string)($maxs[$i] ?? '')), 'UTF-8');
+                        if (($min === '' || $valEvent >= $min) && ($max === '' || $valEvent <= $max)) {
+                            $matchedRange = true;
+                            break;
+                        }
+                    }
+                    if (!$matchedRange) {
+                        return false;
+                    }
+                    continue;
+                }
+
+                $list = is_array($values) ? $values : [$values];
+                $cleanList = [];
+                foreach ($list as $v) {
+                    if (is_scalar($v) && trim((string)$v) !== '') {
+                        $cleanList[] = mb_strtolower(trim((string)$v), 'UTF-8');
+                    }
+                }
+                if (empty($cleanList)) {
+                    continue;
+                }
+
+                $ok = match ($op) {
+                    'equals' => array_any($cleanList, fn(string $c) => str_contains($valEvent, $c)),
+                    'not_equals' => !array_any($cleanList, fn(string $c) => str_contains($valEvent, $c)),
+                    'inf' => array_any($cleanList, fn(string $c) => $valEvent < $c),
+                    'sup' => array_any($cleanList, fn(string $c) => $valEvent > $c),
+                    default => true,
+                };
+
+                if (!$ok) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+
+
+    /**
      * @param array<string, string> $departements
      * @return array<int, array<string, mixed>>
      */
@@ -138,7 +294,7 @@ class ControleurEvenement extends Controleur
                 'id' => 'evt-1',
                 'titre' => 'Forum Entreprises & Alternance de l\'IUT',
                 'description' => "Le PREA organise la rencontre annuelle entre nos anciens diplômés, les entreprises partenaires et les étudiants de BUT. Venez présenter votre parcours, échanger sur vos métiers et rencontrer les futurs alternants sur le campus de Montpellier.",
-                'type' => 'Forum',
+                'type' => TypeEvenement::FORUM->value,
                 'etat' => 'ouvert',
                 'datePublication' => '2026-11-18',
                 'dateDebut' => '2026-12-10 09:00',
@@ -150,7 +306,7 @@ class ControleurEvenement extends Controleur
                 'id' => 'evt-2',
                 'titre' => 'Table ronde : Métiers et débouchés après le BUT',
                 'description' => "Nous invitons nos anciens étudiants à venir témoigner devant les promotions actuelles sur leur insertion professionnelle, les poursuites d'études en école d'ingénieurs ou master, et les compétences clés recherchées aujourd'hui.",
-                'type' => 'Table ronde',
+                'type' => TypeEvenement::TAB_RONDE->value,
                 'etat' => 'ouvert',
                 'datePublication' => '2026-11-15',
                 'dateDebut' => '2026-12-04 14:00',
@@ -162,7 +318,7 @@ class ControleurEvenement extends Controleur
                 'id' => 'evt-3',
                 'titre' => 'Conférence : Retour d\'expérience sur l\'entrepreneuriat',
                 'description' => "Deux alumni ayant créé leur entreprise moins de 3 ans après leur diplôme partagent leurs conseils, les aides disponibles et les défis rencontrés au lancement de leur activité.",
-                'type' => 'Conférence',
+                'type' => TypeEvenement::CONFERENCE->value,
                 'etat' => 'ouvert',
                 'datePublication' => '2026-11-12',
                 'dateDebut' => '2026-12-18 18:00',
@@ -174,7 +330,7 @@ class ControleurEvenement extends Controleur
                 'id' => 'evt-4',
                 'titre' => 'Intervention en cours : Préparation aux entretiens techniques',
                 'description' => "Atelier pratique encadré par des anciens diplômés pour aider les étudiants de 3e année à préparer leur CV, leur portfolio et leurs entretiens d'embauche pour le stage de fin d'études.",
-                'type' => 'Intervention',
+                'type' => TypeEvenement::INTERVENTION->value,
                 'etat' => 'ouvert',
                 'datePublication' => '2026-11-10',
                 'dateDebut' => '2027-01-15 10:00',
@@ -186,13 +342,25 @@ class ControleurEvenement extends Controleur
                 'id' => 'evt-5',
                 'titre' => 'Soirée de rentrée du réseau Alumni',
                 'description' => "Moment convivial de retrouvailles entre diplômés de toutes les promotions pour lancer l'année universitaire et découvrir les projets du réseau.",
-                'type' => 'Forum',
+                'type' => TypeEvenement::FORUM->value,
                 'etat' => 'expiré',
                 'datePublication' => '2026-09-20',
                 'dateDebut' => '2026-10-15 18:30',
                 'dateFin' => '2026-10-15 21:30',
                 'auteur' => 'PREA — IUT Montpellier-Sète',
                 'departements' => [],
+            ],
+            [
+                'id' => 'evt-6',
+                'titre' => 'Atelier CV (session annulée)',
+                'description' => "Cette publication a été retirée suite au report de l'atelier au semestre suivant.",
+                'type' => TypeEvenement::INTERVENTION->value,
+                'etat' => 'supprimé',
+                'datePublication' => '2026-10-02',
+                'dateDebut' => '2026-11-05 14:00',
+                'dateFin' => '2026-11-05 16:00',
+                'auteur' => 'Département ' . $labelDep1,
+                'departements' => [$dep1],
             ],
         ];
     }

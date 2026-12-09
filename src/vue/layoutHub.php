@@ -44,24 +44,7 @@ $isNavActive = static function (string $controller, string $action) use ($curren
     <?php foreach ($view->getStyles() as $cssPath): ?>
         <link rel="stylesheet" href="/css/<?= htmlspecialchars($cssPath, ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
-    <style>
-        .navbar-charte .navbar-brand .navbar-item:first-child {
-            padding-left: 0;
-        }
-
-        .navbar-charte .navbar-start .navbar-item.is-nav-underlined,
-        .navbar-charte .navbar-start .navbar-item.is-nav-underlined:focus,
-        .navbar-charte .navbar-start .navbar-item.is-nav-underlined:hover {
-            background-color: transparent;
-            box-shadow: inset 0 -2px 0 currentColor;
-            font-weight: 600;
-        }
-
-        .navbar-end .button.is-nav-underlined {
-            text-decoration: underline;
-            text-underline-offset: 4px;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/navbar.css">
 </head>
 <body>
 <header>

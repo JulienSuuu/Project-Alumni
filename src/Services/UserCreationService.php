@@ -52,7 +52,7 @@ class UserCreationService
         } catch (\Throwable $e) {
             return UserCreationResultat::failure(
                 dto: $dto,
-                message: $e->getMessage(),
+                message: "Un utilisateur avec l'addresse mail suivante : $dto->email, existe déjà",
                 clearEmail: true
             );
         }

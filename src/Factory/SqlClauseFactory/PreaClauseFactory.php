@@ -3,16 +3,23 @@
 namespace WebApp\Factory\SqlClauseFactory;
 
 use WebApp\Attributes\component\Factory;
+use WebApp\Factory\SqlClauseFactory\sanitizer\PreaWhereSanitizer;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminPrea;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 
 /**
- * @template-implements SqlClauseFactoryInterface<AdminPrea>
+ * @template-implements AbstractSqlClauseFactory<AdminPrea>
  */
 #[Factory]
-class PreaClauseFactory implements SqlClauseFactoryInterface
+class PreaClauseFactory extends AbstractSqlClauseFactory
 {
+    public function __construct(
+        private PreaWhereSanitizer $sanitizer = new PreaWhereSanitizer(),
+    )
+    {
+    }
+
 
     public function supports(?Role $role): bool
     {
@@ -31,5 +38,14 @@ class PreaClauseFactory implements SqlClauseFactoryInterface
                 'role' => [Role::AdminSystem->value, Role::PREA->value]
             ]
         ];
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $whereCriteria
+     * @return array<string, array<string, mixed>>
+     */
+    public function sanitizeUserListWhere(array $whereCriteria, Utilisateur $user): array
+    {
+        return $this->sanitizer->sanitizeUserListWhere($whereCriteria, $user);
     }
 }

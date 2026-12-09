@@ -8,10 +8,10 @@ use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 
 /**
- * @template-implements SqlClauseFactoryInterface<AdminSysteme>
+ * @template-implements AbstractSqlClauseFactory<AdminSysteme>
  */
 #[Factory]
-class AdminClauseFactory implements SqlClauseFactoryInterface
+class AdminClauseFactory extends AbstractSqlClauseFactory
 {
 
     public function supports(?Role $role): bool

@@ -2,6 +2,8 @@
 
 namespace WebApp\Modele\Repository\config;
 
+use WebApp\Modele\Repository\Filtering\FilterColumn;
+
 interface TableQueryConfigInterface
 {
     public function getTable(): string;
@@ -12,9 +14,9 @@ interface TableQueryConfigInterface
     public function getSearchColumns(): array;
 
     /**
-     * @return array<string, string> [clé_filtre => colonne_sql]
+     * @return array<string, array{column: string, filters: list<class-string<FilterColumn>>}>
      */
-    public function getAllowedFilters(): array;
+    public function getFilterDefinitions(): array;
 
     /**
      * @return array<string, string> [clé_tri => expression_sql_avec_{DIR}]

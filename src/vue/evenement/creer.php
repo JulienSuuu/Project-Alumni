@@ -1,3 +1,4 @@
+<div class="container is-max-desktop my-5">
 <?php use WebApp\Modele\DataObject\enum\TypeEvenement;
 use WebApp\Services\UrlService;
 
@@ -14,7 +15,6 @@ $dateMin = date("Y-m-d\TH:i");
 ?>
 
 
-<div class="container is-max-desktop my-5">
     <div class="is-flex is-justify-content-space-between is-align-items-center mb-5">
         <div>
             <span class="tag is-info is-light has-text-weight-bold mb-2">ESPACE CREATION</span>
