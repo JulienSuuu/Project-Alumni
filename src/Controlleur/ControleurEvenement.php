@@ -12,9 +12,14 @@ use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Lib\Session;
+use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\publication\Evenement;
+use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatEvenement;
+use WebApp\Modele\DataObject\enum\EtatPublication;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\enum\TypeEvenement;
+use WebApp\Modele\Repository\publication\EvenementRepository;
 use WebApp\Services\DepartementService;
 
 #[Controler]
@@ -24,7 +29,7 @@ class ControleurEvenement extends Controleur
 {
     public function __construct(
         private DepartementService $departementService,
-//        private EvenementService $evenementService,
+        private EvenementRepository $evenementRepository,
     ) {}
 
     protected function getLayout(): string
@@ -365,8 +370,12 @@ class ControleurEvenement extends Controleur
     //    $this->redirect('hub', 'evenements');
     //  }
 
+
     #[PostMapping("/evenements/archiver")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    /**
+     * @param Publication $evenement
+     */
     public function archiverEvenement(): void
     {
         try {
@@ -375,7 +384,9 @@ class ControleurEvenement extends Controleur
                 Session::getInstance()->flash_warning("Identifiant de publication d'événement invalide.");
                 $this->redirect('hub', 'evenements');
             }
-            $this->evenementService->gererDemande($id, EtatEvenement::ARCHIVER);
+            $evenement = $this->evenementRepository->findByPrimaryKey($id);
+            $evenement->setEtatPublication(EtatPublication::FERME);
+            $this->evenementRepository->update($evenement);
             Session::getInstance()->flash_info("L'événement a été archivé");
         } catch (\Throwable $e) {
             Session::getInstance()->set("erreur_modale_evenement", $e->getMessage());
@@ -389,7 +400,9 @@ class ControleurEvenement extends Controleur
     public function supprimerEvenement(): void
     {
     try {
-        $this->evenementService->deleteById($_POST['id']);
+        $id = trim((string)($_POST['id'] ?? ''));
+        $evenement = $this->evenementRepository->findByPrimaryKey($id);
+        $this->evenementRepository->delete($evenement);
         Session::getInstance()->flash_info("L'événement a été supprimé");
     } catch (\Throwable $e) {
         Session::getInstance()->set("erreur_modale_evenement", $e->getMessage());
