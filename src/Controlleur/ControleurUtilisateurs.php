@@ -12,29 +12,22 @@ use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
 use WebApp\HTML\Form\FormOptions;
-use WebApp\Exceptions\ValidationException;
-use WebApp\Factory\UserCreateFactoryDto;
-use WebApp\HTML\DataObject\Builder\ConfirmDialogBuilder;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
 use WebApp\Modele\DataObject\ValueObject\ReturnTarget;
-
 use WebApp\Services\DepartementService;
 use WebApp\Services\ParcoursService;
 use WebApp\Services\ProfileConsultationService;
-use WebApp\Services\UrlService;
 use WebApp\Services\UserCreationService;
 use WebApp\Services\utilisateur\UserListService;
 use WebApp\Services\utilisateur\UtilisateurService;
-use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Controler]
 #[AdminOnly]
 #[RequireActif]
 class ControleurUtilisateurs extends Controleur
 {
-
     private ControleurErreur $controleurErreur;
 
     public function __construct(
@@ -43,34 +36,34 @@ class ControleurUtilisateurs extends Controleur
         private UserCreationService $userCreationService,
         private ParcoursService $parcoursService,
         private DepartementService $departementService,
-        private ProfileConsultationService $profilConsultationService)
-
-    {
+        private ProfileConsultationService $profilConsultationService
+    ) {
         $this->controleurErreur = new ControleurErreur('layout.php');
     }
 
     #[PostMapping("/admin/utilisateurs/suppression")]
-    public function supprimerUtilisateur(){
+    public function supprimerUtilisateur(): void
+    {
         $id = $_POST["id"] ?? "";
 
         if (empty($id)) {
             Session::getInstance()->flash_warning("Identifiant invalide.");
-            $this->redirect("admin", "utilisateurs");
+            $this->redirect("hub", "utilisateurs");
         }
 
         $sessionUserId = Session::getInstance()->getOrNullFromUser("id") ?? '';
         if ($id === $sessionUserId) {
             Session::getInstance()->flash_warning("Vous ne pouvez pas supprimer votre propre compte.");
-            $this->redirect("admin", "utilisateurs");
+            $this->redirect("hub", "utilisateurs");
         }
 
         try {
             $this->service->deleteUtilisateur($id);
             Session::getInstance()->flash_success("L'utilisateur a bien été supprimé.");
-            $this->redirect("admin", "utilisateurs");
+            $this->redirect("hub", "utilisateurs");
         } catch (DataNotFoundException $e) {
             Session::getInstance()->flash_warning($e->getMessage());
-            $this->redirect("admin", "utilisateurs");
+            $this->redirect("hub", "utilisateurs");
         }
     }
 
@@ -106,9 +99,7 @@ class ControleurUtilisateurs extends Controleur
     public function afficherCompteUtilisateur(): void
     {
         $id = $_GET["id"] ?? '';
-        /**
-         * @var ReturnTarget $fallBack
-         */
+        /** @var ReturnTarget|null $fallBack */
         $fallBack = Session::getInstance()->popOrNull("fallBack");
 
         if ($id === '') {
@@ -134,8 +125,7 @@ class ControleurUtilisateurs extends Controleur
                 'profil' => $resultat->profil,
                 'intermediaire' => $resultat->intermediaire,
             ]);
-        }
-        catch (ForbiddenException $e){
+        } catch (ForbiddenException $e) {
             $this->controleurErreur->forbidden(
                 $e->getMessage(),
                 [
@@ -144,8 +134,7 @@ class ControleurUtilisateurs extends Controleur
                     "params" => $fallBack?->params ?? []
                 ]
             );
-        }
-        catch (\Throwable $e) {
+        } catch (\Throwable $e) {
             Session::getInstance()->flash_warning("Utilisateur $id inconnu");
             $this->fallBack($fallBack);
         }
@@ -155,10 +144,10 @@ class ControleurUtilisateurs extends Controleur
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function gestionUtilisateur(): void
     {
-        $page = max(1, (int) ($_GET['page'] ?? 1));
-        $parPage = max(1, (int) ($_GET['parPage'] ?? 10));
-        $sort = isset($_GET['tri']) && (string) $_GET['tri'] !== '' ? (string) $_GET['tri'] : 'nom';
-        $direction = isset($_GET['ordre']) && (string) $_GET['ordre'] !== '' ? (string) $_GET['ordre'] : 'ASC';
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $parPage = max(1, (int)($_GET['parPage'] ?? 10));
+        $sort = isset($_GET['tri']) && (string)$_GET['tri'] !== '' ? (string)$_GET['tri'] : 'nom';
+        $direction = isset($_GET['ordre']) && (string)$_GET['ordre'] !== '' ? (string)$_GET['ordre'] : 'ASC';
 
         $filters = [
             'recherche' => $_GET['recherche'] ?? null,
@@ -171,7 +160,7 @@ class ControleurUtilisateurs extends Controleur
         try {
             $id = Session::getInstance()->getFromUser("id");
             $role = Session::getInstance()->getFromUser("role");
-            $list_target = (string) Session::getInstance()->getOrNull("key_list_target") ?? null;
+            $list_target = (string)Session::getInstance()->getOrNull("key_list_target") ?? null;
 
             $resultat = $this->userListService->recupererListe(
                 page: $page,
@@ -204,7 +193,8 @@ class ControleurUtilisateurs extends Controleur
     }
 
     #[GetMapping("/admin/utilisateurs/creation")]
-    public function afficherFormulaireDeCreation(){
+    public function afficherFormulaireDeCreation(): void
+    {
         $oldData = Session::getInstance()->popOrNull('oldData') ?? new UserCreateDtoForm();
         $errors = Session::getInstance()->popOrNull("errors") ?? [];
         $parcoursList = $this->parcoursService->getParcours();
@@ -234,7 +224,6 @@ class ControleurUtilisateurs extends Controleur
             'errors' => $errors,
         ]);
     }
-
 
     protected function getLayout(): string
     {
