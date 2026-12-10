@@ -349,27 +349,6 @@ class ControleurEvenement extends Controleur
         ];
     }
 
-    //#[PostMapping("/admin/evenements/supprimer")]
-    // #[AdminOnly]
-    // public function archiverEvenement(): void
-    //{
-    //  $id = trim((string)($_POST['id'] ?? ''));
-    //if ($id === '') {
-    //  Session::getInstance()->flash_warning("Identifiant de publication d'événement invalide.");
-    //           $this->redirect('hub', 'evenements');
-    //     }
-
-    // TODO : remplacer par l'appel au futur EvenementService::supprimer($id)
-    //   $idsSupprimes = Session::getInstance()->getOrNull('evenements_supprimes_demo') ?? [];
-    //   if (!in_array($id, $idsSupprimes, true)) {
-    //     $idsSupprimes[] = $id;
-    //      Session::getInstance()->set('evenements_supprimes_demo', $idsSupprimes);
-    // }
-
-    //   Session::getInstance()->flash_success("La publication d'événement a bien été supprimée de l'affichage public.");
-    //    $this->redirect('hub', 'evenements');
-    //  }
-
 
     #[PostMapping("/evenements/archiver")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
