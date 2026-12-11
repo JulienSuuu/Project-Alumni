@@ -8,7 +8,6 @@ use Random\RandomException;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\publication\base\PublicationInterface;
 use WebApp\Modele\DataObject\entity\publication\builder\BuilderPublication;
-use WebApp\Modele\DataObject\enum\EtatPublication;
 
 #[AllowDynamicProperties]
 abstract class Publication implements Entity, PublicationInterface
@@ -22,11 +21,6 @@ abstract class Publication implements Entity, PublicationInterface
 	private string $affiche;
 	private DateTime $dateDebut;
 	private DateTime $dateFin;
-
-	public function hasEtat(EtatPublication $etatPublication): bool
-	{
-		return $this->etatPublication === $etatPublication;
-	}
 
 	public function hasId(string $id): bool
 	{
@@ -89,11 +83,6 @@ abstract class Publication implements Entity, PublicationInterface
 		return $this->idCreateur;
 	}
 
-	public function getEtatPublication(): EtatPublication
-	{
-		return $this->etatPublication;
-	}
-
 	public function getDateExpiration(): DateTime
 	{
 		return $this->dateExpiration;
@@ -122,11 +111,6 @@ abstract class Publication implements Entity, PublicationInterface
 	public function setIdCreateur(string $idCreateur): void
 	{
 		$this->idCreateur = $idCreateur;
-	}
-
-	public function setEtatPublication(EtatPublication $etatPublication): void
-	{
-		$this->etatPublication = $etatPublication;
 	}
 
 	public function setDateExpiration(DateTime $dateExpiration): void

@@ -30,7 +30,6 @@ abstract class PublicationRepository extends JoinableRepository
 			"datePublication",
 			"dureeDeVie",
 			"idCreateur",
-			"etatPublication",
 			"image"
 		];
 	}
@@ -43,7 +42,6 @@ abstract class PublicationRepository extends JoinableRepository
 			"datePublication",
 			"dureeDeVie",
 			"idCreateur",
-			"etatPublication",
 			"image"
 		];
 	}
@@ -69,7 +67,6 @@ abstract class PublicationRepository extends JoinableRepository
 			"contenu" => $entity->getContenu(),
 			"datePublication" => $entity->getDatePublication(),
 			"idCreateur" => $entity->getIdCreateur(),
-			"etatPublication" => $entity->getEtatPublication(),
 			"image" => $entity->getAffiche()
 		];
 	}
@@ -79,7 +76,6 @@ abstract class PublicationRepository extends JoinableRepository
 		return [
 			"titre" => $entity->getTitre(),
 			"contenu" => $entity->getContenu(),
-			"etatPublication" => $entity->getEtatPublication(),
 			"image" => $entity->getAffiche()
 		];
 	}
