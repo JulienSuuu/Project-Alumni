@@ -4,6 +4,7 @@ namespace WebApp\Modele\DataObject\entity\publication;
 
 use AllowDynamicProperties;
 use DateTime;
+use Random\RandomException;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\publication\base\PublicationInterface;
 use WebApp\Modele\DataObject\entity\publication\builder\BuilderPublication;
@@ -32,6 +33,9 @@ abstract class Publication implements Entity, PublicationInterface
 		return $this->id === $id;
 	}
 
+	/**
+	 * @throws RandomException
+	 */
 	public function __construct(BuilderPublication $builder)
 	{
 		$this->id = $builder->getId();
@@ -40,7 +44,6 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->datePublication = $builder->getDatePublication();
 		$this->dureeDeVie = $builder->getDateExpiration();
 		$this->idCreateur = $builder->getIdCreateur();
-		$this->etatPublication = $builder->getEtatPublication();
 		$this->image = $builder->getAffiche();
 		$this->dateDebut = $builder->getDateDebut();
 		$this->dateFin = $builder->getDateFin();
