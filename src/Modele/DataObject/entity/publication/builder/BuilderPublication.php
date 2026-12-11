@@ -9,6 +9,7 @@ use Random\RandomException;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\publication\Publication;
+use WebApp\Modele\DataObject\enum\EtatPublication;
 
 #[AllowDynamicProperties]
 abstract class BuilderPublication implements BuilderInterface
@@ -22,6 +23,18 @@ abstract class BuilderPublication implements BuilderInterface
 	private ?string $affiche = null;
 	private ?DateTime $dateDebut = null;
 	private ?DateTime $dateFin = null;
+	private ?EtatPublication $etat = EtatPublication::ACTIF;
+
+	public function getEtat(): ?EtatPublication
+	{
+		return $this->etat;
+	}
+
+	public function setEtat(?EtatPublication $etat): BuilderPublication
+	{
+		$this->etat = $etat;
+		return $this->self();
+	}
 
 	public function getAffiche(): ?string
 	{
@@ -69,7 +82,8 @@ abstract class BuilderPublication implements BuilderInterface
 
 	public function setDatePublication(?DateTime $datePublication): BuilderPublication
 	{
-		$this->datePublication = $datePublication;return $this->self();
+		$this->datePublication = $datePublication;
+		return $this->self();
 	}
 
 	public function setTitre(?string $titre): BuilderPublication
@@ -103,7 +117,8 @@ abstract class BuilderPublication implements BuilderInterface
 
 	public function setDateDebut(?DateTime $dateDebut): BuilderPublication
 	{
-		$this->dateDebut = $dateDebut;return $this->self();
+		$this->dateDebut = $dateDebut;
+		return $this->self();
 	}
 
 	public function getDateFin(): ?DateTime
@@ -113,7 +128,8 @@ abstract class BuilderPublication implements BuilderInterface
 
 	public function setDateFin(?DateTime $dateFin): BuilderPublication
 	{
-		$this->dateFin = $dateFin;return $this->self();
+		$this->dateFin = $dateFin;
+		return $this->self();
 	}
 
 	/**
@@ -127,12 +143,11 @@ abstract class BuilderPublication implements BuilderInterface
 			->setDateExpiration(new DateTime($data["dureeDeVie"]))
 			->setIdCreateur($data["idCreateur"])
 			->setAffiche($data["affiche"])
-		    ->setDateDebut($data["dateDebut"])
+			->setDateDebut($data["dateDebut"])
 			->setDateFin($data["dateFin"]);
 	}
 
 	abstract function self(): BuilderPublication;
 
 	abstract function build(): Publication;
-
 }
