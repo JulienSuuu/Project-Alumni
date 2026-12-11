@@ -8,6 +8,7 @@ use Random\RandomException;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\publication\base\PublicationInterface;
 use WebApp\Modele\DataObject\entity\publication\builder\BuilderPublication;
+use WebApp\Modele\DataObject\enum\EtatPublication;
 
 #[AllowDynamicProperties]
 abstract class Publication implements Entity, PublicationInterface
@@ -18,9 +19,10 @@ abstract class Publication implements Entity, PublicationInterface
 	private DateTime $datePublication;
 	private DateTime $dateExpiration;
 	private string $idCreateur;
-	private ?string $affiche = null;
+	private ?string $affiche;
 	private DateTime $dateDebut;
 	private DateTime $dateFin;
+	private EtatPublication $etat;
 
 	public function hasId(string $id): bool
 	{
@@ -38,14 +40,30 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->datePublication = $builder->getDatePublication();
 		$this->dureeDeVie = $builder->getDateExpiration();
 		$this->idCreateur = $builder->getIdCreateur();
-		$this->image = $builder->getAffiche();
+		$this->affiche = $builder->getAffiche();
 		$this->dateDebut = $builder->getDateDebut();
 		$this->dateFin = $builder->getDateFin();
+		$this->etat = $builder->getEtat();
 	}
 
-	public function getAffiche(): string|null
+	public function getEtat(): EtatPublication
 	{
-		return $this->affiche;
+		return $this->etat;
+	}
+
+	public function getDateDebut(): DateTime
+	{
+		return $this->dateDebut;
+	}
+
+	public function getDateFin(): DateTime
+	{
+		return $this->dateFin;
+	}
+
+	public function getAffiche(): string
+	{
+		return $this->affiche ?? "";
 	}
 
 	public function setAffiche(string $affiche): void
