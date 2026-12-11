@@ -2,12 +2,14 @@
 
 namespace WebApp\Modele\DataObject\entity\publication;
 
+use AllowDynamicProperties;
 use DateTime;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\publication\base\PublicationInterface;
 use WebApp\Modele\DataObject\entity\publication\builder\BuilderPublication;
 use WebApp\Modele\DataObject\enum\EtatPublication;
 
+#[AllowDynamicProperties]
 abstract class Publication implements Entity, PublicationInterface
 {
 	readonly public string $id;
@@ -16,8 +18,9 @@ abstract class Publication implements Entity, PublicationInterface
 	private DateTime $datePublication;
 	private DateTime $dateExpiration;
 	private string $idCreateur;
-	private EtatPublication $etatPublication;
 	private string $affiche;
+	private DateTime $dateDebut;
+	private DateTime $dateFin;
 
 	public function hasEtat(EtatPublication $etatPublication): bool
 	{
@@ -39,6 +42,8 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->idCreateur = $builder->getIdCreateur();
 		$this->etatPublication = $builder->getEtatPublication();
 		$this->image = $builder->getAffiche();
+		$this->dateDebut = $builder->getDateDebut();
+		$this->dateFin = $builder->getDateFin();
 	}
 
 	public function getAffiche(): string

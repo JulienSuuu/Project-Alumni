@@ -2,12 +2,14 @@
 
 namespace WebApp\Modele\DataObject\entity\publication\builder;
 
+use AllowDynamicProperties;
 use DateMalformedStringException;
 use DateTime;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatPublication;
 
+#[AllowDynamicProperties]
 abstract class BuilderPublication implements BuilderInterface
 {
 	private ?string $id = null;
@@ -17,7 +19,8 @@ abstract class BuilderPublication implements BuilderInterface
 	private ?DateTime $dateExpiration = null;
 	private ?string $idCreateur = null;
 	private ?string $affiche = null;
-	private EtatPublication $etatPublication = EtatPublication::OUVERT;
+	private ?DateTime $dateDebut = null;
+	private ?DateTime $dateFin = null;
 
 	public function getAffiche(): ?string
 	{
@@ -71,12 +74,6 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->idCreateur;
 	}
 
-	public function setId(?string $id): BuilderPublication
-	{
-		$this->id = $id;
-		return $this->self();
-	}
-
 	public function setTitre(?string $titre): BuilderPublication
 	{
 		$this->titre = $titre;
@@ -95,16 +92,30 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->self();
 	}
 
-	public function setDatePublication(?DateTime $datePublication): BuilderPublication
-	{
-		$this->datePublication = $datePublication;
-		return $this->self();
-	}
-
 	public function setIdCreateur(?string $idCreateur): BuilderPublication
 	{
 		$this->idCreateur = $idCreateur;
 		return $this->self();
+	}
+
+	public function getDateDebut(): ?DateTime
+	{
+		return $this->dateDebut;
+	}
+
+	public function setDateDebut(?string $dateDebut): BuilderPublication
+	{
+		$this->dateDebut = $dateDebut;return $this->self();
+	}
+
+	public function getDateFin(): ?DateTime
+	{
+		return $this->dateFin;
+	}
+
+	public function setDateFin(?string $dateFin): BuilderPublication
+	{
+		$this->dateFin = $dateFin;return $this->self();
 	}
 
 	/**
@@ -113,14 +124,14 @@ abstract class BuilderPublication implements BuilderInterface
 	public function setDataFromDb(array $data): BuilderPublication
 	{
 		return $this->self()
-			->setId($data["parent_id"])
 			->setTitre($data["titre"])
 			->setContenu($data["contenu"])
-			->setDatePublication(new DateTime($data["datePublication"]))
 			->setDateExpiration(new DateTime($data["dureeDeVie"]))
 			->setIdCreateur($data["idCreateur"])
 			->setAffiche($data["affiche"])
-			->setEtatPublication($data["etatPublication"]);
+			->setEtatPublication($data["etatPublication"])
+		    ->setDateDebut($data["dateDebut"])
+			->setDateFin($data["dateFin"]);
 	}
 
 	abstract function self(): BuilderPublication;
