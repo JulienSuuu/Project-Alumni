@@ -11,7 +11,7 @@ class UserQueryConfig implements TableQueryConfigInterface
 {
     public function getTable(): string
     {
-        return 'utilisateur';
+        return 'utilisateur_data';
     }
 
     /**
@@ -56,6 +56,10 @@ class UserQueryConfig implements TableQueryConfigInterface
                 'column' => 'derniereConnexion',
                 'filters' => [NotEquals::class],
             ],
+            'toArchive' => [
+                'column' => 'a_archiver',
+                'filters' => [Equals::class],
+            ]
         ];
     }
 

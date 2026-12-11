@@ -52,6 +52,7 @@ $criteriaBarConfig = CriteriaBarBuilder::create('#filtre-utilisateurs')
         ->addField('nom', 'Nom', ['equals', 'not_equals'])
         ->addField('prenom', 'Prenom', ['equals', 'not_equals'])
         ->addField('email', 'Email', ['equals', 'not_equals'])
+        ->addOption('true', 'demande d\'archivage','toArchive', count: 0)
         ->addOptionList(
                 groupLabel: 'Rôles',
                 field: 'role',
