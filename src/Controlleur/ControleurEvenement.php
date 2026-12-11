@@ -2,6 +2,7 @@
 
 namespace WebApp\Controlleur;
 
+use DateInterval;
 use DateMalformedStringException;
 use DateTime;
 use WebApp\Attributes\component\Controler;
@@ -157,13 +158,14 @@ class ControleurEvenement extends Controleur
         //dateDebut est obligatoirement supérieure à la date actuelle
         //Il faut vérifier que dateFin>dateDebut
 		$dateDebut = new DateTime($_POST["dateDebut"]);
-		$dateFin = new DateTime($_POST["dateFin"]);
+		//Rajoute un jour a la date de debut si datefin existe pas
+		$dateFin = new DateTime($_POST["dateFin"]) ??  new DateTime($_POST["dateDebut"])->add(new DateInterval('P1D'));
 		if($dateFin > $dateDebut) {
 			$event = new BuilderEvenement()
 				->setTitre($_POST["titre"])
 				->setContenu($_POST["contenu"])
-				->setAffiche($_POST["afficheEvenement"])
-				->setTypeEvenement($_POST["type"])
+				->setAffiche($_POST["afficheEvenement"] ?? null)
+				->setTypeEvenement(TypeEvenement::from($_POST["type"]))
 				->setDateDebut($_POST["dateDebut"])
 				->setDateFin($_POST["dateFin"])
 				->build();

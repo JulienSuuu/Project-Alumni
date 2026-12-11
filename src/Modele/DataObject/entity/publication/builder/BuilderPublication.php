@@ -103,7 +103,7 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->dateDebut;
 	}
 
-	public function setDateDebut(?string $dateDebut): BuilderPublication
+	public function setDateDebut(?DateTime $dateDebut): BuilderPublication
 	{
 		$this->dateDebut = $dateDebut;return $this->self();
 	}
@@ -113,7 +113,7 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->dateFin;
 	}
 
-	public function setDateFin(?string $dateFin): BuilderPublication
+	public function setDateFin(?DateTime $dateFin): BuilderPublication
 	{
 		$this->dateFin = $dateFin;return $this->self();
 	}
