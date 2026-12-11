@@ -25,7 +25,7 @@ class EvenementRepository extends PublicationRepository
 
 	protected function getChildEntityName(): string
 	{
-		return "evenement";
+		return "evenements";
 	}
 
 	protected function getChildPrimaryKeyName(): string
@@ -50,7 +50,10 @@ class EvenementRepository extends PublicationRepository
 	protected function formatChildData(Entity $entity): array
 	{
 		return [
-			"idevenement" => $entity->id
+			"idevenement" => $entity->id,
+			"typeevenement" => $entity->getTypeEvenement()->value,
+			"heuredebut" => $entity->getHeureDebut()->format("H:i:s"),
+			"heurefin" => $entity->getHeureFin()->format("H:i:s"),
 		];
 	}
 
@@ -61,7 +64,7 @@ class EvenementRepository extends PublicationRepository
 	protected function formatMutableChildData(Entity $entity): array
 	{
 		return [
-			"typeevenement" => $entity->getTypeEvenement()
+			"typeevenement" => $entity->getTypeEvenement()->value
 		];
 	}
 
@@ -74,5 +77,11 @@ class EvenementRepository extends PublicationRepository
 			->setDataFromDb($data)
 			->build();
 	}
+
+//	public function getEvenementsByDepartement(array $departements): array {
+//		foreach ($departements as $departement) {
+//
+//		}
+//	}
 
 }
