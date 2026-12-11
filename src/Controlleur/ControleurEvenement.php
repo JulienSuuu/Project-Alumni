@@ -12,6 +12,7 @@ use WebApp\Attributes\routeur\GetMapping;
 use WebApp\Attributes\routeur\Is_Granted;
 use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
+use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\publication\builder\BuilderEvenement;
@@ -29,6 +30,7 @@ use WebApp\Services\DepartementService;
 #[RequireActif]
 class ControleurEvenement extends Controleur
 {
+	private ControleurErreur $controleurErreur;
     public function __construct(
         private DepartementService $departementService,
         private EvenementRepository $evenementRepository,
@@ -148,6 +150,7 @@ class ControleurEvenement extends Controleur
 
 	/**
 	 * @throws DateMalformedStringException
+	 * @throws DataNotFoundException
 	 */
 	#[PostMapping("/hub/evenements/creation")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
@@ -157,19 +160,33 @@ class ControleurEvenement extends Controleur
         //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
         //dateDebut est obligatoirement supérieure à la date actuelle
         //Il faut vérifier que dateFin>dateDebut
+		$userId = null;
+		try {
+			$userId = Session::getInstance()->getFromUser('id');
+		} catch (DataNotFoundException $e){
+			$this->controleurErreur->notFound(redirection:[
+				"controleur" =>'hub',
+				"action" => "evenements"
+			]);
+		}
 		$dateDebut = new DateTime($_POST["dateDebut"]);
 		//Rajoute un jour a la date de debut si datefin existe pas
-		$dateFin = new DateTime($_POST["dateFin"]) ??  new DateTime($_POST["dateDebut"])->add(new DateInterval('P1D'));
+		$dateFin = new DateTime($_POST["dateFin"]) ?? new DateTime($_POST["dateDebut"])->add(new DateInterval('P1D'));
 		if($dateFin > $dateDebut) {
 			$event = new BuilderEvenement()
 				->setTitre($_POST["titre"])
 				->setContenu($_POST["contenu"])
 				->setAffiche($_POST["afficheEvenement"] ?? null)
 				->setTypeEvenement(TypeEvenement::from($_POST["type"]))
-				->setDateDebut($_POST["dateDebut"])
-				->setDateFin($_POST["dateFin"])
+				->setDateDebut($dateDebut)
+				->setDateFin($dateFin)
+				->setDatePublication(new DateTime())
+				->setIdCreateur($userId)
+				->setHeureDebut($dateDebut)
+				->setHeureFin($dateFin)
 				->build();
 			$this->evenementRepository->save($event);
+			$this->afficherEvenements();
 		}
     }
 
@@ -377,7 +394,7 @@ class ControleurEvenement extends Controleur
                 $this->redirect('hub', 'evenements');
             }
             $evenement = $this->evenementRepository->findByPrimaryKey($id);
-            $evenement->setEtatPublication(EtatPublication::FERME);
+            $evenement->setEtatPublication(EtatPublication::EXPIRE);
             $this->evenementRepository->update($evenement);
             Session::getInstance()->flash_info("L'événement a été archivé");
         } catch (\Throwable $e) {
