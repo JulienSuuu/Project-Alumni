@@ -13,6 +13,9 @@ class Evenement extends Publication
 	private TypeEvenement $typeEvenement;
 	public function __construct(BuilderEvenement $builder) {
 		parent::__construct($builder);
+		$this->heureDebut = $builder->getHeureDebut();
+		$this->heureFin = $builder->getHeureFin();
+		$this->typeEvenement = $builder->getTypeEvenement();
 	}
 
 	public function getTypeEvenement(): TypeEvenement
