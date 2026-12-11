@@ -22,4 +22,34 @@ class BuilderEvenement extends BuilderPublication
 	{
 		return new Evenement($this);
 	}
+
+	public function getHeureDebut(): ?DateTime
+	{
+		return $this->heureDebut;
+	}
+
+	public function setHeureDebut(?DateTime $heureDebut): BuilderPublication
+	{
+		$this->heureDebut = $heureDebut;return $this->self();
+	}
+
+	public function getHeureFin(): ?DateTime
+	{
+		return $this->heureFin;
+	}
+
+	public function setHeureFin(?DateTime $heureFin): BuilderPublication
+	{
+		$this->heureFin = $heureFin;return $this->self();
+	}
+
+	public function getTypeEvenement(): ?TypeEvenement
+	{
+		return $this->typeEvenement;
+	}
+
+	public function setTypeEvenement(?TypeEvenement $typeEvenement): BuilderPublication
+	{
+		$this->typeEvenement = $typeEvenement;return $this->self();
+	}
 }
