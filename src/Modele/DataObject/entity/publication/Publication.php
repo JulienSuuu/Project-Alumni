@@ -18,7 +18,7 @@ abstract class Publication implements Entity, PublicationInterface
 	private DateTime $datePublication;
 	private DateTime $dateExpiration;
 	private string $idCreateur;
-	private string $affiche;
+	private ?string $affiche = null;
 	private DateTime $dateDebut;
 	private DateTime $dateFin;
 
@@ -43,7 +43,7 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->dateFin = $builder->getDateFin();
 	}
 
-	public function getAffiche(): string
+	public function getAffiche(): string|null
 	{
 		return $this->affiche;
 	}
