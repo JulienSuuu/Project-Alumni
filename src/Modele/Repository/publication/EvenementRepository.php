@@ -15,7 +15,12 @@ class EvenementRepository extends PublicationRepository
 
 	protected function getChildColumns(): array
 	{
-		return ["idevenement"];
+		return [
+			"idevenement",
+			"typeevenement",
+			"heuredebut",
+			"heurefin"
+		];
 	}
 
 	protected function getChildEntityName(): string
@@ -30,7 +35,7 @@ class EvenementRepository extends PublicationRepository
 
 	protected function getChildMutableColumns(): array
 	{
-		return [];
+		return ["typeevenement"];
 	}
 
 	protected function getJoinCondition(): string
@@ -49,9 +54,15 @@ class EvenementRepository extends PublicationRepository
 		];
 	}
 
+	/**
+	 * @param Evenement $entity
+	 * @return array
+	 */
 	protected function formatMutableChildData(Entity $entity): array
 	{
-		return [];
+		return [
+			"typeevenement" => $entity->getTypeEvenement()
+		];
 	}
 
 	/**
