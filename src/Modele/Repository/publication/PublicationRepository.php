@@ -4,6 +4,7 @@ namespace WebApp\Modele\Repository\publication;
 
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\publication\Publication;
+use WebApp\Modele\DataObject\enum\EtatPublication;
 use WebApp\Modele\Repository\base\JoinableRepository;
 
 /**
@@ -13,36 +14,40 @@ abstract class PublicationRepository extends JoinableRepository
 {
 	protected function getEntityName(): string
 	{
-		return "publication";
+		return "publications";
 	}
 
 	protected function getPrimaryKeyName(): string
 	{
-		return "id";
+		return "idpublication";
 	}
 
 	protected function getColumns(): array
 	{
 		return [
-			"id",
-			"titre",
-			"contenu",
+			"idpublication",
+			"titrepublication",
+			"descriptionpublication",
 			"datePublication",
-			"dureeDeVie",
-			"idCreateur",
-			"image"
+			"dateDebut",
+			"dateFin",
+			//"idCreateur",
+			"etatpublication",
+			"affiche"
 		];
 	}
 
 	protected function getMutableColumns(): array
 	{
 		return [
-			"titre",
-			"contenu",
+			"titrepublication",
+			"descriptionpublication",
 			"datePublication",
-			"dureeDeVie",
-			"idCreateur",
-			"image"
+			"dateDebut",
+			"dateFin",
+			//"idCreateur",
+			"etatpublication",
+			"affiche"
 		];
 	}
 
@@ -62,11 +67,14 @@ abstract class PublicationRepository extends JoinableRepository
 	protected function formatData(Entity $entity): array
 	{
 		return [
-			"id" => $entity->getId(),
-			"titre" => $entity->getTitre(),
-			"contenu" => $entity->getContenu(),
-			"datePublication" => $entity->getDatePublication(),
-			"idCreateur" => $entity->getIdCreateur(),
+			"idpublication" => $entity->getId(),
+			"datePublication" => $entity->getDatePublication()->format("Y-m-d\TH:i"),
+			"descriptionpublication" => $entity->getContenu(),
+			"titrepublication" => $entity->getTitre(),
+			"dateDebut" => $entity->getDateDebut()->format("Y-m-d\TH:i"),
+			"dateFin" => $entity->getDateFin()->format("Y-m-d\TH:i"),
+			//"idCreateur" => $entity->getIdCreateur(),
+			"etatpublication" => $entity->getEtat()->value,
 			"affiche" => $entity->getAffiche()
 		];
 	}
@@ -74,8 +82,8 @@ abstract class PublicationRepository extends JoinableRepository
 	protected function formatMutableData(Entity $entity): array
 	{
 		return [
-			"titre" => $entity->getTitre(),
-			"contenu" => $entity->getContenu(),
+			"titrepublication" => $entity->getTitre(),
+			"descriptionpublication" => $entity->getContenu(),
 			"image" => $entity->getAffiche()
 		];
 	}
