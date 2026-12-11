@@ -13,6 +13,7 @@ use WebApp\Attributes\routeur\PostMapping;
 use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\publication\builder\BuilderEvenement;
 use WebApp\Modele\DataObject\entity\publication\Evenement;
 use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatEvenement;
@@ -144,7 +145,10 @@ class ControleurEvenement extends Controleur
         ]);
     }
 
-    #[PostMapping("/hub/evenements/creation")]
+	/**
+	 * @throws DateMalformedStringException
+	 */
+	#[PostMapping("/hub/evenements/creation")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function creerEvenement(): void
     {
@@ -152,12 +156,19 @@ class ControleurEvenement extends Controleur
         //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
         //dateDebut est obligatoirement supérieure à la date actuelle
         //Il faut vérifier que dateFin>dateDebut
-        //$type = TypeEvenement::from($_POST["type"]);
-//		$dateDebut = new DateTime($_POST["dateDebut"]);
-//		$dateFin = new DateTime($_POST["dateFin"]);
-//		if($dateFin >= $dateDebut) {
-//
-//		}
+		$dateDebut = new DateTime($_POST["dateDebut"]);
+		$dateFin = new DateTime($_POST["dateFin"]);
+		if($dateFin > $dateDebut) {
+			$event = new BuilderEvenement()
+				->setTitre($_POST["titre"])
+				->setContenu($_POST["contenu"])
+				->setAffiche($_POST["afficheEvenement"])
+				->setTypeEvenement($_POST["type"])
+				->setDateDebut($_POST["dateDebut"])
+				->setDateFin($_POST["dateFin"])
+				->build();
+			$this->evenementRepository->save($event);
+		}
     }
 
     private function verifierDepartement(array $event, string $codeDep): bool
