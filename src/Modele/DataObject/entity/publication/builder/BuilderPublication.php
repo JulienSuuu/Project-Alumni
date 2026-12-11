@@ -5,9 +5,10 @@ namespace WebApp\Modele\DataObject\entity\publication\builder;
 use AllowDynamicProperties;
 use DateMalformedStringException;
 use DateTime;
+use Random\RandomException;
+use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\publication\Publication;
-use WebApp\Modele\DataObject\enum\EtatPublication;
 
 #[AllowDynamicProperties]
 abstract class BuilderPublication implements BuilderInterface
@@ -33,20 +34,12 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->self();
 	}
 
-	public function getEtatPublication(): EtatPublication
-	{
-		return $this->etatPublication;
-	}
-
-	public function setEtatPublication(string|EtatPublication $etatPublication): BuilderPublication
-	{
-		$this->etatPublication = is_string($etatPublication) ? EtatPublication::tryFrom($etatPublication) : $etatPublication;
-		return $this->self();
-	}
-
+	/**
+	 * @throws RandomException
+	 */
 	public function getId(): ?string
 	{
-		return $this->id;
+		return $this->id ?? UuidGenerator::guidv4();
 	}
 
 	public function getTitre(): ?string
@@ -72,6 +65,11 @@ abstract class BuilderPublication implements BuilderInterface
 	public function getIdCreateur(): ?string
 	{
 		return $this->idCreateur;
+	}
+
+	public function setDatePublication(?DateTime $datePublication): BuilderPublication
+	{
+		$this->datePublication = $datePublication;return $this->self();
 	}
 
 	public function setTitre(?string $titre): BuilderPublication
@@ -129,7 +127,6 @@ abstract class BuilderPublication implements BuilderInterface
 			->setDateExpiration(new DateTime($data["dureeDeVie"]))
 			->setIdCreateur($data["idCreateur"])
 			->setAffiche($data["affiche"])
-			->setEtatPublication($data["etatPublication"])
 		    ->setDateDebut($data["dateDebut"])
 			->setDateFin($data["dateFin"]);
 	}
