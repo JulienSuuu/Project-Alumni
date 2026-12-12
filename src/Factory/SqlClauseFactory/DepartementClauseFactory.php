@@ -78,4 +78,14 @@ class DepartementClauseFactory extends AbstractSqlClauseFactory
             allowedDepartement: $allowedDepartement,
         );
     }
+
+    public function sanatizeEventListWhere(array $whereCriteria, Utilisateur $user): array
+    {
+        $departements = $user->getNamedDepartements();
+        $allowedDepartement = $departements[0] ?? null;
+        return $this->sanitizer->sanitize(
+            whereCriteria: $whereCriteria,
+            allowedDepartement: $allowedDepartement,
+        );
+    }
 }

@@ -48,4 +48,9 @@ class PreaClauseFactory extends AbstractSqlClauseFactory
     {
         return $this->sanitizer->sanitizeUserListWhere($whereCriteria, $user);
     }
+
+    public function sanatizeEventListWhere(array $whereCriteria, Utilisateur $user): array
+    {
+        return [];
+    }
 }

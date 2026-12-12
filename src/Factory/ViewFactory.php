@@ -53,6 +53,21 @@ class ViewFactory
         };
     }
 
+    /**
+     * @throws ForbiddenException
+     */
+    function createViewForEventList(Role $role) : string {
+        return match ($role) {
+            Role::Alumni => "Alumni/evenements_list.php",
+            Role::Departement => "Departement/evenements_list.php",
+            Role::PREA => "Prea/evenements_list.php",
+            Role::AdminSystem => "Administrateur/evenements_list.php",
+            default => throw new ForbiddenException("Vous ne pouvez pas accéder à cette page"),
+        };
+    }
+
+
+
 
 
 

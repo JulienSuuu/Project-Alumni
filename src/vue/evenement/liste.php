@@ -15,7 +15,6 @@ use WebApp\Services\UrlService;
  * @var int $nbSupprimees
  * @var string $onglet
  * @var bool $estAdmin
- * @var bool $peutPublier
  * @var array<string, string> $departements
  * @var array<string, string> $typesEvenements
  * @var View $view
@@ -25,7 +24,6 @@ $evenements = $evenements ?? [];
 $departements = $departements ?? [];
 $typesEvenements = $typesEvenements ?? [];
 $estAdmin = $estAdmin ?? false;
-$peutPublier = $peutPublier ?? false;
 $onglet = $onglet ?? 'actives';
 $nbActives = $nbActives ?? count($evenements);
 $nbSupprimees = $nbSupprimees ?? 0;
@@ -120,7 +118,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
     </div>
 
     <div class="is-flex" style="gap: 10px;">
-        <?php if ($peutPublier): ?>
+
             <?= UI::buttonLink(
                     label: 'Nouvel événement',
                     url: UrlService::generateUrl('hub', 'evenements/formulaire'),
@@ -128,7 +126,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                     faIcon: 'fas fa-plus',
                     extraClasses: 'btn-primary-custom has-text-weight-semibold'
             ) ?>
-        <?php endif; ?>
+
         <?= UI::buttonLink(
                 label: 'Tableau de bord',
                 url: UrlService::generateUrl('hub', 'index'),
