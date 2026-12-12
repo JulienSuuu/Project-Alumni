@@ -140,11 +140,13 @@ class ControleurEvenement extends Controleur
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     public function afficherFormulaireCreationEvenement(): void
     {
+        $departements = $this->departementService->getDepartements();
         //Donner un arttibut pour les erreurs du nom errors
         $type = TypeEvenement::cases();
         $this->afficherVue('evenement/creer.php', [
             'titre' => "Creer un événement",
             'type' => $type,
+            'departements' => $departements,
         ]);
     }
 
