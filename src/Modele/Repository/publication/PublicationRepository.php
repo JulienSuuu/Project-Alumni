@@ -3,8 +3,10 @@
 namespace WebApp\Modele\Repository\publication;
 
 use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\Departement;
 use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatPublication;
+use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\JoinableRepository;
 
 /**

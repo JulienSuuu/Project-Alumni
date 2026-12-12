@@ -3,11 +3,14 @@
 namespace WebApp\Modele\Repository\publication;
 
 use DateMalformedStringException;
+use Exception;
 use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\Departement;
 use WebApp\Modele\DataObject\entity\publication\builder\BuilderEvenement;
 use WebApp\Modele\DataObject\entity\publication\Evenement;
 use WebApp\Modele\DataObject\enum\EtatEvenement;
+use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 
 #[Repository]
 class EvenementRepository extends PublicationRepository
@@ -78,10 +81,28 @@ class EvenementRepository extends PublicationRepository
 			->build();
 	}
 
-//	public function getEvenementsByDepartement(array $departements): array {
-//		foreach ($departements as $departement) {
-//
-//		}
-//	}
-
+	/**
+	 * @param Departement[] $departements
+	 * @return array
+	 * @throws DateMalformedStringException
+	 * @throws Exception
+	 */
+	public function getEvenementsByDepartement(array $departements): array
+	{
+		$result = [];
+		foreach ($departements as $departement) {
+			//TODO ATTENTION A BIEN CHANGER LA TABLE
+			$sql = "SELECT idevenement FROM cibler_departement WHERE nomdepartement = :nomdepartement";
+			$pdo = ConnexionBaseDeDonnees::getPdo();
+			$statement = $pdo->prepare($sql);
+			$statement->execute(["nomdepartement" => $departement->nomDepartement]);
+			foreach ($statement as $entity) {
+				if($entity === false) {
+					throw new Exception("{$this->getEntityName()} n'existe pas");
+				}
+				$result[] = $this->create($entity);
+			}
+		}
+		return array_values(array_unique($result, SORT_REGULAR));
+	}
 }
