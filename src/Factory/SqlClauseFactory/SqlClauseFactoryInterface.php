@@ -28,4 +28,6 @@ interface SqlClauseFactoryInterface
     public function getUserListClauseForUser(Utilisateur $user): array;
 
     public function sanitizeUserListWhere(array $whereCriteria, Utilisateur $user): array;
+
+    public function getEventListClauseForUser(Utilisateur $user): array;
 }

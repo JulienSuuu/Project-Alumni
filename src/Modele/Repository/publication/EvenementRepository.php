@@ -62,4 +62,6 @@ class EvenementRepository extends PublicationRepository
 			->setDataFromDb($data)
 			->build();
 	}
+
+
 }

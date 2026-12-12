@@ -38,7 +38,7 @@ class AlumniClauseFactory extends AbstractSqlClauseFactory
         return [];
     }
 
-    public function sanatizeEventListWhere(array $whereCriteria, Utilisateur $user): array
+    public function sanitizeEventListWhere(array $whereCriteria, Utilisateur $user): array
     {
         $departements = $user->getNamedDepartements();
         $allowedDepartement = $departements[0] ?? null;
@@ -46,5 +46,14 @@ class AlumniClauseFactory extends AbstractSqlClauseFactory
             whereCriteria: $whereCriteria,
             allowedDepartement: $allowedDepartement,
         );
+    }
+
+    public function getEventListClauseForUser(Utilisateur $user): array
+    {
+        return [
+        'any' => [
+            'departements_liste' => $user->getNamedDepartements(),
+        ],
+    ];
     }
 }

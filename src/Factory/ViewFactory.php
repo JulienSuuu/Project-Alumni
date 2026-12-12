@@ -66,6 +66,14 @@ class ViewFactory
         };
     }
 
+    function createViewForCreateEvent(Role $role) : string {
+        return match ($role) {
+            Role::PREA => "evenement/creer.php",
+            Role::Departement => "evenement/creer.php",
+            default => throw new ForbiddenException("Vous ne pouvez pas accéder à cette page"),
+        };
+    }
+
 
 
 
