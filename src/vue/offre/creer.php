@@ -17,11 +17,52 @@ $old = $oldData ?? [];
 
 $selectedType = (string)($old['type'] ?? '');
 $selectedNiveau = (string)($old['niveauRecherche'] ?? '');
-$selectedDeps = is_array($old['departements'] ?? null) ? $old['departements'] : [];
+$selectedDeps = is_array($old['departements'] ?? null) ? array_values($old['departements']) : [];
 
 $dateMin = date('Y-m-d');
 $dateValiditeDefaut = date('Y-m-d', strtotime('+60 days'));
 ?>
+
+<style>
+    .dept-autocomplete-wrapper {
+        position: relative;
+    }
+    .dept-suggestions-list {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        background: #FFFFFF;
+        border: 1px solid #D1D5DB;
+        border-radius: 6px;
+        margin-top: 4px;
+        max-height: 210px;
+        overflow-y: auto;
+        box-shadow: 0 8px 20px rgba(32, 39, 51, 0.12);
+        display: none;
+    }
+    .dept-suggestions-list.is-open {
+        display: block;
+    }
+    .dept-suggestion-item {
+        padding: 9px 14px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #F3F4F6;
+    }
+    .dept-suggestion-item:last-child {
+        border-bottom: none;
+    }
+    .dept-suggestion-item:hover,
+    .dept-suggestion-item.is-highlighted {
+        background-color: #EBF5FF;
+        color: #1E429F;
+    }
+</style>
 
 <div class="container is-max-desktop my-5">
     <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-5" style="gap: 12px;">
@@ -185,18 +226,42 @@ $dateValiditeDefaut = date('Y-m-d', strtotime('+60 days'));
                 </div>
             </div>
 
-            <div class="field mb-4">
-                <label class="label">Département(s) ciblé(s) <span class="has-text-danger">*</span></label>
-                <div class="is-flex is-flex-wrap-wrap" style="gap: 10px;">
-                    <?php foreach ($departements as $codeDep => $nomDep): ?>
-                        <label class="checkbox is-flex is-align-items-center py-2 px-3"
-                               style="border: 1px solid #E5E7EB; border-radius: 6px; background-color: #F9FAFB; gap: 8px; cursor: pointer;">
-                            <input type="checkbox" name="departements[]" value="<?= UI::e($codeDep) ?>"
-                                <?= in_array($codeDep, $selectedDeps, true) ? 'checked' : '' ?>>
-                            <span class="is-size-7 has-text-weight-semibold"><?= UI::e($nomDep) ?> (<?= UI::e($codeDep) ?>)</span>
-                        </label>
-                    <?php endforeach; ?>
+            <!-- Sélection multiple des départements par recherche et ajout à la liste -->
+            <div class="field mb-4"
+                 id="deptMultiPicker"
+                 data-departements="<?= UI::e((string)json_encode($departements, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>"
+                 data-initial="<?= UI::e((string)json_encode($selectedDeps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)) ?>">
+                <label class="label" for="inputDeptSearch">Département(s) ciblé(s) <span class="has-text-danger">*</span></label>
+
+                <div class="dept-autocomplete-wrapper">
+                    <div class="field has-addons mb-2">
+                        <div class="control is-expanded has-icons-left">
+                            <input class="input <?= isset($err['departements']) ? 'is-danger' : '' ?>"
+                                   type="text"
+                                   id="inputDeptSearch"
+                                   autocomplete="off"
+                                   placeholder="Tapez le nom d'une filière ou d'un département pour l'ajouter (ex : Informatique, GEA...)">
+                            <span class="icon is-small is-left"><i class="fas fa-magnifying-glass"></i></span>
+                        </div>
+                        <div class="control">
+                            <button type="button" id="btnAddDept" class="button is-info is-light has-text-weight-semibold">
+                                <span class="icon is-small"><i class="fas fa-plus"></i></span>
+                                <span>Ajouter</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="deptSuggestionsList" class="dept-suggestions-list"></div>
                 </div>
+
+                <div class="p-3" style="background-color: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px; min-height: 48px;">
+                    <p id="deptEmptyHint" class="is-size-7 has-text-grey mb-0">
+                        Aucun département sélectionné. Recherchez une filière ci-dessus pour l'ajouter à la liste.
+                    </p>
+                    <div id="deptSelectedTags" class="tags mb-0" style="gap: 6px;"></div>
+                    <div id="deptHiddenInputs"></div>
+                </div>
+
                 <?php if (isset($err['departements'])): ?>
                     <p class="help is-danger"><?= UI::e($err['departements']) ?></p>
                 <?php endif; ?>
@@ -264,6 +329,143 @@ $dateValiditeDefaut = date('Y-m-d', strtotime('+60 days'));
                     document.querySelector('#uploadFicheOffre .file-name').textContent = pdfInput.files[0].name;
                 }
             });
+        }
+
+        const picker = document.getElementById('deptMultiPicker');
+        if (picker) {
+            const allDepts = JSON.parse(picker.dataset.departements || '{}');
+            const initialDepts = JSON.parse(picker.dataset.initial || '[]');
+
+            const searchInput = document.getElementById('inputDeptSearch');
+            const addBtn = document.getElementById('btnAddDept');
+            const suggestionsList = document.getElementById('deptSuggestionsList');
+            const selectedTags = document.getElementById('deptSelectedTags');
+            const hiddenInputs = document.getElementById('deptHiddenInputs');
+            const emptyHint = document.getElementById('deptEmptyHint');
+
+            let selectedCodes = Array.isArray(initialDepts)
+                ? initialDepts.filter(code => Object.prototype.hasOwnProperty.call(allDepts, code))
+                : [];
+
+            function renderSelected() {
+                selectedTags.innerHTML = '';
+                hiddenInputs.innerHTML = '';
+                emptyHint.style.display = selectedCodes.length === 0 ? 'block' : 'none';
+
+                selectedCodes.forEach(code => {
+                    const label = allDepts[code] || code;
+
+                    const tag = document.createElement('span');
+                    tag.className = 'tag is-info is-light is-medium has-text-weight-semibold';
+                    tag.style.gap = '6px';
+                    tag.textContent = label + ' (' + code + ')';
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'delete is-small';
+                    delBtn.setAttribute('aria-label', 'Retirer ' + label);
+                    delBtn.addEventListener('click', () => {
+                        selectedCodes = selectedCodes.filter(c => c !== code);
+                        renderSelected();
+                        renderSuggestions(searchInput.value);
+                    });
+
+                    tag.appendChild(delBtn);
+                    selectedTags.appendChild(tag);
+
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'departements[]';
+                    input.value = code;
+                    hiddenInputs.appendChild(input);
+                });
+            }
+
+            function getMatchingCodes(query) {
+                const q = query.trim().toLowerCase();
+                return Object.keys(allDepts).filter(code => {
+                    if (selectedCodes.includes(code)) return false;
+                    if (q === '') return true;
+                    const label = (allDepts[code] || '').toLowerCase();
+                    return code.toLowerCase().includes(q) || label.includes(q);
+                });
+            }
+
+            function addDepartement(code) {
+                if (!code || !Object.prototype.hasOwnProperty.call(allDepts, code)) return;
+                if (!selectedCodes.includes(code)) {
+                    selectedCodes.push(code);
+                    renderSelected();
+                }
+                searchInput.value = '';
+                suggestionsList.classList.remove('is-open');
+            }
+
+            function renderSuggestions(query) {
+                const matches = getMatchingCodes(query);
+                suggestionsList.innerHTML = '';
+
+                if (matches.length === 0) {
+                    suggestionsList.classList.remove('is-open');
+                    return;
+                }
+
+                matches.forEach(code => {
+                    const item = document.createElement('div');
+                    item.className = 'dept-suggestion-item';
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = allDepts[code];
+
+                    const codeTag = document.createElement('span');
+                    codeTag.className = 'tag is-light is-rounded is-size-7 has-text-weight-bold';
+                    codeTag.textContent = code;
+
+                    item.appendChild(nameSpan);
+                    item.appendChild(codeTag);
+
+                    item.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        addDepartement(code);
+                    });
+
+                    suggestionsList.appendChild(item);
+                });
+
+                suggestionsList.classList.add('is-open');
+            }
+
+            searchInput.addEventListener('focus', () => renderSuggestions(searchInput.value));
+            searchInput.addEventListener('input', () => renderSuggestions(searchInput.value));
+
+            searchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const matches = getMatchingCodes(searchInput.value);
+                    if (matches.length > 0) {
+                        addDepartement(matches[0]);
+                    }
+                } else if (e.key === 'Escape') {
+                    suggestionsList.classList.remove('is-open');
+                }
+            });
+
+            addBtn.addEventListener('click', () => {
+                const matches = getMatchingCodes(searchInput.value);
+                if (matches.length > 0) {
+                    addDepartement(matches[0]);
+                } else {
+                    searchInput.focus();
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!picker.contains(e.target)) {
+                    suggestionsList.classList.remove('is-open');
+                }
+            });
+
+            renderSelected();
         }
     </script>
 </div>
