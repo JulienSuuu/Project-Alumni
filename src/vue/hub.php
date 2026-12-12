@@ -72,15 +72,15 @@ use WebApp\Services\UrlService;
                     </div>
                     <div class="media-content">
                         <p class="title is-5">Offres & Stages</p>
-                        <p class="subtitle is-6 has-text-grey">Sprint 3</p>
+                        <p class="subtitle is-6 has-text-grey">Consulter et déposer des offres</p>
                     </div>
                 </div>
                 <div class="content">
-                    Consultation et publication d'offres de stages.
+                    Consultation et publication d'offres de stages, d'alternance et d'emploi.
                 </div>
             </div>
             <footer class="card-footer">
-                <span class="card-footer-item has-text-grey-light">Prévu au Sprint 3</span>
+                <a href="<?= UrlService::generateUrl("hub", "offres") ?>" class="card-footer-item">Voir les offres</a>
             </footer>
         </div>
     </div>

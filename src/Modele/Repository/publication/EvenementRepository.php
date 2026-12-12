@@ -7,6 +7,7 @@ use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\publication\builder\BuilderEvenement;
 use WebApp\Modele\DataObject\entity\publication\Evenement;
+use WebApp\Modele\DataObject\enum\EtatEvenement;
 
 #[Repository]
 class EvenementRepository extends PublicationRepository
@@ -62,6 +63,7 @@ class EvenementRepository extends PublicationRepository
 			->setDataFromDb($data)
 			->build();
 	}
+
 
 
 }
