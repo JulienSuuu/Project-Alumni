@@ -5,11 +5,14 @@ use WebApp\Services\UrlService;
 /**
 * @var TypeEvenement[] $type
  * @var array|null $errors
+ * @var array|null $departements
  */
 
 $err = $errors ?? [];
-
+$dep = $departements ?? [];
+$isSelected=" ";
 $selectedType = $oldData->type ?? '';
+$selectedDepartements = $oldData->departements ?? [];
 $dateMin = date("Y-m-d\TH:i");
 
 ?>
@@ -117,28 +120,52 @@ $dateMin = date("Y-m-d\TH:i");
             </div>
 
             <div class="field mt-5 is-grouped is-grouped-left">
-                <div id="afficheEvenement" class="file has-name">
-                    <label class="file-label">
-                        <input class="file-input" type="file" name="resume" />
-                        <span class="file-cta">
+
+                <div class="column">
+                    <div class="field">
+                    <label class="label" for="departements">Département.s concerné.s <span class="has-text-danger">*</span></label>
+                    <div class="control">
+                        <div class="select is-multiple is-fullwidth <?= isset($err['departements']) ? 'is-danger' : '' ?>">
+                            <select name="departements[]" id="departements" multiple size="3">
+                                <?php foreach ($dep as $dept): ?>
+
+
+                                    <option value=" " >
+                                        <?= htmlspecialchars($dept
+) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                    </div>
+                    </div>
+                        <p class="help"> Maintenir CTLR ou Cmd pour sélectionner plusieurs départements</p>
+                </div>
+                    </div>
+                </div>
+
+            <div id="afficheEvenement" class="file has-name">
+                <label class="file-label">
+                    <input class="file-input" type="file" name="resume" />
+                    <span class="file-cta">
                             <span class="file-icon">
                                 <i class="fas fa-upload"></i>
                             </span>
                             <span class="file-label"> Ajouter une affiche </span>
                             </span>
-                        <span class="file-name"> Aucun fichier ajouté </span>
-                    </label>
-                </div>
+                    <span class="file-name"> Aucun fichier ajouté </span>
+                </label>
+            </div>
 
-                <script>
-                    const fileInput = document.querySelector("#afficheEvenement input[type=file]");
-                    fileInput.onchange = () => {
-                        if (fileInput.files.length > 0) {
-                            const fileName = document.querySelector("#afficheEvenement .file-name");
-                            fileName.textContent = fileInput.files[0].name;
-                        }
-                    };
-                </script>
+            <script>
+                const fileInput = document.querySelector("#afficheEvenement input[type=file]");
+                fileInput.onchange = () => {
+                    if (fileInput.files.length > 0) {
+                        const fileName = document.querySelector("#afficheEvenement .file-name");
+                        fileName.textContent = fileInput.files[0].name;
+                    }
+                };
+            </script>
+
             </div>
 
 
