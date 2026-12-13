@@ -11,78 +11,83 @@ use WebApp\Modele\Repository\base\JoinableRepository;
  */
 abstract class PublicationRepository extends JoinableRepository
 {
-	protected function getEntityName(): string
-	{
-		return "publication";
-	}
+    protected function getEntityName(): string
+    {
+        return "publications";
+    }
 
-	protected function getPrimaryKeyName(): string
-	{
-		return "id";
-	}
+    protected function getPrimaryKeyName(): string
+    {
+        return "idpublication";
+    }
 
-	protected function getColumns(): array
-	{
-		return [
-			"id",
-			"titre",
-			"contenu",
-			"datePublication",
-			"dureeDeVie",
-			"idCreateur",
-			"etatPublication",
-			"image"
-		];
-	}
+    protected function getColumns(): array
+    {
+        return [
+            "idpublication",
+            "titrepublication",
+            "descriptionpublication",
+            "datepublication",
+            "datedebut",
+            "datefin",
+            "dateexpiration",
+            "etatpublication",
+            "affiche"
+        ];
+    }
 
-	protected function getMutableColumns(): array
-	{
-		return [
-			"titre",
-			"contenu",
-			"datePublication",
-			"dureeDeVie",
-			"idCreateur",
-			"etatPublication",
-			"image"
-		];
-	}
+    protected function getMutableColumns(): array
+    {
+        return [
+            "titrepublication",
+            "descriptionpublication",
+            "datedebut",
+            "datefin",
+            "dateexpiration",
+            "etatpublication",
+            "affiche"
+        ];
+    }
 
-	/**
-	 * @param E $entity
-	 * @return int|string
-	 */
-	protected function getEntityPrimaryKey(Entity $entity): int|string
-	{
-		return $entity->id;
-	}
+    /**
+     * @param E $entity
+     */
+    protected function getEntityPrimaryKey(Entity $entity): int|string
+    {
+        return $entity->id;
+    }
 
-	/**
-	 * @param E $entity
-	 * @return array
-	 */
-	protected function formatData(Entity $entity): array
-	{
-		return [
-			"id" => $entity->getId(),
-			"titre" => $entity->getTitre(),
-			"contenu" => $entity->getContenu(),
-			"datePublication" => $entity->getDatePublication(),
-			"dureeDeVie" => $entity->getDureeDeVie(),
-			"idCreateur" => $entity->getIdCreateur(),
-			"etatPublication" => $entity->getEtatPublication(),
-			"image" => $entity->getImage()
-		];
-	}
+    /**
+     * @param E $entity
+     */
+    protected function formatData(Entity $entity): array
+    {
+        return [
+            "idpublication"          => $entity->getId(),
+            "titrepublication"       => $entity->getTitre(),
+            "descriptionpublication" => $entity->getContenu(),
+            "datepublication"        => $entity->getDatePublication()->format('Y-m-d'),
+            "datedebut"              => $entity->getDateDebut()?->format('Y-m-d'),
+            "datefin"                => $entity->getDateFin()?->format('Y-m-d'),
+            "dateexpiration"         => $entity->getDateExpiration()->format('Y-m-d'),
+            "etatpublication"        => $entity->getEtatPublication()->value,
+            "affiche"                => $entity->getAffiche(),
+        ];
+    }
 
-	protected function formatMutableData(Entity $entity): array
-	{
-		return [
-			"titre" => $entity->getTitre(),
-			"contenu" => $entity->getContenu(),
-			"dureeDeVie" => $entity->getDureeDeVie(),
-			"etatPublication" => $entity->getEtatPublication(),
-			"image" => $entity->getImage()
-		];
-	}
+    /**
+     * @param E $entity
+     */
+    protected function formatMutableData(Entity $entity): array
+    {
+        return [
+            "titrepublication"       => $entity->getTitre(),
+            "descriptionpublication" => $entity->getContenu(),
+            "datedebut"              => $entity->getDateDebut()?->format('Y-m-d'),
+            "datefin"                => $entity->getDateFin()?->format('Y-m-d'),
+            "dateexpiration"         => $entity->getDateExpiration()->format('Y-m-d'),
+            "etatpublication"        => $entity->getEtatPublication()->value,
+            "affiche"                => $entity->getAffiche(),
+        ];
+    }
 }
