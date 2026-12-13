@@ -73,8 +73,5 @@ use WebApp\Modele\Repository\Filtering\Superior;
             ];
         }
 
-        public function getDefaultSort(): string
-        {
-            return "";
-        }
+
     }

@@ -47,7 +47,7 @@ class EvenementRepository extends PublicationRepository
 
 	protected function getJoinCondition(): string
 	{
-		return "p.idpublication = c.idevenement";
+		return "p.idpublication = e.idevenement";
 	}
 
 	/**
@@ -110,7 +110,7 @@ class EvenementRepository extends PublicationRepository
         int $parPage = 10,
         array $filters = [],
         array $where = [],
-        ?string $sortKey = null,
+        ?string $sortKey = "dateDebut",
         ?string $direction = null,
     ): array {
         $pdo = ConnexionBaseDeDonnees::getPdo();
@@ -126,10 +126,10 @@ class EvenementRepository extends PublicationRepository
             );
 
         $builder = new JoinSqlQueryBuilder($builderPag)
-            ->join("publication p", "p.idpublication = evenement.idevenement");
+            ->join("publications p", "p.idpublication = evenements.idevenement");
 
         $builder = new JoinSqlQueryBuilder($builder)
-            ->leftJoin("cibler_departement_evenement cde", "cde.idevenement = evenement.idevenement");
+            ->leftJoin("cibler_departement_evenement cde", "cde.idevenement = evenements.idevenement");
 
         [$sql, $params] = $builder->build();
 

@@ -47,6 +47,7 @@ class Evenement extends Publication
 
     public function getDepartementsCibles()
     {
+        return [];
     }
 
 
