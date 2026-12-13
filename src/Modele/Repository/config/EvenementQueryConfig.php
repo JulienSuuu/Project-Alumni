@@ -2,6 +2,7 @@
 
 namespace WebApp\Modele\Repository\config;
 
+use WebApp\Modele\Repository\Filtering\Any;
 use WebApp\Modele\Repository\Filtering\Between;
 use WebApp\Modele\Repository\Filtering\Equals;
 use WebApp\Modele\Repository\Filtering\FilterColumn;
@@ -50,6 +51,10 @@ final class EvenementQueryConfig extends PublicationQueryConfig implements Table
                 'heurefin' => [
                     'column' => 'heurefin',
                     'filters' => [Equals::class, NotEquals::class],
+                ],
+                'departements' => [
+                    'column' => 'cde.nomdepartement',
+                    'filters' => [Any::class],
                 ]
         ];
     }
