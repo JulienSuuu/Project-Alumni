@@ -46,7 +46,7 @@ class EvenementRepository extends PublicationRepository
 
 	protected function getJoinCondition(): string
 	{
-		return "";
+		return "p.idpublication = c.idevenement";
 	}
 
 	/**
