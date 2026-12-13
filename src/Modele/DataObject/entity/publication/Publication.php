@@ -10,119 +10,148 @@ use WebApp\Modele\DataObject\enum\EtatPublication;
 
 abstract class Publication implements Entity, PublicationInterface
 {
-	readonly public string $id;
-	private string $titre;
-	private string $contenu;
-	private DateTime $datePublication;
-	private DateTime $dateExpiration;
-	private string $idCreateur;
-	private EtatPublication $etatPublication;
-	private string $affiche;
+    readonly public string $id;
+    private string $titre;
+    private string $contenu;
+    private DateTime $datePublication;
+    private ?DateTime $dateDebut;
+    private ?DateTime $dateFin;
+    private DateTime $dateExpiration;
+    private ?string $idCreateur;
+    private EtatPublication $etatPublication;
+    private ?string $affiche;
 
-	public function hasEtat(EtatPublication $etatPublication): bool
-	{
-		return $this->etatPublication === $etatPublication;
-	}
+    public function hasEtat(EtatPublication $etatPublication): bool
+    {
+        return $this->etatPublication === $etatPublication;
+    }
 
-	public function hasId(string $id): bool
-	{
-		return $this->id === $id;
-	}
+    public function hasId(string $id): bool
+    {
+        return $this->id === $id;
+    }
 
-	public function __construct(BuilderPublication $builder)
-	{
-		$this->id = $builder->getId();
-		$this->titre = $builder->getTitre();
-		$this->contenu = $builder->getContenu();
-		$this->datePublication = $builder->getDatePublication();
-		$this->dureeDeVie = $builder->getDateExpiration();
-		$this->idCreateur = $builder->getIdCreateur();
-		$this->etatPublication = $builder->getEtatPublication();
-		$this->image = $builder->getAffiche();
-	}
+    public function __construct(BuilderPublication $builder)
+    {
+        $this->id = $builder->getId();
+        $this->titre = $builder->getTitre();
+        $this->contenu = $builder->getContenu();
+        $this->datePublication = $builder->getDatePublication();
+        $this->dateDebut = $builder->getDateDebut();
+        $this->dateFin = $builder->getDateFin();
+        $this->dateExpiration = $builder->getDateExpiration();
+        $this->idCreateur = $builder->getIdCreateur();
+        $this->etatPublication = $builder->getEtatPublication();
+        $this->affiche = $builder->getAffiche();
+    }
 
-	public function getAffiche(): string
-	{
-		return $this->affiche;
-	}
+    public function getAffiche(): ?string
+    {
+        return $this->affiche;
+    }
 
-	public function setAffiche(string $affiche): void
-	{
-		$this->affiche = $affiche;
-	}
+    public function setAffiche(?string $affiche): void
+    {
+        $this->affiche = $affiche;
+    }
 
-	public function getId(): string
-	{
-		return $this->id;
-	}
+    public function getImage(): ?string
+    {
+        return $this->affiche;
+    }
 
-	public function getTitre(): string
-	{
-		return $this->titre;
-	}
+    public function getId(): string
+    {
+        return $this->id;
+    }
 
-	public function getContenu(): string
-	{
-		return $this->contenu;
-	}
+    public function getTitre(): string
+    {
+        return $this->titre;
+    }
 
-	public function getDatePublication(): DateTime
-	{
-		return $this->datePublication;
-	}
+    public function getContenu(): string
+    {
+        return $this->contenu;
+    }
 
-	public function getDureeDeVie(): DateTime
-	{
-		return $this->dureeDeVie;
-	}
+    public function getDatePublication(): DateTime
+    {
+        return $this->datePublication;
+    }
 
-	public function getIdCreateur(): string
-	{
-		return $this->idCreateur;
-	}
+    public function getDateDebut(): ?DateTime
+    {
+        return $this->dateDebut;
+    }
 
-	public function getEtatPublication(): EtatPublication
-	{
-		return $this->etatPublication;
-	}
+    public function setDateDebut(?DateTime $dateDebut): void
+    {
+        $this->dateDebut = $dateDebut;
+    }
 
-	public function getDateExpiration(): DateTime
-	{
-		return $this->dateExpiration;
-	}
+    public function getDateFin(): ?DateTime
+    {
+        return $this->dateFin;
+    }
 
-	public function setTitre(string $titre): void
-	{
-		$this->titre = $titre;
-	}
+    public function setDateFin(?DateTime $dateFin): void
+    {
+        $this->dateFin = $dateFin;
+    }
 
-	public function setContenu(string $contenu): void
-	{
-		$this->contenu = $contenu;
-	}
+    public function getDureeDeVie(): DateTime
+    {
+        return $this->dateExpiration;
+    }
 
-	public function setDatePublication(DateTime $datePublication): void
-	{
-		$this->datePublication = $datePublication;
-	}
+    public function getIdCreateur(): ?string
+    {
+        return $this->idCreateur;
+    }
 
-	public function setDureeDeVie(DateTime $dureeDeVie): void
-	{
-		$this->dureeDeVie = $dureeDeVie;
-	}
+    public function getEtatPublication(): EtatPublication
+    {
+        return $this->etatPublication;
+    }
 
-	public function setIdCreateur(string $idCreateur): void
-	{
-		$this->idCreateur = $idCreateur;
-	}
+    public function getDateExpiration(): DateTime
+    {
+        return $this->dateExpiration;
+    }
 
-	public function setEtatPublication(EtatPublication $etatPublication): void
-	{
-		$this->etatPublication = $etatPublication;
-	}
+    public function setTitre(string $titre): void
+    {
+        $this->titre = $titre;
+    }
 
-	public function setDateExpiration(DateTime $dateExpiration): void
-	{
-		$this->dateExpiration = $dateExpiration;
-	}
+    public function setContenu(string $contenu): void
+    {
+        $this->contenu = $contenu;
+    }
+
+    public function setDatePublication(DateTime $datePublication): void
+    {
+        $this->datePublication = $datePublication;
+    }
+
+    public function setDureeDeVie(DateTime $dureeDeVie): void
+    {
+        $this->dateExpiration = $dureeDeVie;
+    }
+
+    public function setIdCreateur(?string $idCreateur): void
+    {
+        $this->idCreateur = $idCreateur;
+    }
+
+    public function setEtatPublication(EtatPublication $etatPublication): void
+    {
+        $this->etatPublication = $etatPublication;
+    }
+
+    public function setDateExpiration(DateTime $dateExpiration): void
+    {
+        $this->dateExpiration = $dateExpiration;
+    }
 }

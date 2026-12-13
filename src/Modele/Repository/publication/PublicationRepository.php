@@ -30,66 +30,67 @@ abstract class PublicationRepository extends JoinableRepository
 			"idpublication",
 			"titrepublication",
 			"descriptionpublication",
-			"datePublication",
+			"datepublication",
             "datedebut",
             "datefin",
 			"dateexpiration",
-			"etatPublication",
-            "idCreateur",
+			"etatpublication",
 			"affiche"
 		];
 	}
 
-	protected function getMutableColumns(): array
-	{
-		return [
-			"titrepublication",
-			"descriptionpublication",
-			"datePublication",
-			"dateexpiration",
-			"idCreateur",
-			"etatPublication",
-			"affiche"
-		];
-	}
+    protected function getMutableColumns(): array
+    {
+        return [
+            "titrepublication",
+            "descriptionpublication",
+            "datedebut",
+            "datefin",
+            "dateexpiration",
+            "etatpublication",
+            "affiche"
+        ];
+    }
 
-	/**
-	 * @param E $entity
-	 * @return int|string
-	 */
-	protected function getEntityPrimaryKey(Entity $entity): int|string
-	{
-		return $entity->id;
-	}
+    /**
+     * @param E $entity
+     */
+    protected function getEntityPrimaryKey(Entity $entity): int|string
+    {
+        return $entity->id;
+    }
 
-	/**
-	 * @param E $entity
-	 * @return array
-	 */
-	protected function formatData(Entity $entity): array
-	{
-		return [
-			"idPublication" => $entity->getId(),
-			"titrepublication" => $entity->getTitre(),
-			"descriptionpublication" => $entity->getContenu(),
-			"datePublication" => $entity->getDatePublication(),
-			"dateexpiration" => $entity->getDureeDeVie(),
-			"idCreateur" => $entity->getIdCreateur(),
-			"etatPublication" => $entity->getEtatPublication(),
-			"affiche" => $entity->getImage()
-		];
-	}
+    /**
+     * @param E $entity
+     */
+    protected function formatData(Entity $entity): array
+    {
+        return [
+            "idpublication"          => $entity->getId(),
+            "titrepublication"       => $entity->getTitre(),
+            "descriptionpublication" => $entity->getContenu(),
+            "datepublication"        => $entity->getDatePublication()->format('Y-m-d'),
+            "datedebut"              => $entity->getDateDebut()?->format('Y-m-d'),
+            "datefin"                => $entity->getDateFin()?->format('Y-m-d'),
+            "dateexpiration"         => $entity->getDateExpiration()->format('Y-m-d'),
+            "etatpublication"        => $entity->getEtatPublication()->value,
+            "affiche"                => $entity->getAffiche(),
+        ];
+    }
 
-	protected function formatMutableData(Entity $entity): array
-	{
-		return [
-			"titrepublication" => $entity->getTitre(),
-			"descriptionpublication" => $entity->getContenu(),
-			"dateexpiration" => $entity->getDureeDeVie(),
-			"etatPublication" => $entity->getEtatPublication(),
-			"affiche" => $entity->getImage()
-		];
-	}
-
-
+    /**
+     * @param E $entity
+     */
+    protected function formatMutableData(Entity $entity): array
+    {
+        return [
+            "titrepublication"       => $entity->getTitre(),
+            "descriptionpublication" => $entity->getContenu(),
+            "datedebut"              => $entity->getDateDebut()?->format('Y-m-d'),
+            "datefin"                => $entity->getDateFin()?->format('Y-m-d'),
+            "dateexpiration"         => $entity->getDateExpiration()->format('Y-m-d'),
+            "etatpublication"        => $entity->getEtatPublication()->value,
+            "affiche"                => $entity->getAffiche(),
+        ];
+    }
 }
