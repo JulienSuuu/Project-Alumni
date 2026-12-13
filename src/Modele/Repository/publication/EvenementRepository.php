@@ -16,6 +16,10 @@ use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 #[Repository]
 class EvenementRepository extends PublicationRepository
 {
+	protected function getPrimaryKeyName(): string
+	{
+		return $this->getChildPrimaryKeyName();
+	}
 
 	protected function getChildColumns(): array
 	{
@@ -93,18 +97,18 @@ class EvenementRepository extends PublicationRepository
 	public function getEvenementsByDepartement(array $departements): array
 	{
 		$result = [];
-		foreach ($departements as $departement) {
-			$sql = "SELECT idevenement FROM cibler_departement_evenement WHERE nomdepartement = :nomdepartement";
-			$pdo = ConnexionBaseDeDonnees::getPdo();
-			$statement = $pdo->prepare($sql);
+		$pdo = ConnexionBaseDeDonnees::getPdo();
+		$statement = $pdo->prepare(
+			"SELECT idevenement FROM cibler_departement_evenement WHERE nomdepartement = :nomdepartement"
+		);
+		foreach (array_keys($departements) as $departement) {
 			$statement->execute(["nomdepartement" => $departement]);
-			foreach ($statement as $entity) {
-				if ($entity === false) {
-					throw new Exception("{$this->getEntityName()} n'existe pas");
-				}
-				$result[] = $this->create($entity);
+			foreach ($statement as $ids) {
+				var_dump($ids["idevenement"]);
+				$result[] = $this->findByPrimaryKey($ids["idevenement"]);
 			}
 		}
+
 		return array_values(array_unique($result, SORT_REGULAR));
 	}
 

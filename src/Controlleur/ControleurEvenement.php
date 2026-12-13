@@ -41,7 +41,10 @@ class ControleurEvenement extends Controleur
         return 'layoutHub.php';
     }
 
-    #[GetMapping("/hub/evenements")]
+	/**
+	 * @throws DateMalformedStringException
+	 */
+	#[GetMapping("/hub/evenements")]
     public function afficherEvenements(): void
     {
         $pageActuelle = max(1, (int)($_GET['page'] ?? 1));
@@ -154,7 +157,7 @@ class ControleurEvenement extends Controleur
 	 * @throws DataNotFoundException
 	 */
 	#[PostMapping("/hub/evenements/creation")]
-    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+    #[Is_Granted([Role::Departement, Role::PREA])]
     public function creerEvenement(): void
     {
         //On récupère toutes les infos passées dans le $_POST
@@ -172,7 +175,9 @@ class ControleurEvenement extends Controleur
 		}
 		$dateDebut = new DateTime($_POST["dateDebut"]);
 		//Rajoute un jour a la date de debut si datefin existe pas
-		$dateFin = new DateTime($_POST["dateFin"]) ?? new DateTime($_POST["dateDebut"])->add(new DateInterval('P1D'));
+		$dateFin = !empty($_POST["dateFin"])
+			? new DateTime($_POST["dateFin"])
+			: (clone $dateDebut)->add(new DateInterval('P1D'));
 		if($dateFin > $dateDebut) {
 			$event = new BuilderEvenement()
 				->setTitre($_POST["titre"])
@@ -183,13 +188,13 @@ class ControleurEvenement extends Controleur
 				->setDateFin($dateFin)
 				->setDatePublication(new DateTime())
 				->setIdCreateur($userId)
+				->setDateExpiration($dateFin)
 				->setHeureDebut($dateDebut)
 				->setHeureFin($dateFin)
 				->build();
 			$this->evenementRepository->save($event);
-			var_dump($_POST["departements"]);
 			$this->evenementRepository->assignDepartement($_POST["departements"], $event);
-			$this->afficherEvenements();
+			$this->redirect('hub', 'evenements');
 		}
     }
 

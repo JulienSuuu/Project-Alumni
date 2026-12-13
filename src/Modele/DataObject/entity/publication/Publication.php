@@ -44,6 +44,7 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->dateDebut = $builder->getDateDebut();
 		$this->dateFin = $builder->getDateFin();
 		$this->etat = $builder->getEtat();
+		$this->dateExpiration = $builder->getDateExpiration();
 	}
 
 	public function getEtat(): EtatPublication
