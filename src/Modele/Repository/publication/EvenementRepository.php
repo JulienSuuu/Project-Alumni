@@ -4,6 +4,7 @@ namespace WebApp\Modele\Repository\publication;
 
 use DateMalformedStringException;
 use Exception;
+use PDO;
 use WebApp\Attributes\component\Repository;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\Departement;
@@ -16,11 +17,6 @@ use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 #[Repository]
 class EvenementRepository extends PublicationRepository
 {
-	protected function getPrimaryKeyName(): string
-	{
-		return $this->getChildPrimaryKeyName();
-	}
-
 	protected function getChildColumns(): array
 	{
 		return [
@@ -99,17 +95,32 @@ class EvenementRepository extends PublicationRepository
 		$result = [];
 		$pdo = ConnexionBaseDeDonnees::getPdo();
 		$statement = $pdo->prepare(
-			"SELECT idevenement FROM cibler_departement_evenement WHERE nomdepartement = :nomdepartement"
+			'SELECT p.idpublication AS id,
+				p.titrepublication AS titre,
+       			p.descriptionpublication AS contenu,
+       			p.datepublication AS "datePublication",
+       			p.dateexpiration AS "dureeDeVie",
+       			p.datedebut AS "dateDebut",
+       			p.datefin AS "dateFin",
+				p.affiche,
+       			p.etatpublication AS etat,
+       			e.idauteur AS "idCreateur",
+       			e.heuredebut, e.heurefin, e.typeevenement,
+       			e.idevenement
+         		FROM cibler_departement_evenement c
+         		JOIN evenements e ON e.idevenement = c.idevenement
+         		JOIN publications p ON p.idpublication = e.idevenement
+         		WHERE c.nomdepartement = :nomdepartement'
 		);
+
 		foreach (array_keys($departements) as $departement) {
 			$statement->execute(["nomdepartement" => $departement]);
-			foreach ($statement as $ids) {
-				var_dump($ids["idevenement"]);
-				$result[] = $this->findByPrimaryKey($ids["idevenement"]);
+			foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+				$result[$row['idevenement']] = $row;
 			}
 		}
 
-		return array_values(array_unique($result, SORT_REGULAR));
+		return array_values($result);
 	}
 
 	/**

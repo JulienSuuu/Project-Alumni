@@ -143,8 +143,9 @@ abstract class BuilderPublication implements BuilderInterface
 			->setDateExpiration(new DateTime($data["dureeDeVie"]))
 			->setIdCreateur($data["idCreateur"])
 			->setAffiche($data["affiche"])
-			->setDateDebut($data["dateDebut"])
-			->setDateFin($data["dateFin"]);
+			->setDateDebut(new DateTime($data["dateDebut"]))
+			->setDateFin(new DateTime($data["dateFin"]))
+			->setDatePublication(new DateTime($data["datePublication"]));
 	}
 
 	abstract function self(): BuilderPublication;

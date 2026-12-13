@@ -38,7 +38,7 @@ abstract class Publication implements Entity, PublicationInterface
 		$this->titre = $builder->getTitre();
 		$this->contenu = $builder->getContenu();
 		$this->datePublication = $builder->getDatePublication();
-		$this->dureeDeVie = $builder->getDateExpiration();
+		$this->dateExpiration = $builder->getDateExpiration();
 		$this->idCreateur = $builder->getIdCreateur();
 		$this->affiche = $builder->getAffiche();
 		$this->dateDebut = $builder->getDateDebut();
@@ -92,11 +92,6 @@ abstract class Publication implements Entity, PublicationInterface
 		return $this->datePublication;
 	}
 
-	public function getDureeDeVie(): DateTime
-	{
-		return $this->dureeDeVie;
-	}
-
 	public function getIdCreateur(): string
 	{
 		return $this->idCreateur;
@@ -120,11 +115,6 @@ abstract class Publication implements Entity, PublicationInterface
 	public function setDatePublication(DateTime $datePublication): void
 	{
 		$this->datePublication = $datePublication;
-	}
-
-	public function setDureeDeVie(DateTime $dureeDeVie): void
-	{
-		$this->dureeDeVie = $dureeDeVie;
 	}
 
 	public function setIdCreateur(string $idCreateur): void
