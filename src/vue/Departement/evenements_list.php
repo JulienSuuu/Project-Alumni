@@ -14,7 +14,6 @@ use WebApp\Services\UrlService;
  * @var int $nbActives
  * @var int $nbSupprimees
  * @var string $onglet
- * @var bool $estAdmin
  * @var array<string, string> $departements
  * @var array<string, string> $typesEvenements
  * @var View $view
@@ -23,7 +22,6 @@ use WebApp\Services\UrlService;
 $evenements = $evenements ?? [];
 $departements = $departements ?? [];
 $typesEvenements = $typesEvenements ?? [];
-$estAdmin = $estAdmin ?? false;
 $onglet = $onglet ?? 'actives';
 $nbActives = $nbActives ?? count($evenements);
 $nbSupprimees = $nbSupprimees ?? 0;
@@ -146,7 +144,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
 
     <div class="column" style="min-width: 0; flex: 1;">
         <div class="surface-card" style="width: 100%; max-width: 100%;">
-            <?php if ($estAdmin): ?>
+
                 <div class="tabs event-tabs mb-0">
                     <ul>
                         <li class="<?= $onglet === 'actives' ? 'is-active' : '' ?>">
@@ -165,7 +163,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                         </li>
                     </ul>
                 </div>
-            <?php endif; ?>
+
 
             <?= $view->render('composants/list_header', [
                 'titreListe' => $onglet === 'supprimees' ? "Publications d'événements supprimées" : "Publications d'événements"
@@ -209,7 +207,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                             $dateFinTxt = $formatDate($event['dateFin'] ?? null, true);
                             $datePubTxt = $formatDate($event['datePublication'] ?? null, false);
 
-                            $peutSupprimer = $estAdmin && !$estSupprime;
+                            $peutSupprimer = !$estSupprime;
                             ?>
                             <div class="column is-half">
                                 <article class="event-card <?= $estSupprime ? 'event-card--deleted' : '' ?>">

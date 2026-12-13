@@ -3,6 +3,7 @@
 namespace WebApp\Modele\DataObject\ValueObject;
 
 use WebApp\Modele\DataObject\entity\publication\Evenement;
+use WebApp\Modele\DataObject\entity\utilisateur\extension\EvenementData;
 
 class EventListResultat
 {

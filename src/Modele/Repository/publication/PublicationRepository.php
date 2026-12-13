@@ -16,38 +16,40 @@ abstract class PublicationRepository extends JoinableRepository
 {
 	protected function getEntityName(): string
 	{
-		return "publication";
+		return "publications";
 	}
 
 	protected function getPrimaryKeyName(): string
 	{
-		return "id";
+		return "idpublication";
 	}
 
 	protected function getColumns(): array
 	{
 		return [
-			"id",
-			"titre",
-			"contenu",
+			"idpublication",
+			"titrepublication",
+			"descriptionpublication",
 			"datePublication",
-			"dureeDeVie",
-			"idCreateur",
+            "datedebut",
+            "datefin",
+			"dateexpiration",
 			"etatPublication",
-			"image"
+            "idCreateur",
+			"affiche"
 		];
 	}
 
 	protected function getMutableColumns(): array
 	{
 		return [
-			"titre",
-			"contenu",
+			"titrepublication",
+			"descriptionpublication",
 			"datePublication",
-			"dureeDeVie",
+			"dateexpiration",
 			"idCreateur",
 			"etatPublication",
-			"image"
+			"affiche"
 		];
 	}
 
@@ -67,75 +69,27 @@ abstract class PublicationRepository extends JoinableRepository
 	protected function formatData(Entity $entity): array
 	{
 		return [
-			"id" => $entity->getId(),
-			"titre" => $entity->getTitre(),
-			"contenu" => $entity->getContenu(),
+			"idPublication" => $entity->getId(),
+			"titrepublication" => $entity->getTitre(),
+			"descriptionpublication" => $entity->getContenu(),
 			"datePublication" => $entity->getDatePublication(),
-			"dureeDeVie" => $entity->getDureeDeVie(),
+			"dateexpiration" => $entity->getDureeDeVie(),
 			"idCreateur" => $entity->getIdCreateur(),
 			"etatPublication" => $entity->getEtatPublication(),
-			"image" => $entity->getImage()
+			"affiche" => $entity->getImage()
 		];
 	}
 
 	protected function formatMutableData(Entity $entity): array
 	{
 		return [
-			"titre" => $entity->getTitre(),
-			"contenu" => $entity->getContenu(),
-			"dureeDeVie" => $entity->getDureeDeVie(),
+			"titrepublication" => $entity->getTitre(),
+			"descriptionpublication" => $entity->getContenu(),
+			"dateexpiration" => $entity->getDureeDeVie(),
 			"etatPublication" => $entity->getEtatPublication(),
-			"image" => $entity->getImage()
+			"affiche" => $entity->getImage()
 		];
 	}
 
-    /**
-     * @param array<string, mixed> $filters
-     * @param array<string, array<string, mixed>> $where
-     * @return Entity[]
-     */
-    public function getPage(
-        int $page,
-        int $parPage = 10,
-        array $filters = [],
-        array $where = [],
-        ?string $sortKey = null,
-        ?string $direction = null,
-    ): array {
-        $pdo = ConnexionBaseDeDonnees::getPdo();
 
-        $builder = new PaginatedSqlQueryBuilder()
-            ->paginate(new Pagination($page, $parPage))
-            ->fromConfig(
-                config: $this->getEvenementQueryConfig(),
-                filters: $filters,
-                sortKey: $sortKey,
-                direction: $direction,
-                whereCriteria: $where,
-            );
-
-        [$sql, $params] = $builder->build();
-
-        $stmt = $pdo->prepare($sql);
-
-        foreach ($params as $param => $value) {
-            $stmt->bindValue($param, $value);
-        }
-
-        if ($builder->getLimit() !== null && $builder->getOffset() !== null) {
-            $stmt->bindValue(':limit', $builder->getLimit(), PDO::PARAM_INT);
-            $stmt->bindValue(':offset', $builder->getOffset(), PDO::PARAM_INT);
-        }
-
-        $stmt->execute();
-
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $result = [];
-
-        foreach ($rows as $row) {
-            $result[] = $this->create($row);
-        }
-
-        return $result;
-    }
 }

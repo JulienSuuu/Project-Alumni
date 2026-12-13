@@ -1,6 +1,6 @@
 <?php
 
-namespace WebApp\Factory\SqlClauseFactory;
+namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory;
 
 use WebApp\Attributes\component\Factory;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminSysteme;
@@ -39,6 +39,11 @@ class AdminClauseFactory extends AbstractSqlClauseFactory
     }
 
     public function sanitizeEventListWhere(array $whereCriteria, Utilisateur $user): array
+    {
+        return [];
+    }
+
+    public function getEventListClauseForUser(Utilisateur $user): array
     {
         return [];
     }

@@ -8,9 +8,7 @@ use WebApp\Attributes\component\Factory;
 use WebApp\Attributes\InjectArray;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
-use WebApp\Factory\SqlClauseFactory\AbstractSqlClauseFactory;
-use WebApp\Factory\SqlClauseFactory\ResourceAccessGuard;
-use WebApp\Factory\SqlClauseFactory\SqlClauseFactoryInterface;
+use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\AbstractSqlClauseFactory;
 use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Factory]
@@ -22,7 +20,6 @@ class WhereClauseFactory
      */
     public function __construct(
         private UtilisateurService $utilisateurService,
-        private ResourceAccessGuard $guard,
         #[InjectArray(AbstractSqlClauseFactory::class)] private array $factories,
     ) {
     }
@@ -124,7 +121,7 @@ class WhereClauseFactory
         foreach ($this->factories as $factory) {
             if ($factory->supports($utilisateur->getRole())) {
                 $sanitizedWhere = $factory->sanitizeEventListWhere($whereClause, $utilisateur);
-                $roleClause = $factory->sanitizeEventListWhere($whereClause, $utilisateur);
+                $roleClause = $factory->getEventListClauseForUser($utilisateur);
                 break;
             }
         }

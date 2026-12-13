@@ -40,7 +40,6 @@ readonly class EventListService
         array $whereCriteria = [],
         ?Role $role = null,
         ?string $currentUserId = null,
-        ?string $list_target = null,
     ): EventListResultat {
         $pageActuelle = max(1, $page);
         $parPageNormalise = max(1, $parPage);

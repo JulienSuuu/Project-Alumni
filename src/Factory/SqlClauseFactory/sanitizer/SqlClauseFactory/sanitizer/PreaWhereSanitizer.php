@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace WebApp\Factory\SqlClauseFactory\sanitizer;
+namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\sanitizer;
 
-use WebApp\Factory\SqlClauseFactory\traits\ForbiddenRoleTraits;
+use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\traits\ForbiddenRoleTraits;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 

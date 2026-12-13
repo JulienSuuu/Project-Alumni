@@ -1,6 +1,6 @@
 <?php
 
-namespace WebApp\Factory\SqlClauseFactory;
+namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory;
 
 use WebApp\Exceptions\ForbiddenException;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
@@ -14,14 +14,14 @@ interface SqlClauseFactoryInterface
     public function supports(?Role $role): bool;
 
     /**
-     * @param U $user
+     * @param Utilisateur $user
      * @return array
      * @throws ForbiddenException
      */
     public function getCandidatureClauseForUser(Utilisateur $user) : array;
 
     /**
-     * @param U $user
+     * @param Utilisateur $user
      * @return array
      * @throws ForbiddenException
      */

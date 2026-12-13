@@ -1,10 +1,10 @@
 <?php
 
-namespace WebApp\Factory\SqlClauseFactory\sanitizer;
+namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\sanitizer;
 
-use WebApp\Factory\SqlClauseFactory\traits\ForbiddenDepartementTraits;
-use WebApp\Factory\SqlClauseFactory\traits\ForbiddenEtatTraits;
-use WebApp\Factory\SqlClauseFactory\traits\ForbiddenRoleTraits;
+use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\traits\ForbiddenDepartementTraits;
+use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\traits\ForbiddenEtatTraits;
+use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\traits\ForbiddenRoleTraits;
 use WebApp\Modele\DataObject\enum\EtatPublication;
 use WebApp\Modele\DataObject\enum\Role;
 
