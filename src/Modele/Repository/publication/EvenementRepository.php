@@ -31,7 +31,7 @@ class EvenementRepository extends PublicationRepository
 
 	protected function getChildEntityName(): string
 	{
-		return "evenement";
+		return "evenements";
 	}
 
 	protected function getChildPrimaryKeyName(): string
@@ -142,11 +142,7 @@ class EvenementRepository extends PublicationRepository
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
         $result = [];
 
-        foreach ($rows as $row) {
-            $result[] = $this->create($row);
-        }
-
-        return $result;
+        return $rows;
     }
 
 

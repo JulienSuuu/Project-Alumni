@@ -432,6 +432,13 @@ class ControleurEvenement extends Controleur
             Session::getInstance()->setReturnButton($resultat->button);
             Session::getInstance()->setFallBack($resultat->fallback);
 
+            $typesEvenements = [];
+            foreach (TypeEvenement::cases() as $case) {
+                $typesEvenements[$case->value] = $case->value;
+            }
+
+            $departements = $this->departementService->getDepartements();
+
             self::afficherVue($resultat->view, [
                 'titre' => $resultat->title,
                 'evenements' => $resultat->evenements,
@@ -439,6 +446,8 @@ class ControleurEvenement extends Controleur
                 'pageActuelle' => $resultat->pageActuelle,
                 'totalPages' => $resultat->totalPages,
                 'whereCriteria' => $resultat->whereCriteria,
+                'typesEvenements' => $typesEvenements,
+                'departements' => $departements,
             ]);
         } catch (DataNotFoundException|\Exception $exception) {
             Session::getInstance()->flash_warning($exception->getMessage());

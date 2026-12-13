@@ -7,26 +7,26 @@ class EvenementQueryConfig implements TableQueryConfigInterface
 
     public function getTable(): string
     {
-        // TODO: Implement getTable() method.
+        return "";
     }
 
     public function getSearchColumns(): array
     {
-        // TODO: Implement getSearchColumns() method.
+        return [];
     }
 
     public function getFilterDefinitions(): array
     {
-        // TODO: Implement getFilterDefinitions() method.
+        return [];
     }
 
     public function getSortExpressions(): array
     {
-        // TODO: Implement getSortExpressions() method.
+        return [];
     }
 
     public function getDefaultSort(): string
     {
-        // TODO: Implement getDefaultSort() method.
+        return "";
     }
 }
