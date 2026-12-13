@@ -6,10 +6,11 @@ use WebApp\HTML\DataObject\Builder\FilterBarBuilder;
 use WebApp\HTML\DataObject\PaginationConfig;
 use WebApp\HTML\UiHelper as UI;
 use WebApp\HTML\View;
+use WebApp\Modele\DataObject\entity\publication\Evenement;
 use WebApp\Services\UrlService;
 
 /**
- * @var array<int, array<string, mixed>> $evenements
+ * @var Evenement[] $evenements
  * @var int $totalEvenements
  * @var int $nbActives
  * @var int $nbSupprimees
@@ -64,11 +65,11 @@ $criteriaBarConfig = CriteriaBarBuilder::create('filter-form')
     ->withTitle('Filtres')
     ->withActiveCriteria($_GET['where'] ?? [])
     ->withResetUrl(UrlService::generateUrl('hub', 'evenements', ['parPage' => $pagination->parPage, 'onglet' => $onglet]))
-    ->addField('titre', 'Titre', ['equals', 'not_equals'], 'text', ['maxlength' => 120])
-    ->addField('auteur', 'Publié par', ['equals', 'not_equals'], 'text', ['maxlength' => 100])
-    ->addDateField('date_debut', 'Date de début', ['equals', 'not_equals', 'inf', 'sup', 'between'])
-    ->addDateField('date_fin', 'Date de fin', ['equals', 'not_equals', 'inf', 'sup', 'between'])
-    ->addDateField('date_publication', 'Date de publication', ['equals', 'not_equals', 'inf', 'sup', 'between'], constraints: [
+    ->addField('titrepublication', 'Titre', ['equals', 'not_equals'], 'text', ['maxlength' => 120])
+    ->addField('auteurpublication', 'Publié par', ['equals', 'not_equals'], 'text', ['maxlength' => 100])
+    ->addDateField('datedebut', 'Date de début', ['equals', 'not_equals', 'inf', 'sup', 'between'])
+    ->addDateField('datefin', 'Date de fin', ['equals', 'not_equals', 'inf', 'sup', 'between'])
+    ->addDateField('datepublication', 'Date de publication', ['equals', 'not_equals', 'inf', 'sup', 'between'], constraints: [
         'max' => $dateAujourdhui,
     ])
     ->addOptionList("Type d'événement", 'type', $typesEvenements)
@@ -186,13 +187,13 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                     <div class="columns is-multiline">
                         <?php foreach ($evenements as $event): ?>
                             <?php
-                            $eventId = (string)($event['id'] ?? '');
+                            $eventId = $event->getId();
                             $safeEventId = preg_replace('/[^a-zA-Z0-9_-]/', '_', $eventId);
                             $modalId = 'modalEvenement_' . $safeEventId;
                             $modalDeleteId = 'modalDeleteEvenement_' . $safeEventId;
-                            $titreEvent = (string)($event['titre'] ?? 'Sans titre');
+                            $titreEvent = (string)($event->getTitre() ?? 'Sans titre');
 
-                            $etat = mb_strtolower((string)($event['etat'] ?? 'ouvert'), 'UTF-8');
+                            $etat = mb_strtolower((string)($event->getEtatPublication() ?? 'ouvert'), 'UTF-8');
                             $estSupprime = ($etat === 'supprimé' || $etat === 'supprime');
 
                             $badgeEtat = match ($etat) {
@@ -202,10 +203,10 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                                 default                => ['class' => 'badge-etat-actif', 'label' => 'OUVERT'],
                             };
 
-                            $depsCibles = $event['departements'] ?? [];
-                            $dateDebutTxt = $formatDate($event['dateDebut'] ?? null, true);
-                            $dateFinTxt = $formatDate($event['dateFin'] ?? null, true);
-                            $datePubTxt = $formatDate($event['datePublication'] ?? null, false);
+                            $depsCibles = $event->getDepartementsCibles() ?? [];
+                            $dateDebutTxt = $formatDate($event->getHeureDebut() ?? null, true);
+                            $dateFinTxt = $formatDate($event->getHeureFin() ?? null, true);
+                            $datePubTxt = $formatDate($event->getDatePublication() ?? null, false);
 
                             $peutSupprimer = !$estSupprime;
                             ?>
@@ -214,7 +215,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                                     <div class="event-card-body">
                                         <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-3" style="gap: 6px;">
                                             <?= UI::tag(
-                                                label: (string)($event['type'] ?? 'Événement'),
+                                                label: (string)($event->getTypeEvenement() ?? 'Événement'),
                                                 figure: 'is-rounded',
                                                 color: 'is-info',
                                                 light: true,
@@ -237,11 +238,11 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
 
                                         <div class="mb-3">
                                             <?= UI::contactLine('fas fa-clock', 'Date de début', 'Début : ' . $dateDebutTxt, 'mb-1') ?>
-                                            <?= UI::contactLine('fas fa-user-tie', 'Auteur', 'Publié par ' . (string)($event['auteur'] ?? 'IUT') . ' le ' . $datePubTxt, 'mb-0') ?>
+                                            <?= UI::contactLine('fas fa-user-tie', 'Auteur', 'Publié par ' . (string)($event->getIdCreateur() ?? 'IUT') . ' le ' . $datePubTxt, 'mb-0') ?>
                                         </div>
 
                                         <p class="event-description mb-4">
-                                            <?= UI::e((string)($event['description'] ?? '')) ?>
+                                            <?= UI::e((string)($event->getContenu() ?? '')) ?>
                                         </p>
 
                                         <div class="tags are-small mt-auto mb-0">
@@ -309,7 +310,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                                     <div class="p-5">
                                         <div class="tags mb-4">
                                             <?= UI::tag(
-                                                label: (string)($event['type'] ?? 'Événement'),
+                                                label: (string)($event->getTypeEvenement() ?? 'Événement'),
                                                 figure: 'is-rounded',
                                                 color: 'is-info',
                                                 light: true,
@@ -360,7 +361,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
 
                                         <p class="heading">Description</p>
                                         <p style="white-space: pre-line; line-height: 1.6; color: #202733;">
-                                            <?= UI::e((string)($event['description'] ?? 'Aucune description renseignée.')) ?>
+                                            <?= UI::e((string)($event->getContenu() ?? 'Aucune description renseignée.')) ?>
                                         </p>
                                     </div>
 
@@ -382,13 +383,13 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                                 </dialog>
 
                                 <!-- Modale de confirmation de suppression -->
-                                <?php if ($peutSupprimer): ?>
+
                                     <?php
                                     $dialogConfig = ConfirmDialogBuilder::create($modalDeleteId)
                                         ->withTitle("Confirmer la suppression")
                                         ->withContent(
                                             message: "Êtes-vous sûr de vouloir supprimer la publication d'événement :",
-                                            subject: $titreEvent . ' (' . (string)($event['auteur'] ?? 'IUT') . ') ?'
+                                            subject: $titreEvent . ' (' . (string)($event->getIdCreateur() ?? 'IUT') . ') ?'
                                         )
                                         ->withWarning("Cette publication sera retirée de l'affichage pour les utilisateurs mais restera consultable dans l'onglet « Publications supprimées » côté administrateur.")
                                         ->withPostAction(
@@ -399,7 +400,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                                         ->build();
                                     ?>
                                     <?= $view->render('composants/confirm_dialog', ['dialogConfig' => $dialogConfig]) ?>
-                                <?php endif; ?>
+
                             </div>
                         <?php endforeach; ?>
                     </div>

@@ -10,6 +10,7 @@ use WebApp\Modele\DataObject\entity\publication\builder\BuilderEvenement;
 use WebApp\Modele\DataObject\entity\publication\Evenement;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\EvenementData;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
+use WebApp\Modele\Repository\builder\JoinSqlQueryBuilder;
 use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
 use WebApp\Modele\Repository\builder\Pagination;
 use WebApp\Modele\Repository\builder\SqlQueryBuilder;
@@ -114,7 +115,7 @@ class EvenementRepository extends PublicationRepository
     ): array {
         $pdo = ConnexionBaseDeDonnees::getPdo();
 
-        $builder = new PaginatedSqlQueryBuilder()
+        $builderPag = new PaginatedSqlQueryBuilder()
             ->paginate(new Pagination($page, $parPage))
             ->fromConfig(
                 config: $this->evenementQueryConfig,
@@ -124,6 +125,12 @@ class EvenementRepository extends PublicationRepository
                 whereCriteria: $where,
             );
 
+        $builder = new JoinSqlQueryBuilder($builderPag)
+            ->join("publication p", "p.idpublication = evenement.idevenement");
+
+        $builder = new JoinSqlQueryBuilder($builder)
+            ->leftJoin("cibler_departement_evenement cde", "cde.idevenement = evenement.idevenement");
+
         [$sql, $params] = $builder->build();
 
         $stmt = $pdo->prepare($sql);
@@ -132,17 +139,16 @@ class EvenementRepository extends PublicationRepository
             $stmt->bindValue($param, $value);
         }
 
-        if ($builder->getLimit() !== null && $builder->getOffset() !== null) {
-            $stmt->bindValue(':limit', $builder->getLimit(), PDO::PARAM_INT);
-            $stmt->bindValue(':offset', $builder->getOffset(), PDO::PARAM_INT);
+        if ($builderPag->getLimit() !== null && $builderPag->getOffset() !== null) {
+            $stmt->bindValue(':limit', $builderPag->getLimit(), PDO::PARAM_INT);
+            $stmt->bindValue(':offset', $builderPag->getOffset(), PDO::PARAM_INT);
         }
 
         $stmt->execute();
 
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $result = [];
 
-        return $rows;
+        return array_map(function ($row) {return $this->create($row);}, $rows);
     }
 
 
