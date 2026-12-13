@@ -186,7 +186,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                             $modalDeleteId = 'modalDeleteEvenement_' . $safeEventId;
                             $titreEvent = (string)($event->getTitre() ?? 'Sans titre');
 
-                            $etat = mb_strtolower((string)($event->getEtatPublication() ?? 'ouvert'), 'UTF-8');
+                            $etat = mb_strtolower((string)($event->getEtatPublication()->name ?? 'ouvert'), 'UTF-8');
                             $estSupprime = ($etat === 'supprimé' || $etat === 'supprime');
 
                             $badgeEtat = match ($etat) {
