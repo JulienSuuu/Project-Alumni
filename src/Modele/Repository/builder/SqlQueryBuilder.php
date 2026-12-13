@@ -7,6 +7,7 @@ use WebApp\Modele\Repository\Filtering\Any;
 use WebApp\Modele\Repository\Filtering\Between;
 use WebApp\Modele\Repository\Filtering\Equals;
 use WebApp\Modele\Repository\Filtering\FilterColumn;
+use WebApp\Modele\Repository\Filtering\IN;
 use WebApp\Modele\Repository\Filtering\Inf;
 use WebApp\Modele\Repository\Filtering\Inferior;
 use WebApp\Modele\Repository\Filtering\NotBetween;
@@ -42,7 +43,10 @@ class SqlQueryBuilder implements SqlQueryInterface
         Between::class,
         NotBetween::class,
         Any::class,
+        In::class,
     ];
+    /** @var string[] */
+    private array $groupByParts = [];
 
     public function from(string $table): self
     {
@@ -55,6 +59,24 @@ class SqlQueryBuilder implements SqlQueryInterface
         $this->select = $select;
         return $this->self();
     }
+
+    /**
+     * @param string|string[] $columns
+     */
+    public function groupBy(string|array $columns): self
+    {
+        $items = is_array($columns) ? $columns : [$columns];
+
+        foreach ($items as $col) {
+            $col = trim($col);
+            if ($col !== '' && !in_array($col, $this->groupByParts, true)) {
+                $this->groupByParts[] = $col;
+            }
+        }
+
+        return $this->self();
+    }
+
 
     public function whereEquals(string $column, mixed $value, ?string $paramName = null): self
     {
@@ -230,12 +252,17 @@ class SqlQueryBuilder implements SqlQueryInterface
             $sql .= ' WHERE ' . implode(' AND ', $this->whereParts);
         }
 
+        if ($this->groupByParts !== []) {
+            $sql .= ' GROUP BY ' . implode(', ', $this->groupByParts);
+        }
+
         if ($this->orderByParts !== []) {
             $sql .= ' ORDER BY ' . implode(', ', $this->orderByParts);
         }
 
         return [$sql, $this->params];
     }
+
 
     private function normalizeParamName(string $name): string
     {
@@ -303,12 +330,28 @@ class SqlQueryBuilder implements SqlQueryInterface
      */
     public function buildCount(string $column = '*'): array
     {
-        $sql = "SELECT COUNT({$column}) AS total FROM {$this->from}";
+        if ($this->groupByParts === []) {
+            $sql = "SELECT COUNT({$column}) AS total FROM {$this->from}";
+
+            if ($this->whereParts !== []) {
+                $sql .= ' WHERE ' . implode(' AND ', $this->whereParts);
+            }
+
+            return [$sql, $this->params];
+        }
+
+        $groupCols = implode(', ', $this->groupByParts);
+        $innerSql = "SELECT {$groupCols} FROM {$this->from}";
 
         if ($this->whereParts !== []) {
-            $sql .= ' WHERE ' . implode(' AND ', $this->whereParts);
+            $innerSql .= ' WHERE ' . implode(' AND ', $this->whereParts);
         }
+
+        $innerSql .= " GROUP BY {$groupCols}";
+
+        $sql = "SELECT COUNT(*) AS total FROM ({$innerSql}) AS grouped_count";
 
         return [$sql, $this->params];
     }
+
 }
