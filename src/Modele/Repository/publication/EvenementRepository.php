@@ -9,6 +9,7 @@ use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\Departement;
 use WebApp\Modele\DataObject\entity\publication\builder\BuilderEvenement;
 use WebApp\Modele\DataObject\entity\publication\Evenement;
+use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatEvenement;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 
@@ -22,7 +23,8 @@ class EvenementRepository extends PublicationRepository
 			"idevenement",
 			"typeevenement",
 			"heuredebut",
-			"heurefin"
+			"heurefin",
+			"idauteur",
 		];
 	}
 
@@ -57,6 +59,7 @@ class EvenementRepository extends PublicationRepository
 			"typeevenement" => $entity->getTypeEvenement()->value,
 			"heuredebut" => $entity->getHeureDebut()->format("H:i:s"),
 			"heurefin" => $entity->getHeureFin()->format("H:i:s"),
+			"idauteur" => $entity->getIdCreateur(),
 		];
 	}
 
@@ -91,18 +94,33 @@ class EvenementRepository extends PublicationRepository
 	{
 		$result = [];
 		foreach ($departements as $departement) {
-			//TODO ATTENTION A BIEN CHANGER LA TABLE
-			$sql = "SELECT idevenement FROM cibler_departement WHERE nomdepartement = :nomdepartement";
+			$sql = "SELECT idevenement FROM cibler_departement_evenement WHERE nomdepartement = :nomdepartement";
 			$pdo = ConnexionBaseDeDonnees::getPdo();
 			$statement = $pdo->prepare($sql);
-			$statement->execute(["nomdepartement" => $departement->nomDepartement]);
+			$statement->execute(["nomdepartement" => $departement]);
 			foreach ($statement as $entity) {
-				if($entity === false) {
+				if ($entity === false) {
 					throw new Exception("{$this->getEntityName()} n'existe pas");
 				}
 				$result[] = $this->create($entity);
 			}
 		}
 		return array_values(array_unique($result, SORT_REGULAR));
+	}
+
+	/**
+	 * @throws Exception
+	 */
+	public function assignDepartement(array $departements, Publication $event): void
+	{
+		foreach ($departements as $departement) {
+			$sql = "INSERT INTO cibler_departement_evenement VALUES (:idevenement, :nomdepartement)";
+			$pdo = ConnexionBaseDeDonnees::getPdo();
+			$statement = $pdo->prepare($sql);
+			$statement->execute([
+				"idevenement" => $event->getId(),
+				"nomdepartement" => $departement
+			]);
+		}
 	}
 }

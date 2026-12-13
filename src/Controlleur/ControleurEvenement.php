@@ -67,8 +67,7 @@ class ControleurEvenement extends Controleur
             $typesEvenements[$case->value] = $case->value;
         }
 
-        // TODO : remplacer par l'appel au futur EvenementService / EvenementRepository
-        $tousLesEvenements = $this->getEvenementsTemporaires($departements);
+        $tousLesEvenements = $this->evenementRepository->getEvenementsByDepartement($departements);
         $idsSupprimesSession = Session::getInstance()->getOrNull('evenements_supprimes_demo') ?? [];
 
         foreach ($tousLesEvenements as &$event) {
@@ -188,6 +187,8 @@ class ControleurEvenement extends Controleur
 				->setHeureFin($dateFin)
 				->build();
 			$this->evenementRepository->save($event);
+			var_dump($_POST["departements"]);
+			$this->evenementRepository->assignDepartement($_POST["departements"], $event);
 			$this->afficherEvenements();
 		}
     }

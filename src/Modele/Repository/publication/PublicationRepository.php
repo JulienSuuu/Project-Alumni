@@ -33,7 +33,6 @@ abstract class PublicationRepository extends JoinableRepository
 			"datePublication",
 			"dateDebut",
 			"dateFin",
-			//"idCreateur",
 			"etatpublication",
 			"affiche"
 		];
@@ -47,7 +46,6 @@ abstract class PublicationRepository extends JoinableRepository
 			"datePublication",
 			"dateDebut",
 			"dateFin",
-			//"idCreateur",
 			"etatpublication",
 			"affiche"
 		];
@@ -75,7 +73,6 @@ abstract class PublicationRepository extends JoinableRepository
 			"titrepublication" => $entity->getTitre(),
 			"dateDebut" => $entity->getDateDebut()->format("Y-m-d\TH:i"),
 			"dateFin" => $entity->getDateFin()->format("Y-m-d\TH:i"),
-			//"idCreateur" => $entity->getIdCreateur(),
 			"etatpublication" => $entity->getEtat()->value,
 			"affiche" => $entity->getAffiche()
 		];
