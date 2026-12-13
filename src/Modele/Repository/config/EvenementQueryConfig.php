@@ -53,7 +53,7 @@ final class EvenementQueryConfig extends PublicationQueryConfig implements Table
                     'filters' => [Equals::class, NotEquals::class],
                 ],
                 'departements' => [
-                    'column' => 'sde.nomdepartement',
+                    'column' => 'cde.nomdepartement',
                     'filters' => [Any::class],
                 ]
         ];
