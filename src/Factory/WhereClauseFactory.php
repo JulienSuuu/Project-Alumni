@@ -8,7 +8,7 @@ use WebApp\Attributes\component\Factory;
 use WebApp\Attributes\InjectArray;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
-use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\AbstractSqlClauseFactory;
+use WebApp\Factory\SqlClauseFactory\AbstractSqlClauseFactory;
 use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Factory]

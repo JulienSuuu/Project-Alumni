@@ -1,9 +1,9 @@
 <?php
 
-namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory;
+namespace WebApp\Factory\SqlClauseFactory;
 
 use WebApp\Attributes\component\Factory;
-use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\sanitizer\DepartementWhereSanitizer;
+use WebApp\Factory\SqlClauseFactory\sanitizer\DepartementWhereSanitizer;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;

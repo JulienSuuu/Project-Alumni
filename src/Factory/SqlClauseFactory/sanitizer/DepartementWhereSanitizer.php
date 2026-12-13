@@ -1,9 +1,9 @@
 <?php
 
-namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\sanitizer;
+namespace WebApp\Factory\SqlClauseFactory\sanitizer;
 
-use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\traits\ForbiddenDepartementTraits;
-use WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\traits\ForbiddenRoleTraits;
+use WebApp\Factory\SqlClauseFactory\traits\ForbiddenDepartementTraits;
+use WebApp\Factory\SqlClauseFactory\traits\ForbiddenRoleTraits;
 use WebApp\Modele\DataObject\enum\Role;
 
 class DepartementWhereSanitizer

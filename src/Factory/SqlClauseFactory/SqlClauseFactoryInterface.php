@@ -1,6 +1,6 @@
 <?php
 
-namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory;
+namespace WebApp\Factory\SqlClauseFactory;
 
 use WebApp\Exceptions\ForbiddenException;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;

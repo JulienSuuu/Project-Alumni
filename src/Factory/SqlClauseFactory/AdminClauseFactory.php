@@ -1,6 +1,6 @@
 <?php
 
-namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory;
+namespace WebApp\Factory\SqlClauseFactory;
 
 use WebApp\Attributes\component\Factory;
 use WebApp\Modele\DataObject\entity\utilisateur\AdminSysteme;

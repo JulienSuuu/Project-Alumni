@@ -1,6 +1,6 @@
 <?php
 
-namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory\traits;
+namespace WebApp\Factory\SqlClauseFactory\traits;
 
 use WebApp\Modele\DataObject\enum\EtatPublication;
 

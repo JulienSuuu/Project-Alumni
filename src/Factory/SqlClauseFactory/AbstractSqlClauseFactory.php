@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace WebApp\Factory\SqlClauseFactory\sanitizer\SqlClauseFactory;
+namespace WebApp\Factory\SqlClauseFactory;
 
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 
