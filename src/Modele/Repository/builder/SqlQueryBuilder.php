@@ -7,7 +7,7 @@ use WebApp\Modele\Repository\Filtering\Any;
 use WebApp\Modele\Repository\Filtering\Between;
 use WebApp\Modele\Repository\Filtering\Equals;
 use WebApp\Modele\Repository\Filtering\FilterColumn;
-use WebApp\Modele\Repository\Filtering\IN;
+use WebApp\Modele\Repository\Filtering\In;
 use WebApp\Modele\Repository\Filtering\Inf;
 use WebApp\Modele\Repository\Filtering\Inferior;
 use WebApp\Modele\Repository\Filtering\NotBetween;
@@ -135,7 +135,9 @@ class SqlQueryBuilder implements SqlQueryInterface
                     ? $entry['filters']
                     : $this->registeredFilterClasses;
 
-                $filter = $this->resolveFilterInstance($operator, $key, $value, $candidateClasses);
+                $options = is_array($entry) ? ($entry['options'] ?? []) : [];
+
+                $filter = $this->resolveFilterInstance($operator, $key, $value, $candidateClasses, $options);
                 if ($filter === null) {
                     continue;
                 }
@@ -162,11 +164,13 @@ class SqlQueryBuilder implements SqlQueryInterface
         string $operator,
         string $key,
         mixed $value,
-        array $candidateClasses
+        array $candidateClasses,
+        array $options = []
     ): ?FilterColumn {
         foreach ($candidateClasses as $filterClass) {
             if ($filterClass::supports($operator)) {
-                return $filterClass::on($key, $value);
+                $instance = $filterClass::on($key, $value, $options);
+                return $options !== [] ? $instance->applyOptions($options) : $instance;
             }
         }
 

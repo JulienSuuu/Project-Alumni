@@ -4,13 +4,32 @@ namespace WebApp\Modele\Repository\Filtering;
 
 abstract class FilterColumn
 {
-    public function __construct(
-        public readonly string $key,
-        public readonly mixed $value,
-    ) {}
+    /** @var array<string, mixed> */
+    protected array $options = [];
 
-    public static function on(string $column, mixed $value): static {
-        return new static($column, $value);
+    public function __construct(
+        protected string $key,
+        protected mixed $value,
+        array $options = []
+    ) {
+        $this->options = $options;
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    public static function on(string $key, mixed $value, array $options = []): static
+    {
+        return new static($key, $value, $options);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    public function applyOptions(array $options): static
+    {
+        $this->options = array_merge($this->options, $options);
+        return $this;
     }
 
     public static function supports(string $operator): bool

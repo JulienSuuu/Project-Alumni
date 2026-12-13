@@ -2,10 +2,17 @@
 
 namespace WebApp\Modele\Repository\Filtering;
 
-final class IN extends FilterColumn
+final class Exists extends FilterColumn
 {
     public function toSql(string $column, callable $nextParam): array
     {
+        $table = (string) ($this->options['table'] ?? '');
+        $correlation = (string) ($this->options['correlation'] ?? '');
+
+        if ($table === '' || $correlation === '') {
+            return ['', []];
+        }
+
         $values = is_array($this->value) ? $this->value : [$this->value];
         $placeholders = [];
         $params = [];
@@ -23,15 +30,17 @@ final class IN extends FilterColumn
             return ['', []];
         }
 
-        $sql = count($placeholders) === 1
+        $inClause = count($placeholders) === 1
             ? "{$column} = {$placeholders[0]}"
             : "{$column} IN (" . implode(', ', $placeholders) . ')';
+
+        $sql = "EXISTS (SELECT 1 FROM {$table} WHERE {$correlation} AND {$inClause})";
 
         return [$sql, $params];
     }
 
     public static function getOperator(): string
     {
-        return 'in';
+        return 'exists';
     }
 }
