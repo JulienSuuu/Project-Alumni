@@ -64,11 +64,11 @@ $criteriaBarConfig = CriteriaBarBuilder::create('filter-form')
     ->withTitle('Filtres')
     ->withActiveCriteria($_GET['where'] ?? [])
     ->withResetUrl(UrlService::generateUrl('hub', 'evenements', ['parPage' => $pagination->parPage, 'onglet' => $onglet]))
-    ->addField('titre', 'Titre', ['equals', 'not_equals'], 'text', ['maxlength' => 120])
+    ->addField('titrepublication', 'Titre', ['equals', 'not_equals'], 'text', ['maxlength' => 120])
     ->addField('auteur', 'Publié par', ['equals', 'not_equals'], 'text', ['maxlength' => 100])
-    ->addDateField('date_debut', 'Date de début', ['equals', 'not_equals', 'inf', 'sup', 'between'])
-    ->addDateField('date_fin', 'Date de fin', ['equals', 'not_equals', 'inf', 'sup', 'between'])
-    ->addDateField('date_publication', 'Date de publication', ['equals', 'not_equals', 'inf', 'sup', 'between'], constraints: [
+    ->addDateField('datedebut', 'Date de début', ['equals', 'not_equals', 'inf', 'sup', 'between'])
+    ->addDateField('datefin', 'Date de fin', ['equals', 'not_equals', 'inf', 'sup', 'between'])
+    ->addDateField('datepublication', 'Date de publication', ['equals', 'not_equals', 'inf', 'sup', 'between'], constraints: [
         'max' => $dateAujourdhui,
     ])
     ->addOptionList("Type d'événement", 'type', $typesEvenements)

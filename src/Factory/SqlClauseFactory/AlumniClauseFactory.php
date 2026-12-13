@@ -51,7 +51,7 @@ class AlumniClauseFactory extends AbstractSqlClauseFactory
     {
         return [
         'any' => [
-            'departements_liste' => $user->getNamedDepartements(),
+            'departements' => $user->getNamedDepartements(),
         ],
     ];
     }
