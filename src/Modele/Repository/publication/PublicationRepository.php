@@ -61,7 +61,7 @@ abstract class PublicationRepository extends JoinableRepository
     }
 
 	/**
-	 * @param E $entity
+	 * @param Publication $entity
 	 * @return array
 	 */
 	protected function formatData(Entity $entity): array

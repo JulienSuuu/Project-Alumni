@@ -7,7 +7,6 @@ use DateMalformedStringException;
 use DateTime;
 use WebApp\Lib\UuidGenerator;
 use Random\RandomException;
-use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatPublication;
@@ -34,7 +33,7 @@ abstract class BuilderPublication implements BuilderInterface
 	public function setEtat(string|EtatPublication $etat): BuilderPublication
 	{
 		$this->etatPublication = is_string($etat)
-			? (EtatPublication::tryFrom($etat) ?? EtatPublication::OUVERT)
+			? (EtatPublication::tryFrom($etat) ?? EtatPublication::ACTIF)
 			: $etat;
 		return $this->self();
 	}
@@ -112,12 +111,6 @@ abstract class BuilderPublication implements BuilderInterface
         return $this->self();
     }
 
-    public function setDatePublication(?DateTime $datePublication): BuilderPublication
-    {
-        $this->datePublication = $datePublication;
-        return $this->self();
-    }
-
     public function setIdCreateur(?string $idCreateur): BuilderPublication
     {
         $this->idCreateur = $idCreateur;
@@ -147,7 +140,7 @@ abstract class BuilderPublication implements BuilderInterface
             ->setDateExpiration($dateExp)
             ->setIdCreateur($data["idauteur"] ?? $data["idCreateur"] ?? null)
             ->setAffiche($data["affiche"] ?? null)
-            ->setEtatPublication($data["etatpublication"] ?? EtatPublication::OUVERT);
+            ->setEtat($data["etatpublication"] ?? EtatPublication::ACTIF);
     }
 	public function getDateDebut(): ?DateTime
 	{
