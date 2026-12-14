@@ -5,6 +5,7 @@ namespace WebApp\Modele\DataObject\entity\publication\builder;
 use AllowDynamicProperties;
 use DateMalformedStringException;
 use DateTime;
+use WebApp\Lib\UuidGenerator;
 use Random\RandomException;
 use WebApp\Lib\UuidGenerator;
 use WebApp\Modele\DataObject\base\BuilderInterface;
@@ -30,22 +31,24 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->etat;
 	}
 
-	public function setEtat(?EtatPublication $etat): BuilderPublication
+	public function setEtat(string|EtatPublication $etat): BuilderPublication
 	{
-		$this->etat = $etat;
+		$this->etatPublication = is_string($etat)
+			? (EtatPublication::tryFrom($etat) ?? EtatPublication::OUVERT)
+			: $etat;
 		return $this->self();
 	}
 
-	public function getAffiche(): ?string
-	{
-		return $this->affiche;
-	}
+    public function getAffiche(): ?string
+    {
+        return $this->affiche;
+    }
 
-	public function setAffiche(?string $affiche): BuilderPublication
-	{
-		$this->affiche = $affiche;
-		return $this->self();
-	}
+    public function setAffiche(?string $affiche): BuilderPublication
+    {
+        $this->affiche = $affiche;
+        return $this->self();
+    }
 
 	/**
 	 * @throws RandomException
@@ -85,31 +88,67 @@ abstract class BuilderPublication implements BuilderInterface
 		$this->datePublication = $datePublication;
 		return $this->self();
 	}
+    public function setId(?string $id): BuilderPublication
+    {
+        $this->id = $id;
+        return $this->self();
+    }
 
-	public function setTitre(?string $titre): BuilderPublication
-	{
-		$this->titre = $titre;
-		return $this->self();
-	}
+    public function setTitre(?string $titre): BuilderPublication
+    {
+        $this->titre = $titre;
+        return $this->self();
+    }
 
-	public function setContenu(?string $contenu): BuilderPublication
-	{
-		$this->contenu = $contenu;
-		return $this->self();
-	}
+    public function setContenu(?string $contenu): BuilderPublication
+    {
+        $this->contenu = $contenu;
+        return $this->self();
+    }
 
-	public function setDateExpiration(?DateTime $dateValidite): BuilderPublication
-	{
-		$this->dateExpiration = $dateValidite;
-		return $this->self();
-	}
+    public function setDateExpiration(?DateTime $dateValidite): BuilderPublication
+    {
+        $this->dateExpiration = $dateValidite;
+        return $this->self();
+    }
 
-	public function setIdCreateur(?string $idCreateur): BuilderPublication
-	{
-		$this->idCreateur = $idCreateur;
-		return $this->self();
-	}
+    public function setDatePublication(?DateTime $datePublication): BuilderPublication
+    {
+        $this->datePublication = $datePublication;
+        return $this->self();
+    }
 
+    public function setIdCreateur(?string $idCreateur): BuilderPublication
+    {
+        $this->idCreateur = $idCreateur;
+        return $this->self();
+    }
+
+    /**
+     * @throws DateMalformedStringException
+     */
+    public function setDataFromDb(array $data): BuilderPublication
+    {
+        $id = $data["parent_id"] ?? $data["idpublication"] ?? null;
+        $titre = $data["titrepublication"] ?? $data["titre"] ?? '';
+        $desc = $data["descriptionpublication"] ?? $data["contenu"] ?? '';
+        $datePub = !empty($data["datepublication"]) ? new DateTime($data["datepublication"]) : new DateTime('today');
+        $dateExp = !empty($data["dateexpiration"]) ? new DateTime($data["dateexpiration"]) : new DateTime('+60 days');
+        $dateDeb = !empty($data["datedebut"]) ? new DateTime($data["datedebut"]) : null;
+        $dateFin = !empty($data["datefin"]) ? new DateTime($data["datefin"]) : null;
+
+        return $this->self()
+            ->setId($id)
+            ->setTitre($titre)
+            ->setContenu($desc)
+            ->setDatePublication($datePub)
+            ->setDateDebut($dateDeb)
+            ->setDateFin($dateFin)
+            ->setDateExpiration($dateExp)
+            ->setIdCreateur($data["idauteur"] ?? $data["idCreateur"] ?? null)
+            ->setAffiche($data["affiche"] ?? null)
+            ->setEtatPublication($data["etatpublication"] ?? EtatPublication::OUVERT);
+    }
 	public function getDateDebut(): ?DateTime
 	{
 		return $this->dateDebut;
@@ -132,23 +171,7 @@ abstract class BuilderPublication implements BuilderInterface
 		return $this->self();
 	}
 
-	/**
-	 * @throws DateMalformedStringException
-	 */
-	public function setDataFromDb(array $data): BuilderPublication
-	{
-		return $this->self()
-			->setTitre($data["titre"])
-			->setContenu($data["contenu"])
-			->setDateExpiration(new DateTime($data["dureeDeVie"]))
-			->setIdCreateur($data["idCreateur"])
-			->setAffiche($data["affiche"])
-			->setDateDebut(new DateTime($data["dateDebut"]))
-			->setDateFin(new DateTime($data["dateFin"]))
-			->setDatePublication(new DateTime($data["datePublication"]));
-	}
-
-	abstract function self(): BuilderPublication;
+    abstract function self(): BuilderPublication;
 
 	abstract function build(): Publication;
 }

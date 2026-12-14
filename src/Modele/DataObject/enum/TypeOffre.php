@@ -4,9 +4,18 @@ namespace WebApp\Modele\DataObject\enum;
 
 enum TypeOffre: string
 {
-    case STAGE = 'Stage';
-    case ALTERNANCE = 'Alternance';
-    case EMPLOI = 'Emploi';
+    case STAGE = 'stage';
+    case ALTERNANCE = 'alternance';
+    case EMPLOI = 'emploi';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::STAGE      => 'Stage',
+            self::ALTERNANCE => 'Alternance',
+            self::EMPLOI     => 'Emploi',
+        };
+    }
 
     /**
      * @return array<string, string>
@@ -15,7 +24,7 @@ enum TypeOffre: string
     {
         $options = [];
         foreach (self::cases() as $case) {
-            $options[$case->value] = $case->value;
+            $options[$case->value] = $case->label();
         }
         return $options;
     }

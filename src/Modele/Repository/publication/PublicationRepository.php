@@ -52,14 +52,13 @@ abstract class PublicationRepository extends JoinableRepository
 		];
 	}
 
-	/**
-	 * @param E $entity
-	 * @return int|string
-	 */
-	protected function getEntityPrimaryKey(Entity $entity): int|string
-	{
-		return $entity->id;
-	}
+    /**
+     * @param E $entity
+     */
+    protected function getEntityPrimaryKey(Entity $entity): int|string
+    {
+        return $entity->id;
+    }
 
 	/**
 	 * @param E $entity
@@ -80,12 +79,19 @@ abstract class PublicationRepository extends JoinableRepository
 		];
 	}
 
-	protected function formatMutableData(Entity $entity): array
-	{
-		return [
-			"titrepublication" => $entity->getTitre(),
-			"descriptionpublication" => $entity->getContenu(),
-			"image" => $entity->getAffiche()
-		];
-	}
+    /**
+     * @param E $entity
+     */
+    protected function formatMutableData(Entity $entity): array
+    {
+        return [
+            "titrepublication"       => $entity->getTitre(),
+            "descriptionpublication" => $entity->getContenu(),
+            "datedebut"              => $entity->getDateDebut()?->format('Y-m-d'),
+            "datefin"                => $entity->getDateFin()?->format('Y-m-d'),
+            "dateexpiration"         => $entity->getDateExpiration()->format('Y-m-d'),
+            "etatpublication"        => $entity->getEtatPublication()->value,
+            "affiche"                => $entity->getAffiche(),
+        ];
+    }
 }
