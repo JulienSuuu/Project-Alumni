@@ -79,6 +79,7 @@ class ControleurHub extends Controleur
             $intermediaire = $this->viewFactory->createViewForTargetProfile($profil->getRole());
 
 
+
             $this->afficherVue("utilisateur/profils/me.php", ['profil' => $profil, 'titre' => "Mon profil", 'intermediaire' => $intermediaire]);
         }catch (\Exception $e){
             Session::getInstance()->flash_error("une erreur est survenue lors de la recherche de votre profil");

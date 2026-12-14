@@ -95,8 +95,14 @@ class WhereClauseFactory
 
             foreach ($fields as $field => $values) {
                 $existing = $merged[$operator][$field] ?? [];
+
                 if (is_array($existing) && is_array($values)) {
-                    $merged[$operator][$field] = array_values(array_unique([...$existing, ...$values]));
+                    $combined = [...$existing, ...$values];
+
+                    $hasNestedArrays = array_any($combined, function ($array) {return is_array($array);});
+                    $merged[$operator][$field] = $hasNestedArrays
+                        ? $combined
+                        : array_values(array_unique($combined));
                 } else {
                     $merged[$operator][$field] = $values;
                 }
