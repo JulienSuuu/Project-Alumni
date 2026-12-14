@@ -97,7 +97,7 @@ class EvenementRepository extends PublicationRepository
 		$statement = $pdo->prepare(
 			'SELECT p.idpublication AS id,
 				p.titrepublication AS titre,
-       			p.descriptionpublication AS contenu,
+       			p.descriptionpublication AS description,
        			p.datepublication AS "datePublication",
        			p.dateexpiration AS "dureeDeVie",
        			p.datedebut AS "dateDebut",
