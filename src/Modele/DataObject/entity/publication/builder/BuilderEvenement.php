@@ -72,6 +72,23 @@ class BuilderEvenement extends BuilderPublication
         return $this;
     }
 
+    public function getHeureDebut(): ?DateTime
+    {
+        return $this->heureDebut;
+    }
+
+    public function getHeureFin(): ?DateTime
+    {
+        return $this->heureFin;
+    }
+
+    public function getTypeEvenement(): ?TypeEvenement
+    {
+        return $this->typeEvenement;
+    }
+
+
+
 
 
 }
