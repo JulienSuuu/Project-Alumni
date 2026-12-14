@@ -390,7 +390,7 @@ class ControleurEvenement extends Controleur
 //    }
 
 
-    #[PostMapping("/evenements/archiver")]
+    #[PostMapping("/hub/evenements/archiver")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
     /**
      * @param Publication $evenement

@@ -393,7 +393,7 @@ $formatDate = static function (string|\DateTimeInterface|null $date, bool $avecH
                                         )
                                         ->withWarning("Cette publication sera retirée de l'affichage pour les utilisateurs mais restera consultable dans l'onglet « Publications supprimées » côté administrateur.")
                                         ->withPostAction(
-                                            actionUrl: UrlService::generateUrl('admin', 'evenements/supprimer'),
+                                            actionUrl: UrlService::generateUrl('hub', 'evenements/archiver'),
                                             hiddenInputs: ['id' => $eventId]
                                         )
                                         ->withButtons(confirmLabel: 'Oui, supprimer')
