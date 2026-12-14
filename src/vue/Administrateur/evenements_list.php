@@ -96,15 +96,15 @@ $paramsOnglet['parPage'] = $pagination->parPage;
 $urlOngletActives = UrlService::generateUrl('hub', 'evenements', array_merge($paramsOnglet, ['onglet' => 'actives']));
 $urlOngletSupprimees = UrlService::generateUrl('hub', 'evenements', array_merge($paramsOnglet, ['onglet' => 'supprimees']));
 
-$formatDate = static function (?string $dateStr, bool $avecHeure = false): string {
-    if (empty($dateStr)) {
+$formatDate = static function (string|\DateTimeInterface|null $date, bool $avecHeure = false): string {
+    if (empty($date)) {
         return 'Non précisée';
     }
-    $timestamp = strtotime($dateStr);
-    if ($timestamp === false) {
-        return $dateStr;
+    if ($date instanceof \DateTimeInterface) {
+        return $date->format($avecHeure ? 'd/m/Y à H\hi' : 'd/m/Y');
     }
-    return date($avecHeure ? 'd/m/Y à H\hi' : 'd/m/Y', $timestamp);
+    $timestamp = strtotime($date);
+    return $timestamp === false ? $date : date($avecHeure ? 'd/m/Y à H\hi' : 'd/m/Y', $timestamp);
 };
 ?>
 
