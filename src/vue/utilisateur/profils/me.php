@@ -11,6 +11,7 @@ use WebApp\Services\UrlService;
  * @var \WebApp\HTML\View $view
  * @var Utilisateur $profil
  * @var string $titre
+ * @var string $intermediaire
  */
 
 
@@ -45,7 +46,7 @@ if(!$profil->hasRole(Role::AdminSystem)) {
     }
 }
 
-echo $view->render('utilisateur/profils/profil.php', [
+echo $view->render($intermediaire, [
         'profil' => $profil,
         'actions' => $actions
 ]);

@@ -62,20 +62,20 @@ class ControleurAuthentification extends Controleur
                 Session::getInstance()->updateUserData(['mot_de_passe_change' => false]);
             }
 
-            if (!$this->a2fService->verifierValidite($auth->id, $appareil)) {
-                Session::getInstance()->set('utilisateur_a2f', [
-                    'id' => $auth->id,
-                    'mail' => $auth->email,
-                    'role' => $auth->role,
-                    'etat' => $auth->etat,
-                ]);
-
-                $a2f = $this->a2fService->envoyerCodeA2F($auth->email);
-
-                Session::getInstance()->set('a2f', $a2f);
-
-                $this->redirect("authentification", "a2f");
-            }
+//            if (!$this->a2fService->verifierValidite($auth->id, $appareil)) {
+//                Session::getInstance()->set('utilisateur_a2f', [
+//                    'id' => $auth->id,
+//                    'mail' => $auth->email,
+//                    'role' => $auth->role,
+//                    'etat' => $auth->etat,
+//                ]);
+//
+//                $a2f = $this->a2fService->envoyerCodeA2F($auth->email);
+//
+//                Session::getInstance()->set('a2f', $a2f);
+//
+//                $this->redirect("authentification", "a2f");
+//            }
 
             $this->connexionService->connectByAuth($auth);
             $this->redirectToHomePage();
