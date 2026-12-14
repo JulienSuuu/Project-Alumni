@@ -1,5 +1,6 @@
 <?php
 
+use WebApp\HTML\DataObject\Builder\ConfirmDialogBuilder;
 use WebApp\HTML\DataObject\Builder\CriteriaBarBuilder;
 use WebApp\HTML\DataObject\Builder\FilterBarBuilder;
 use WebApp\HTML\DataObject\PaginationConfig;
@@ -10,8 +11,12 @@ use WebApp\Services\UrlService;
 /**
  * @var array<int, array<string, mixed>> $offres
  * @var int $totalOffres
+ * @var int $nbActives
+ * @var int $nbArchivees
+ * @var string $onglet
  * @var bool $estAlumni
  * @var bool $peutCreerOffre
+ * @var bool $peutSupprimerOffre
  * @var array<string, string> $departements
  * @var array<string, string> $typesOffres
  * @var array<string, string> $niveaux
@@ -24,66 +29,77 @@ $typesOffres = $typesOffres ?? [];
 $niveaux = $niveaux ?? [];
 $estAlumni = $estAlumni ?? false;
 $peutCreerOffre = $peutCreerOffre ?? false;
+$peutSupprimerOffre = $peutSupprimerOffre ?? false;
+$onglet = $onglet ?? 'actives';
+$nbActives = $nbActives ?? count($offres);
+$nbArchivees = $nbArchivees ?? 0;
 
 $pagination = PaginationConfig::fromRequest(
-    controller: 'hub',
-    action: 'offres',
-    totalItems: $totalOffres ?? count($offres),
-    filterKeys: ['recherche', 'type', 'niveau', 'where'],
-    defaultParPage: 6,
-    pageSizes: [6, 12, 24]
+        controller: 'hub',
+        action: 'offres',
+        totalItems: $totalOffres ?? count($offres),
+        filterKeys: ['recherche', 'type', 'niveau', 'onglet', 'where'],
+        defaultParPage: 6,
+        pageSizes: [6, 12, 24]
 );
 
 $filterConfig = FilterBarBuilder::create(controller: 'hub', action: 'offres')
-    ->withParPage($pagination->parPage)
-    ->withSearch(
-        placeholder: 'Rechercher par poste, entreprise, ville, mots-clés...',
-        ariaLabel: 'Rechercher une offre'
-    )
-    ->addSelect(
-        name: 'type',
-        placeholder: 'Tous les types',
-        options: $typesOffres,
-        ariaLabel: 'Filtrer par type d\'offre'
-    )
-    ->addSelect(
-        name: 'niveau',
-        placeholder: 'Tous les niveaux',
-        options: $niveaux,
-        ariaLabel: 'Filtrer par niveau recherché'
-    )
-    ->withSubmitLabel('Rechercher')
-    ->build();
+        ->withParPage($pagination->parPage)
+        ->withSearch(
+                placeholder: 'Rechercher par poste, entreprise, ville, mots-clés...',
+                ariaLabel: 'Rechercher une offre'
+        )
+        ->addSelect(
+                name: 'type',
+                placeholder: 'Tous les types',
+                options: $typesOffres,
+                ariaLabel: 'Filtrer par type d\'offre'
+        )
+        ->addSelect(
+                name: 'niveau',
+                placeholder: 'Tous les niveaux',
+                options: $niveaux,
+                ariaLabel: 'Filtrer par niveau recherché'
+        )
+        ->withSubmitLabel('Rechercher')
+        ->build();
 
 $dateAujourdhui = (new \DateTimeImmutable('today'))->format('Y-m-d');
 
 $criteriaBarConfig = CriteriaBarBuilder::create('filter-form')
-    ->withTitle('Filtres')
-    ->withActiveCriteria($_GET['where'] ?? [])
-    ->withResetUrl(UrlService::generateUrl('hub', 'offres', ['parPage' => $pagination->parPage]))
-    ->addField('titre', 'Intitulé du poste', ['equals', 'not_equals'], 'text', ['maxlength' => 150])
-    ->addField('entreprise', 'Entreprise', ['equals', 'not_equals'], 'text', ['maxlength' => 120])
-    ->addField('localisation', 'Localisation', ['equals', 'not_equals'], 'text', ['maxlength' => 120])
-    ->addDateField('date_debut', 'Date de début souhaitée', ['equals', 'not_equals', 'inf', 'sup', 'between'])
-    ->addDateField('date_fin', 'Fin de validité', ['equals', 'not_equals', 'inf', 'sup', 'between'])
-    ->addDateField('date_publication', 'Date de dépôt', ['equals', 'not_equals', 'inf', 'sup', 'between'], constraints: [
-        'max' => $dateAujourdhui,
-    ])
-    ->addOptionList("Type d'offre", 'type', $typesOffres)
-    ->addOptionList('Niveau recherché', 'niveau', $niveaux)
-    ->addOptionList('Département ciblé', 'departement', $departements)
-    ->withSearchTexts(
-        label: 'Critère de recherche',
-        placeholder: 'Ex: Montpellier ou Capgemini',
-        addButtonLabel: 'Ajouter'
-    )
-    ->withMaxHeight('52vh')
-    ->build();
+        ->withTitle('Filtres')
+        ->withActiveCriteria($_GET['where'] ?? [])
+        ->withResetUrl(UrlService::generateUrl('hub', 'offres', ['parPage' => $pagination->parPage, 'onglet' => $onglet]))
+        ->addField('titre', 'Intitulé du poste', ['equals', 'not_equals'], 'text', ['maxlength' => 150])
+        ->addField('entreprise', 'Entreprise', ['equals', 'not_equals'], 'text', ['maxlength' => 120])
+        ->addField('localisation', 'Localisation', ['equals', 'not_equals'], 'text', ['maxlength' => 120])
+        ->addDateField('date_debut', 'Date de début souhaitée', ['equals', 'not_equals', 'inf', 'sup', 'between'])
+        ->addDateField('date_fin', 'Fin de validité', ['equals', 'not_equals', 'inf', 'sup', 'between'])
+        ->addDateField('date_publication', 'Date de dépôt', ['equals', 'not_equals', 'inf', 'sup', 'between'], constraints: [
+                'max' => $dateAujourdhui,
+        ])
+        ->addOptionList("Type d'offre", 'type', $typesOffres)
+        ->addOptionList('Niveau recherché', 'niveau', $niveaux)
+        ->addOptionList('Département ciblé', 'departement', $departements)
+        ->withSearchTexts(
+                label: 'Critère de recherche',
+                placeholder: 'Ex: Montpellier ou Capgemini',
+                addButtonLabel: 'Ajouter'
+        )
+        ->withMaxHeight('52vh')
+        ->build();
 
 $view->share('pagination', $pagination);
 $view->addStyle('liste.css?v5');
 $view->addStyle('badges.css');
 $view->addStyle('evenements.css');
+
+$paramsOnglet = $pagination->queryParams;
+unset($paramsOnglet['onglet']);
+$paramsOnglet['parPage'] = $pagination->parPage;
+
+$urlOngletActives = UrlService::generateUrl('hub', 'offres', array_merge($paramsOnglet, ['onglet' => 'actives']));
+$urlOngletArchivees = UrlService::generateUrl('hub', 'offres', array_merge($paramsOnglet, ['onglet' => 'archivees']));
 
 $formatDate = static function (?string $dateStr): string {
     if (empty($dateStr)) {
@@ -101,27 +117,27 @@ $formatDate = static function (?string $dateStr): string {
         <h1 class="title is-3 mb-1"><?= $estAlumni ? 'Mes offres en cours' : 'Catalogue des offres' ?></h1>
         <p class="is-size-7 text-secondary-custom">
             <?= $estAlumni
-                ? 'Consultez les opportunités de stage, d\'alternance et d\'emploi que vous avez déposées pour le PREA et les départements.'
-                : 'Consultez les opportunités de stage, d\'alternance et d\'emploi déposées par les alumni de l\'IUT.' ?>
+                    ? 'Consultez les opportunités de stage, d\'alternance et d\'emploi que vous avez déposées pour le PREA et les départements.'
+                    : 'Consultez les opportunités de stage, d\'alternance et d\'emploi déposées par les alumni de l\'IUT.' ?>
         </p>
     </div>
 
     <div class="is-flex" style="gap: 10px;">
         <?php if ($peutCreerOffre): ?>
             <?= UI::buttonLink(
-                label: 'Créer une offre',
-                url: UrlService::generateUrl('hub', 'offres/formulaire'),
-                color: '',
-                faIcon: 'fas fa-plus',
-                extraClasses: 'btn-primary-custom has-text-weight-semibold'
+                    label: 'Créer une offre',
+                    url: UrlService::generateUrl('hub', 'offres/formulaire'),
+                    color: '',
+                    faIcon: 'fas fa-plus',
+                    extraClasses: 'btn-primary-custom has-text-weight-semibold'
             ) ?>
         <?php endif; ?>
         <?= UI::buttonLink(
-            label: 'Tableau de bord',
-            url: UrlService::generateUrl('hub', 'index'),
-            color: 'is-white',
-            faIcon: 'fas fa-arrow-left',
-            extraClasses: 'btn-border-custom'
+                label: 'Tableau de bord',
+                url: UrlService::generateUrl('hub', 'index'),
+                color: 'is-white',
+                faIcon: 'fas fa-arrow-left',
+                extraClasses: 'btn-border-custom'
         ) ?>
     </div>
 </div>
@@ -137,8 +153,29 @@ $formatDate = static function (?string $dateStr): string {
 
     <div class="column" style="min-width: 0; flex: 1;">
         <div class="surface-card" style="width: 100%; max-width: 100%;">
+            <div class="tabs event-tabs mb-0">
+                <ul>
+                    <li class="<?= $onglet === 'actives' ? 'is-active' : '' ?>">
+                        <a href="<?= UI::e($urlOngletActives) ?>">
+                            <span class="icon is-small"><i class="fas fa-briefcase"></i></span>
+                            <span>Offres en cours</span>
+                            <span class="tag is-rounded is-light ml-2"><?= (int)$nbActives ?></span>
+                        </a>
+                    </li>
+                    <li class="<?= $onglet === 'archivees' ? 'is-active' : '' ?>">
+                        <a href="<?= UI::e($urlOngletArchivees) ?>">
+                            <span class="icon is-small"><i class="fas fa-box-archive"></i></span>
+                            <span>Offres archivées</span>
+                            <span class="tag is-rounded is-light ml-2"><?= (int)$nbArchivees ?></span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
             <?= $view->render('composants/list_header', [
-                'titreListe' => $estAlumni ? 'Mes offres enregistrées' : 'Offres enregistrées'
+                    'titreListe' => $onglet === 'archivees'
+                            ? ($estAlumni ? 'Mes offres archivées' : 'Offres archivées')
+                            : ($estAlumni ? 'Mes offres en cours' : 'Offres en cours')
             ]) ?>
 
             <?php if (empty($offres)): ?>
@@ -146,7 +183,9 @@ $formatDate = static function (?string $dateStr): string {
                     <span class="icon is-large has-text-grey-light mb-2">
                         <i class="fas fa-briefcase fa-2x"></i>
                     </span>
-                    <p class="has-text-weight-semibold mb-1">Aucune offre trouvée</p>
+                    <p class="has-text-weight-semibold mb-1">
+                        <?= $onglet === 'archivees' ? 'Aucune offre archivée' : 'Aucune offre trouvée' ?>
+                    </p>
                     <p class="is-size-7 text-secondary-custom">
                         Aucune offre de stage, d'alternance ou d'emploi ne correspond à vos critères actuels.
                     </p>
@@ -159,15 +198,20 @@ $formatDate = static function (?string $dateStr): string {
                             $offreId = (string)($offre['id'] ?? '');
                             $safeOffreId = preg_replace('/[^a-zA-Z0-9_-]/', '_', $offreId);
                             $modalId = 'modalOffre_' . $safeOffreId;
+                            $modalDeleteStep1Id = 'modalDeleteOffreStep1_' . $safeOffreId;
+                            $modalDeleteStep2Id = 'modalDeleteOffreStep2_' . $safeOffreId;
+
                             $titreOffre = (string)($offre['titre'] ?? 'Sans intitulé');
                             $entreprise = (string)($offre['nomEntrepriseRecrutante'] ?? 'Entreprise non précisée');
                             $localisation = (string)($offre['localisation'] ?? 'Non précisée');
                             $niveau = (string)($offre['niveauRecherche'] ?? 'Non précisé');
 
                             $etat = mb_strtolower((string)($offre['etat'] ?? 'ouverte'), 'UTF-8');
+                            $estArchivee = ($etat !== 'ouverte' && $etat !== 'ouvert');
+
                             $badgeEtat = match ($etat) {
                                 'expirée', 'expiree', 'expiré' => ['class' => 'badge-etat-suspendu', 'label' => 'EXPIRÉE'],
-                                'clôturée', 'cloturee', 'archivée', 'archivé' => ['class' => 'badge-etat-inconnu', 'label' => 'CLÔTURÉE'],
+                                'clôturée', 'cloturee', 'cloture', 'archivée', 'archivé' => ['class' => 'badge-etat-archive', 'label' => 'CLÔTURÉE'],
                                 default => ['class' => 'badge-etat-actif', 'label' => 'OUVERTE'],
                             };
 
@@ -175,36 +219,38 @@ $formatDate = static function (?string $dateStr): string {
                             $dateDebutTxt = $formatDate($offre['dateDebut'] ?? null);
                             $dateFinTxt = $formatDate($offre['dateFin'] ?? null);
                             $datePubTxt = $formatDate($offre['datePublication'] ?? null);
+
+                            $peutSupprimer = $peutSupprimerOffre && !$estArchivee;
                             ?>
                             <div class="column is-half">
-                                <article class="event-card">
+                                <article class="event-card <?= $estArchivee ? 'event-card--deleted' : '' ?>">
                                     <div class="event-card-body">
                                         <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-3" style="gap: 6px;">
                                             <div class="tags mb-0" style="gap: 4px;">
                                                 <?= UI::tag(
-                                                    label: (string)($offre['type'] ?? 'Offre'),
-                                                    figure: 'is-rounded',
-                                                    color: 'is-info',
-                                                    light: true,
-                                                    icon: 'fas fa-briefcase',
-                                                    extraClasses: 'has-text-weight-semibold mb-0'
+                                                        label: (string)($offre['type'] ?? 'Offre'),
+                                                        figure: 'is-rounded',
+                                                        color: 'is-info',
+                                                        light: true,
+                                                        icon: 'fas fa-briefcase',
+                                                        extraClasses: 'has-text-weight-semibold mb-0'
                                                 ) ?>
                                                 <?= UI::tag(
-                                                    label: $niveau,
-                                                    figure: 'is-rounded',
-                                                    color: 'is-link',
-                                                    light: true,
-                                                    icon: 'fas fa-user-graduate',
-                                                    extraClasses: 'has-text-weight-semibold mb-0'
+                                                        label: $niveau,
+                                                        figure: 'is-rounded',
+                                                        color: 'is-link',
+                                                        light: true,
+                                                        icon: 'fas fa-user-graduate',
+                                                        extraClasses: 'has-text-weight-semibold mb-0'
                                                 ) ?>
                                             </div>
 
                                             <?= UI::tag(
-                                                label: $badgeEtat['label'],
-                                                figure: 'is-rounded',
-                                                color: '',
-                                                light: false,
-                                                extraClasses: 'has-text-weight-bold ' . $badgeEtat['class']
+                                                    label: $badgeEtat['label'],
+                                                    figure: 'is-rounded',
+                                                    color: '',
+                                                    light: false,
+                                                    extraClasses: 'has-text-weight-bold ' . $badgeEtat['class']
                                             ) ?>
                                         </div>
 
@@ -227,12 +273,12 @@ $formatDate = static function (?string $dateStr): string {
                                         <div class="tags are-small mt-auto mb-0">
                                             <?php foreach ($depsCibles as $codeDep): ?>
                                                 <?= UI::tag(
-                                                    label: $departements[$codeDep] ?? (string)$codeDep,
-                                                    figure: 'is-rounded',
-                                                    color: '',
-                                                    light: false,
-                                                    icon: 'fas fa-graduation-cap',
-                                                    extraClasses: 'badge-role-departement has-text-weight-semibold'
+                                                        label: $departements[$codeDep] ?? (string)$codeDep,
+                                                        figure: 'is-rounded',
+                                                        color: '',
+                                                        light: false,
+                                                        icon: 'fas fa-graduation-cap',
+                                                        extraClasses: 'badge-role-departement has-text-weight-semibold'
                                                 ) ?>
                                             <?php endforeach; ?>
                                         </div>
@@ -250,6 +296,16 @@ $formatDate = static function (?string $dateStr): string {
                                                 <span class="icon is-small"><i class="fas fa-eye"></i></span>
                                                 <span>Détails</span>
                                             </button>
+
+                                            <?php if ($peutSupprimer): ?>
+                                                <button type="button"
+                                                        class="button is-small btn-danger-custom"
+                                                        title="Supprimer cette offre"
+                                                        onclick="document.getElementById('<?= UI::e($modalDeleteStep1Id) ?>').showModal()">
+                                                    <span class="icon is-small"><i class="fas fa-trash-alt"></i></span>
+                                                    <span>Supprimer</span>
+                                                </button>
+                                            <?php endif; ?>
                                         </div>
                                     </footer>
                                 </article>
@@ -330,14 +386,78 @@ $formatDate = static function (?string $dateStr): string {
                                         </p>
                                     </div>
 
-                                    <div class="p-4 is-flex is-justify-content-flex-end"
-                                         style="border-top: 1px solid #E5E7EB; background-color: #F9FAFB;">
+                                    <div class="p-4 is-flex is-justify-content-flex-end is-align-items-center"
+                                         style="border-top: 1px solid #E5E7EB; background-color: #F9FAFB; gap: 8px;">
+                                        <?php if ($peutSupprimer): ?>
+                                            <button type="button"
+                                                    class="button is-small btn-danger-custom"
+                                                    onclick="document.getElementById('<?= UI::e($modalId) ?>').close(); document.getElementById('<?= UI::e($modalDeleteStep1Id) ?>').showModal();">
+                                                <span class="icon is-small"><i class="fas fa-trash-alt"></i></span>
+                                                <span>Supprimer</span>
+                                            </button>
+                                        <?php endif; ?>
                                         <button type="button" class="button is-small is-light"
                                                 onclick="document.getElementById('<?= UI::e($modalId) ?>').close()">
                                             Fermer
                                         </button>
                                     </div>
                                 </dialog>
+
+                                <?php if ($peutSupprimer): ?>
+                                    <!-- 1ère modale de confirmation (Étape 1/2) -->
+                                    <dialog id="<?= UI::e($modalDeleteStep1Id) ?>" class="user-modal has-text-left">
+                                        <div class="p-4 is-flex is-justify-content-space-between is-align-items-center"
+                                             style="border-bottom: 1px solid #E5E7EB; background-color: #F9FAFB;">
+                                            <h3 class="title is-5 mb-0" style="color: #202733;">
+                                                Supprimer l'offre (1/2)
+                                            </h3>
+                                            <button type="button" class="delete" aria-label="Fermer"
+                                                    onclick="document.getElementById('<?= UI::e($modalDeleteStep1Id) ?>').close()"></button>
+                                        </div>
+
+                                        <div class="p-5">
+                                            <p class="mb-3">Souhaitez-vous retirer et clôturer l'offre suivante :</p>
+                                            <p class="has-text-weight-bold mb-4" style="color: #202733; font-size: 1.05rem;">
+                                                <?= UI::e($titreOffre . ' — ' . $entreprise) ?> ?
+                                            </p>
+                                            <div class="notification is-warning is-light is-size-7 mb-0">
+                                                <i class="fas fa-info-circle mr-1"></i>
+                                                Une seconde confirmation vous sera demandée à l'étape suivante avant d'archiver définitivement cette offre.
+                                            </div>
+                                        </div>
+
+                                        <div class="p-4 is-flex is-justify-content-flex-end is-align-items-center"
+                                             style="border-top: 1px solid #E5E7EB; background-color: #F9FAFB; gap: 8px;">
+                                            <button type="button"
+                                                    class="button is-small btn-danger-custom has-text-weight-semibold"
+                                                    onclick="document.getElementById('<?= UI::e($modalDeleteStep1Id) ?>').close(); document.getElementById('<?= UI::e($modalDeleteStep2Id) ?>').showModal();">
+                                                Continuer
+                                            </button>
+                                            <button type="button" class="button is-small is-light"
+                                                    onclick="document.getElementById('<?= UI::e($modalDeleteStep1Id) ?>').close()">
+                                                Annuler
+                                            </button>
+                                        </div>
+                                    </dialog>
+
+                                    <!-- 2ème modale de confirmation finale (Étape 2/2 via confirm_dialog) -->
+                                    <?php
+                                    $dialogConfig = ConfirmDialogBuilder::create($modalDeleteStep2Id)
+                                            ->withTitle("Confirmation définitive (2/2)")
+                                            ->withContent(
+                                                    message: "Confirmez-vous définitivement la suppression et la clôture de l'offre :",
+                                                    subject: $titreOffre . ' (' . $entreprise . ') ?'
+                                            )
+                                            ->withWarning("Cette action est irréversible : l'offre sera immédiatement clôturée et rangée parmi vos offres archivées.")
+                                            ->withPostAction(
+                                                    actionUrl: UrlService::generateUrl('hub', 'offres/supprimer'),
+                                                    hiddenInputs: ['id' => $offreId]
+                                            )
+                                            ->withButtons(confirmLabel: 'Oui, supprimer et clôturer')
+                                            ->build();
+                                    ?>
+                                    <?= $view->render('composants/confirm_dialog', ['dialogConfig' => $dialogConfig]) ?>
+                                <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
                     </div>
