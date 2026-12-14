@@ -23,7 +23,7 @@ abstract class BuilderPublication implements BuilderInterface
 	private ?string $affiche = null;
 	private ?DateTime $dateDebut = null;
 	private ?DateTime $dateFin = null;
-	private ?EtatPublication $etat = EtatPublication::ACTIF;
+	private ?EtatPublication $etat = EtatPublication::OUVERT;
 
 	public function getEtat(): ?EtatPublication
 	{
@@ -33,7 +33,7 @@ abstract class BuilderPublication implements BuilderInterface
 	public function setEtat(string|EtatPublication $etat): BuilderPublication
 	{
 		$this->etatPublication = is_string($etat)
-			? (EtatPublication::tryFrom($etat) ?? EtatPublication::ACTIF)
+			? (EtatPublication::tryFrom($etat) ?? EtatPublication::OUVERT)
 			: $etat;
 		return $this->self();
 	}
@@ -140,7 +140,7 @@ abstract class BuilderPublication implements BuilderInterface
             ->setDateExpiration($dateExp)
             ->setIdCreateur($data["idauteur"] ?? $data["idCreateur"] ?? null)
             ->setAffiche($data["affiche"] ?? null)
-            ->setEtat($data["etatpublication"] ?? EtatPublication::ACTIF);
+            ->setEtat($data["etatpublication"] ?? EtatPublication::OUVERT);
     }
 	public function getDateDebut(): ?DateTime
 	{
