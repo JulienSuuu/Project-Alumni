@@ -30,6 +30,7 @@ readonly class EventListService
     /**
      * @throws DataNotFoundException
      * @throws ForbiddenException
+     * @throws \DateMalformedStringException
      */
     public function recupererListe(
         int $page,

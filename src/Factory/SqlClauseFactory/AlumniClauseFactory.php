@@ -50,7 +50,7 @@ class AlumniClauseFactory extends AbstractSqlClauseFactory
     public function getEventListClauseForUser(Utilisateur $user): array
     {
         return [
-        'any' => [
+        'exists' => [
             'departements' => $user->getNamedDepartements(),
         ],
     ];

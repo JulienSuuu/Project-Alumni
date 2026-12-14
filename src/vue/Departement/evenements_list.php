@@ -337,7 +337,7 @@ $formatDate = static function (string|\DateTimeInterface|null $date, bool $avecH
                                             </div>
                                             <div class="column is-half">
                                                 <p class="heading">Publié par</p>
-                                                <p class="has-text-weight-semibold"><?= UI::e((string)($event['auteur'] ?? 'IUT')) ?></p>
+                                                <p class="has-text-weight-semibold"><?= UI::e((string)($event->getIdCreateur() ?? 'IUT')) ?></p>
                                             </div>
                                             <div class="column is-half">
                                                 <p class="heading">Date de publication</p>

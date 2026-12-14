@@ -5,6 +5,7 @@ namespace WebApp\Modele\Repository\config;
 use WebApp\Modele\Repository\Filtering\Any;
 use WebApp\Modele\Repository\Filtering\Between;
 use WebApp\Modele\Repository\Filtering\Equals;
+use WebApp\Modele\Repository\Filtering\Exists;
 use WebApp\Modele\Repository\Filtering\FilterColumn;
 use WebApp\Modele\Repository\Filtering\Inferior;
 use WebApp\Modele\Repository\Filtering\NotBetween;
@@ -54,7 +55,11 @@ final class EvenementQueryConfig extends PublicationQueryConfig implements Table
                 ],
                 'departements' => [
                     'column' => 'cde.nomdepartement',
-                    'filters' => [Any::class],
+                    'filters' => [Exists::class],
+                    'options' => [
+                        'table' => 'cibler_departement_evenement cde',
+                        'corrélation' => 'cde.idevenement=evenements.idevenement'
+                    ]
                 ]
         ];
     }
