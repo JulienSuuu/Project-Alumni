@@ -188,7 +188,7 @@ $formatDate = static function (string|\DateTimeInterface|null $date, bool $avecH
                                     <div class="event-card-body">
                                         <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-3" style="gap: 6px;">
                                             <?= UI::tag(
-                                                label: (string)($event->getTypeEvenement()->name ?? 'Événement'),
+                                                label: (string)($event->getTypeEvenement()?->name ?? 'Événement'),
                                                 figure: 'is-rounded',
                                                 color: 'is-info',
                                                 light: true,

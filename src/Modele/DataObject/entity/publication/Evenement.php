@@ -18,7 +18,7 @@ class Evenement extends Publication
 		$this->typeEvenement = $builder->getTypeEvenement();
 	}
 
-	public function getTypeEvenement(): TypeEvenement
+	public function getTypeEvenement(): ?TypeEvenement
 	{
 		return $this->typeEvenement;
 	}
