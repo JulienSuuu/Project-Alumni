@@ -55,10 +55,10 @@ class EvenementRepository extends PublicationRepository
 		return ["typeevenement"];
 	}
 
-	protected function getJoinCondition(): string
-	{
-		return "p.idpublication = e.idevenement";
-	}
+    protected function getJoinCondition(): string
+    {
+        return "p.idpublication = c.idevenement";
+    }
 
 	/**
 	 * @param Evenement $entity
@@ -68,7 +68,7 @@ class EvenementRepository extends PublicationRepository
 	{
 		return [
 			"idevenement" => $entity->id,
-			"typeevenement" => $entity->getTypeEvenement()->value,
+			"typeevenement" => $entity->getTypeEvenement()?->value,
 			"heuredebut" => $entity->getHeureDebut()->format("H:i:s"),
 			"heurefin" => $entity->getHeureFin()->format("H:i:s"),
 			"idauteur" => $entity->getIdCreateur(),
