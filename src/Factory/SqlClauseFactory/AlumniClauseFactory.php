@@ -3,7 +3,7 @@
 namespace WebApp\Factory\SqlClauseFactory;
 
 use WebApp\Attributes\component\Factory;
-use WebApp\Exceptions\ForbiddenException;
+use WebApp\Factory\SqlClauseFactory\sanitizer\AlumniWhereSanitizer;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
@@ -14,6 +14,11 @@ use WebApp\Modele\DataObject\enum\Role;
 #[Factory]
 class AlumniClauseFactory extends AbstractSqlClauseFactory
 {
+
+
+    public function __construct(private AlumniWhereSanitizer $sanitizer)
+    {
+    }
 
     public function supports(?Role $role): bool
     {
@@ -30,5 +35,24 @@ class AlumniClauseFactory extends AbstractSqlClauseFactory
     public function getUserListClauseForUser(Utilisateur $user): array
     {
         return [];
+    }
+
+    public function sanitizeEventListWhere(array $whereCriteria, Utilisateur $user): array
+    {
+        $departements = $user->getNamedDepartements();
+        $allowedDepartement = $departements[0] ?? null;
+        return $this->sanitizer->sanitize(
+            whereCriteria: $whereCriteria,
+            allowedDepartement: $allowedDepartement,
+        );
+    }
+
+    public function getEventListClauseForUser(Utilisateur $user): array
+    {
+        return [
+        'any' => [
+            'departements' => $user->getNamedDepartements(),
+        ],
+    ];
     }
 }

@@ -11,7 +11,7 @@ use WebApp\Modele\DataObject\Form\UserCreation\UserCreateDtoForm;
 use WebApp\Validator\Hydrator\FormHydrator;
 
 #[Factory]
-class UserCreateFactoryDto
+class   UserCreateFactoryDto
 {
     public function __construct(private FormHydrator $hydrator)
     {}

@@ -8,9 +8,9 @@ use WebApp\Modele\DataObject\enum\TypeEvenement;
 
 class Evenement extends Publication
 {
-	private DateTime $heureDebut;
-	private DateTime $heureFin;
-	private TypeEvenement $typeEvenement;
+	private DateTime|null $heureDebut;
+	private DateTime|null $heureFin;
+	private TypeEvenement|null $typeEvenement;
 	public function __construct(BuilderEvenement $builder) {
 		parent::__construct($builder);
 		$this->heureDebut = $builder->getHeureDebut();
@@ -46,4 +46,9 @@ class Evenement extends Publication
 	{
 		$this->heureFin = $heureFin;
 	}
+
+    public function getDepartementsCibles()
+    {
+        return [];
+    }
 }

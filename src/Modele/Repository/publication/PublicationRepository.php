@@ -8,6 +8,8 @@ use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatPublication;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\JoinableRepository;
+use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
+use WebApp\Modele\Repository\builder\Pagination;
 
 /**
  * @template E of Publication

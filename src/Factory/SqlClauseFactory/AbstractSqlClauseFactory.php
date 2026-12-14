@@ -27,4 +27,9 @@ abstract class AbstractSqlClauseFactory implements SqlClauseFactoryInterface
     {
         return $whereCriteria;
     }
+
+    public function sanitizeEventListWhere(array $whereCriteria, Utilisateur $user): array
+    {
+        return $whereCriteria;
+    }
 }

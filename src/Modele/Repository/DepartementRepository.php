@@ -4,6 +4,7 @@ namespace WebApp\Modele\Repository;
 
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\Departement;
+use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 

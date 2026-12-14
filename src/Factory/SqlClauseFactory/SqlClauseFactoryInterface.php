@@ -14,18 +14,20 @@ interface SqlClauseFactoryInterface
     public function supports(?Role $role): bool;
 
     /**
-     * @param U $user
+     * @param Utilisateur $user
      * @return array
      * @throws ForbiddenException
      */
     public function getCandidatureClauseForUser(Utilisateur $user) : array;
 
     /**
-     * @param U $user
+     * @param Utilisateur $user
      * @return array
      * @throws ForbiddenException
      */
     public function getUserListClauseForUser(Utilisateur $user): array;
 
     public function sanitizeUserListWhere(array $whereCriteria, Utilisateur $user): array;
+
+    public function getEventListClauseForUser(Utilisateur $user): array;
 }

@@ -9,8 +9,6 @@ use WebApp\Attributes\InjectArray;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
 use WebApp\Factory\SqlClauseFactory\AbstractSqlClauseFactory;
-use WebApp\Factory\SqlClauseFactory\ResourceAccessGuard;
-use WebApp\Factory\SqlClauseFactory\SqlClauseFactoryInterface;
 use WebApp\Services\utilisateur\UtilisateurService;
 
 #[Factory]
@@ -22,7 +20,6 @@ class WhereClauseFactory
      */
     public function __construct(
         private UtilisateurService $utilisateurService,
-        private ResourceAccessGuard $guard,
         #[InjectArray(AbstractSqlClauseFactory::class)] private array $factories,
     ) {
     }
@@ -35,7 +32,7 @@ class WhereClauseFactory
     public function getClauseCandidatureForUser(string $id, array $whereClause): array
     {
         $user = $this->utilisateurService->getUtilisateurById($id);
-        $this->guard->assertCanAccessCandidatures($user);
+
 
         $roleClause = [];
         $sanitizedWhere = $whereClause;
@@ -57,7 +54,6 @@ class WhereClauseFactory
     public function getClauseUserListForUser(string $id, array $whereClause): array
     {
         $user = $this->utilisateurService->getUtilisateurById($id);
-        $this->guard->assertCanAccessUserList($user);
 
         $roleClause = [];
         $sanitizedWhere = $whereClause;
@@ -108,5 +104,27 @@ class WhereClauseFactory
         }
 
         return $merged;
+    }
+
+
+    /**
+     * @throws DataNotFoundException
+     * @throws ForbiddenException
+     * @return array<string, mixed>
+     */
+    public function getClauseUserEventList(string $id, array $whereClause): array
+    {
+        $utilisateur = $this->utilisateurService->getUtilisateurById($id);
+
+        $roleClause = [];
+        $sanitizedWhere = $whereClause;
+        foreach ($this->factories as $factory) {
+            if ($factory->supports($utilisateur->getRole())) {
+                $sanitizedWhere = $factory->sanitizeEventListWhere($whereClause, $utilisateur);
+                $roleClause = $factory->getEventListClauseForUser($utilisateur);
+                break;
+            }
+        }
+        return $this->mergeClauses($roleClause, $sanitizedWhere);
     }
 }
