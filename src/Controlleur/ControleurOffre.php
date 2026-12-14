@@ -271,7 +271,6 @@ class ControleurOffre extends Controleur
                 ->setDateDebut(new DateTime($dateDebut))
                 ->setDateFin($dateFinPublication)
                 ->setDateExpiration(new DateTime($dateFin))
-                ->setEtatPublication(EtatPublication::OUVERT)
                 ->setAffiche($nomFichierPdf)
                 ->setIdCreateur($idConnecte)
                 ->setNomEntrepriseRecrutante($entreprise)
