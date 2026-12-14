@@ -2,25 +2,41 @@
 
 namespace WebApp\Modele\DataObject\entity\publication\builder;
 
+use AllowDynamicProperties;
 use DateMalformedStringException;
 use DateTime;
 use WebApp\Lib\UuidGenerator;
+use Random\RandomException;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatPublication;
 
+#[AllowDynamicProperties]
 abstract class BuilderPublication implements BuilderInterface
 {
-    private ?string $id = null;
-    private ?string $titre = null;
-    private ?string $contenu = null;
-    private ?DateTime $datePublication = null;
-    private ?DateTime $dateDebut = null;
-    private ?DateTime $dateFin = null;
-    private ?DateTime $dateExpiration = null;
-    private ?string $idCreateur = null;
-    private ?string $affiche = null;
-    private EtatPublication $etatPublication = EtatPublication::OUVERT;
+	private ?string $id = null;
+	private ?string $titre = null;
+	private ?string $contenu = null;
+	private ?DateTime $datePublication = null;
+	private ?DateTime $dateExpiration = null;
+	private ?string $idCreateur = null;
+	private ?string $affiche = null;
+	private ?DateTime $dateDebut = null;
+	private ?DateTime $dateFin = null;
+	private ?EtatPublication $etat = EtatPublication::OUVERT;
+
+	public function getEtat(): ?EtatPublication
+	{
+		return $this->etat;
+	}
+
+	public function setEtat(string|EtatPublication $etat): BuilderPublication
+	{
+		$this->etatPublication = is_string($etat)
+			? (EtatPublication::tryFrom($etat) ?? EtatPublication::OUVERT)
+			: $etat;
+		return $this->self();
+	}
 
     public function getAffiche(): ?string
     {
@@ -33,71 +49,44 @@ abstract class BuilderPublication implements BuilderInterface
         return $this->self();
     }
 
-    public function getEtatPublication(): EtatPublication
-    {
-        return $this->etatPublication;
-    }
+	/**
+	 * @throws RandomException
+	 */
+	public function getId(): ?string
+	{
+		return $this->id ?? UuidGenerator::guidv4();
+	}
 
-    public function setEtatPublication(string|EtatPublication $etatPublication): BuilderPublication
-    {
-        $this->etatPublication = is_string($etatPublication)
-            ? (EtatPublication::tryFrom($etatPublication) ?? EtatPublication::OUVERT)
-            : $etatPublication;
-        return $this->self();
-    }
+	public function getTitre(): ?string
+	{
+		return $this->titre;
+	}
 
-    public function getId(): string
-    {
-        return $this->id ?? UuidGenerator::guidv4();
-    }
+	public function getContenu(): ?string
+	{
+		return $this->contenu;
+	}
 
-    public function getTitre(): string
-    {
-        return $this->titre ?? '';
-    }
+	public function getDatePublication(): ?DateTime
+	{
+		return $this->datePublication;
+	}
 
-    public function getContenu(): string
-    {
-        return $this->contenu ?? '';
-    }
+	public function getDateExpiration(): ?DateTime
+	{
+		return $this->dateExpiration;
+	}
 
-    public function getDatePublication(): DateTime
-    {
-        return $this->datePublication ?? new DateTime('today');
-    }
+	public function getIdCreateur(): ?string
+	{
+		return $this->idCreateur;
+	}
 
-    public function getDateDebut(): ?DateTime
-    {
-        return $this->dateDebut;
-    }
-
-    public function setDateDebut(?DateTime $dateDebut): BuilderPublication
-    {
-        $this->dateDebut = $dateDebut;
-        return $this->self();
-    }
-
-    public function getDateFin(): ?DateTime
-    {
-        return $this->dateFin;
-    }
-
-    public function setDateFin(?DateTime $dateFin): BuilderPublication
-    {
-        $this->dateFin = $dateFin;
-        return $this->self();
-    }
-
-    public function getDateExpiration(): DateTime
-    {
-        return $this->dateExpiration ?? new DateTime('+60 days');
-    }
-
-    public function getIdCreateur(): ?string
-    {
-        return $this->idCreateur;
-    }
-
+	public function setDatePublication(?DateTime $datePublication): BuilderPublication
+	{
+		$this->datePublication = $datePublication;
+		return $this->self();
+	}
     public function setId(?string $id): BuilderPublication
     {
         $this->id = $id;
@@ -119,12 +108,6 @@ abstract class BuilderPublication implements BuilderInterface
     public function setDateExpiration(?DateTime $dateValidite): BuilderPublication
     {
         $this->dateExpiration = $dateValidite;
-        return $this->self();
-    }
-
-    public function setDatePublication(?DateTime $datePublication): BuilderPublication
-    {
-        $this->datePublication = $datePublication;
         return $this->self();
     }
 
@@ -157,10 +140,31 @@ abstract class BuilderPublication implements BuilderInterface
             ->setDateExpiration($dateExp)
             ->setIdCreateur($data["idauteur"] ?? $data["idCreateur"] ?? null)
             ->setAffiche($data["affiche"] ?? null)
-            ->setEtatPublication($data["etatpublication"] ?? EtatPublication::OUVERT);
+            ->setEtat($data["etatpublication"] ?? EtatPublication::OUVERT);
     }
+	public function getDateDebut(): ?DateTime
+	{
+		return $this->dateDebut;
+	}
+
+	public function setDateDebut(?DateTime $dateDebut): BuilderPublication
+	{
+		$this->dateDebut = $dateDebut;
+		return $this->self();
+	}
+
+	public function getDateFin(): ?DateTime
+	{
+		return $this->dateFin;
+	}
+
+	public function setDateFin(?DateTime $dateFin): BuilderPublication
+	{
+		$this->dateFin = $dateFin;
+		return $this->self();
+	}
 
     abstract function self(): BuilderPublication;
 
-    abstract function build(): Publication;
+	abstract function build(): Publication;
 }

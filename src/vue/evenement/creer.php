@@ -127,12 +127,9 @@ $dateMin = date("Y-m-d\TH:i");
                     <div class="control">
                         <div class="select is-multiple is-fullwidth <?= isset($err['departements']) ? 'is-danger' : '' ?>">
                             <select name="departements[]" id="departements" multiple size="3">
-                                <?php foreach ($dep as $dept): ?>
-
-
-                                    <option value=" " >
-                                        <?= htmlspecialchars($dept
-) ?>
+                                <?php foreach ($dep as $code => $dept): ?>
+                                    <option value="<?= htmlspecialchars($code) ?>">
+                                        <?= htmlspecialchars($dept) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>

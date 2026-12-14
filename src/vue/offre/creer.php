@@ -114,7 +114,7 @@ $dateValiditeDefaut = date('Y-m-d', strtotime('+60 days'));
                                     <option value="">Sélectionner un type</option>
                                     <?php foreach ($typesOffres as $typeOffre): ?>
                                         <option value="<?= UI::e($typeOffre->value) ?>" <?= $selectedType === $typeOffre->value ? 'selected' : '' ?>>
-                                            <?= UI::e($typeOffre->value) ?>
+                                            <?= UI::e($typeOffre->label()) ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>

@@ -4,6 +4,7 @@ namespace WebApp\Modele\DataObject\entity\publication\builder;
 
 use DateMalformedStringException;
 use DateTime;
+use Random\RandomException;
 use WebApp\Modele\DataObject\entity\publication\Evenement;
 use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatPublication;
@@ -20,32 +21,38 @@ class BuilderEvenement extends BuilderPublication
 		return $this;
 	}
 
+	/**
+	 * @throws RandomException
+	 */
 	function build(): Publication
 	{
 		return new Evenement($this);
 	}
 
-    public function setDataFromDb(array $data): self
-    {
-        parent::setDataFromDb($data);
+	public function getHeureDebut(): ?DateTime
+	{
+		return $this->heureDebut;
+	}
 
-        $heureDebut = $data['heureDebut'] ?? $data['heuredebut'] ?? null;
-        if (!empty($heureDebut)) {
-            $this->setHeureDebut(new DateTime((string) $heureDebut));
-        }
+	public function setHeureDebut(?DateTime $heureDebut): BuilderPublication
+	{
+		$this->heureDebut = $heureDebut;return $this->self();
+	}
 
-        $heureFin = $data['heureFin'] ?? $data['heurefin'] ?? null;
-        if (!empty($heureFin)) {
-            $this->setHeureFin(new DateTime((string) $heureFin));
-        }
+	public function getHeureFin(): ?DateTime
+	{
+		return $this->heureFin;
+	}
 
-        $type = $data['typeEvenement'] ?? $data['typeevenement'] ?? null;
-        if (!empty($type)) {
-            $this->setTypeEvenement($type);
-        }
+	public function setHeureFin(?DateTime $heureFin): BuilderPublication
+	{
+		$this->heureFin = $heureFin;return $this->self();
+	}
 
-        return $this;
-    }
+	public function getTypeEvenement(): ?TypeEvenement
+	{
+		return $this->typeEvenement;
+	}
 
     public function setTypeEvenement(null|string|TypeEvenement $typeEvenement): BuilderEvenement
     {
@@ -60,35 +67,25 @@ class BuilderEvenement extends BuilderPublication
         return $this;
     }
 
-    private function setHeureDebut(DateTime $param) : BuilderPublication
+    public function setDataFromDb(array $data): self
     {
-        $this->heureDebut = $param;
+        parent::setDataFromDb($data);
+
+        $heureDebut = $data['heuredebut'] ?? $data['heuredebut'] ?? null;
+        if (!empty($heureDebut)) {
+            $this->setHeureDebut(new DateTime((string) $heureDebut));
+        }
+
+        $heureFin = $data['heurefin'] ?? $data['heurefin'] ?? null;
+        if (!empty($heureFin)) {
+            $this->setHeureFin(new DateTime((string) $heureFin));
+        }
+
+        $type = $data['typeevenement'] ?? $data['typeevenement'] ?? null;
+        if (!empty($type)) {
+            $this->setTypeEvenement($type);
+        }
+
         return $this;
     }
-
-    public function setHeureFin(?DateTime $heureFin): BuilderPublication
-    {
-        $this->heureFin = $heureFin;
-        return $this;
-    }
-
-    public function getHeureDebut(): ?DateTime
-    {
-        return $this->heureDebut;
-    }
-
-    public function getHeureFin(): ?DateTime
-    {
-        return $this->heureFin;
-    }
-
-    public function getTypeEvenement(): ?TypeEvenement
-    {
-        return $this->typeEvenement;
-    }
-
-
-
-
-
 }

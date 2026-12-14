@@ -2,9 +2,10 @@
 
 namespace WebApp\Modele\DataObject\enum;
 
-enum EtatPublication: string
+enum EtatPublication : string
 {
-    case OUVERT = 'actif';
-    case FERME = 'archivé';
-    case CLOTURE = 'expiré';
+	case OUVERT = "actif";
+	case FERME = "expiré";
+	case CLOTURE = "archivé";
 }
+

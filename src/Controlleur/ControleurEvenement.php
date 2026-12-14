@@ -2,6 +2,7 @@
 
 namespace WebApp\Controlleur;
 
+use DateInterval;
 use DateMalformedStringException;
 use DateTime;
 use WebApp\Attributes\component\Controler;
@@ -14,9 +15,9 @@ use WebApp\Attributes\routeur\RequireActif;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Lib\Session;
 use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\DataObject\entity\publication\builder\BuilderEvenement;
 use WebApp\Modele\DataObject\entity\publication\Evenement;
 use WebApp\Modele\DataObject\entity\publication\Publication;
-use WebApp\Modele\DataObject\enum\EtatEvenement;
 use WebApp\Modele\DataObject\enum\EtatPublication;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\enum\TypeEvenement;
@@ -30,6 +31,7 @@ use WebApp\Services\publication\EventListService;
 #[RequireActif]
 class ControleurEvenement extends Controleur
 {
+	private ControleurErreur $controleurErreur;
     public function __construct(
         private DepartementService $departementService,
         private EvenementRepository $evenementRepository,
@@ -41,100 +43,102 @@ class ControleurEvenement extends Controleur
         return 'layoutHub.php';
     }
 
-//    #[GetMapping("/hub/evenements")]
-//    public function afficherEvenements(): void
-//    {
-//        $pageActuelle = max(1, (int)($_GET['page'] ?? 1));
-//        $parPage = max(1, (int)($_GET['parPage'] ?? 6));
-//        $recherche = trim((string)($_GET['recherche'] ?? ''));
-//        $filtreDepartement = trim((string)($_GET['departement'] ?? ''));
-//        $filtreType = trim((string)($_GET['type'] ?? ''));
-//        $where = is_array($_GET['where'] ?? null) ? $_GET['where'] : [];
-//
-//        $role = Session::getInstance()->getOrNullFromUser('role');
-//        $estAdmin = in_array($role, [Role::AdminSystem, Role::AdminSystem->value], true);
-//        $peutPublier = in_array($role, [
-//            Role::AdminSystem, Role::AdminSystem->value,
-//            Role::PREA, Role::PREA->value,
-//            Role::Departement, Role::Departement->value
-//        ], true);
-//
-//        $onglet = ($estAdmin && ($_GET['onglet'] ?? '') === 'supprimees') ? 'supprimees' : 'actives';
-//
-//        $departements = $this->departementService->getDepartements();
-//        $typesEvenements = [];
-//        foreach (TypeEvenement::cases() as $case) {
-//            $typesEvenements[$case->value] = $case->value;
-//        }
-//
-//        // TODO : remplacer par l'appel au futur EvenementService / EvenementRepository
-//        $tousLesEvenements = $this->getEvenementsTemporaires($departements);
-//        $idsSupprimesSession = Session::getInstance()->getOrNull('evenements_supprimes_demo') ?? [];
-//
-//        foreach ($tousLesEvenements as &$event) {
-//            if (in_array($event['id'], $idsSupprimesSession, true)) {
-//                $event['etat'] = 'supprimé';
-//            }
-//        }
-//        unset($event);
-//
-//        $evenementsFiltres = array_values(array_filter(
-//            $tousLesEvenements,
-//            function (array $event) use ($recherche, $filtreDepartement, $filtreType, $where): bool {
-//                if ($recherche !== '') {
-//                    $texte = mb_strtolower($event['titre'] . ' ' . $event['description'] . ' ' . $event['auteur'], 'UTF-8');
-//                    if (!str_contains($texte, mb_strtolower($recherche, 'UTF-8'))) {
-//                        return false;
-//                    }
-//                }
-//
-//                if ($filtreDepartement !== '' && !$this->verifierDepartement($event, $filtreDepartement)) {
-//                    return false;
-//                }
-//
-//                if ($filtreType !== '' && mb_strtolower($event['type'], 'UTF-8') !== mb_strtolower($filtreType, 'UTF-8')) {
-//                    return false;
-//                }
-//
-//                if (!empty($where) && !$this->verifierCriteresWhere($event, $where)) {
-//                    return false;
-//                }
-//
-//                return true;
-//            }
-//        ));
-//
-//        $evenementsActifs = [];
-//        $evenementsSupprimes = [];
-//        foreach ($evenementsFiltres as $event) {
-//            if (($event['etat'] ?? '') === 'supprimé') {
-//                $evenementsSupprimes[] = $event;
-//            } else {
-//                $evenementsActifs[] = $event;
-//            }
-//        }
-//
-//        $listeCourante = ($onglet === 'supprimees') ? $evenementsSupprimes : $evenementsActifs;
-//
-//        $totalEvenements = count($listeCourante);
-//        $totalPages = max(1, (int)ceil($totalEvenements / $parPage));
-//        $pageActuelle = min($pageActuelle, $totalPages);
-//        $offset = ($pageActuelle - 1) * $parPage;
-//        $evenementsPage = array_slice($listeCourante, $offset, $parPage);
-//
-//        $this->afficherVue('evenement/liste.php', [
-//            'titre' => "Publications d'événements",
-//            'evenements' => $evenementsPage,
-//            'totalEvenements' => $totalEvenements,
-//            'nbActives' => count($evenementsActifs),
-//            'nbSupprimees' => count($evenementsSupprimes),
-//            'onglet' => $onglet,
-//            'estAdmin' => $estAdmin,
-//            'peutPublier' => $peutPublier,
-//            'departements' => $departements,
-//            'typesEvenements' => $typesEvenements,
-//        ]);
-//    }
+	/**
+	 * @throws DateMalformedStringException
+	 */
+	#[GetMapping("/hub/evenements")]
+    public function afficherEvenements(): void
+    {
+        $pageActuelle = max(1, (int)($_GET['page'] ?? 1));
+        $parPage = max(1, (int)($_GET['parPage'] ?? 6));
+        $recherche = trim((string)($_GET['recherche'] ?? ''));
+        $filtreDepartement = trim((string)($_GET['departement'] ?? ''));
+        $filtreType = trim((string)($_GET['type'] ?? ''));
+        $where = is_array($_GET['where'] ?? null) ? $_GET['where'] : [];
+
+        $role = Session::getInstance()->getOrNullFromUser('role');
+        $estAdmin = in_array($role, [Role::AdminSystem, Role::AdminSystem->value], true);
+        $peutPublier = in_array($role, [
+            Role::AdminSystem, Role::AdminSystem->value,
+            Role::PREA, Role::PREA->value,
+            Role::Departement, Role::Departement->value
+        ], true);
+
+        $onglet = ($estAdmin && ($_GET['onglet'] ?? '') === 'supprimees') ? 'supprimees' : 'actives';
+
+        $departements = $this->departementService->getDepartements();
+        $typesEvenements = [];
+        foreach (TypeEvenement::cases() as $case) {
+            $typesEvenements[$case->value] = $case->value;
+        }
+
+        $tousLesEvenements = $this->evenementRepository->getEvenementsByDepartement($departements);
+        $idsSupprimesSession = Session::getInstance()->getOrNull('evenements_supprimes_demo') ?? [];
+
+        foreach ($tousLesEvenements as &$event) {
+            if (in_array($event['id'], $idsSupprimesSession, true)) {
+                $event['etat'] = 'supprimé';
+            }
+        }
+        unset($event);
+
+        $evenementsFiltres = array_values(array_filter(
+            $tousLesEvenements,
+            function (array $event) use ($recherche, $filtreDepartement, $filtreType, $where): bool {
+                if ($recherche !== '') {
+                    $texte = mb_strtolower($event['titre'] . ' ' . $event['description'] . ' ' . $event['auteur'], 'UTF-8');
+                    if (!str_contains($texte, mb_strtolower($recherche, 'UTF-8'))) {
+                        return false;
+                    }
+                }
+
+                if ($filtreDepartement !== '' && !$this->verifierDepartement($event, $filtreDepartement)) {
+                    return false;
+                }
+
+                if ($filtreType !== '' && mb_strtolower($event['type'], 'UTF-8') !== mb_strtolower($filtreType, 'UTF-8')) {
+                    return false;
+                }
+
+                if (!empty($where) && !$this->verifierCriteresWhere($event, $where)) {
+                    return false;
+                }
+
+                return true;
+            }
+        ));
+
+        $evenementsActifs = [];
+        $evenementsSupprimes = [];
+        foreach ($evenementsFiltres as $event) {
+            if (($event['etat'] ?? '') === 'supprimé') {
+                $evenementsSupprimes[] = $event;
+            } else {
+                $evenementsActifs[] = $event;
+            }
+        }
+
+        $listeCourante = ($onglet === 'supprimees') ? $evenementsSupprimes : $evenementsActifs;
+
+        $totalEvenements = count($listeCourante);
+        $totalPages = max(1, (int)ceil($totalEvenements / $parPage));
+        $pageActuelle = min($pageActuelle, $totalPages);
+        $offset = ($pageActuelle - 1) * $parPage;
+        $evenementsPage = array_slice($listeCourante, $offset, $parPage);
+
+        $this->afficherVue('evenement/liste.php', [
+            'titre' => "Publications d'événements",
+            'evenements' => $evenementsPage,
+            'totalEvenements' => $totalEvenements,
+            'nbActives' => count($evenementsActifs),
+            'nbSupprimees' => count($evenementsSupprimes),
+            'onglet' => $onglet,
+            'estAdmin' => $estAdmin,
+            'peutPublier' => $peutPublier,
+            'departements' => $departements,
+            'typesEvenements' => $typesEvenements,
+        ]);
+    }
 
     #[GetMapping("/hub/evenements/formulaire")]
     #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
@@ -150,20 +154,50 @@ class ControleurEvenement extends Controleur
         ]);
     }
 
-    #[PostMapping("/hub/evenements/creation")]
-    #[Is_Granted([Role::AdminSystem, Role::Departement, Role::PREA])]
+	/**
+	 * @throws DateMalformedStringException
+	 * @throws DataNotFoundException
+	 */
+	#[PostMapping("/hub/evenements/creation")]
+    #[Is_Granted([Role::Departement, Role::PREA])]
     public function creerEvenement(): void
     {
         //On récupère toutes les infos passées dans le $_POST
         //les noms des éléments : $_POST['titre'], $_POST['type'], $_POST['dateDebut'], $_POST['dateFin'] et $_POST['contenu'] et $_POST['afficheEvenement']
         //dateDebut est obligatoirement supérieure à la date actuelle
         //Il faut vérifier que dateFin>dateDebut
-        //$type = TypeEvenement::from($_POST["type"]);
-//		$dateDebut = new DateTime($_POST["dateDebut"]);
-//		$dateFin = new DateTime($_POST["dateFin"]);
-//		if($dateFin >= $dateDebut) {
-//
-//		}
+		$userId = null;
+		try {
+			$userId = Session::getInstance()->getFromUser('id');
+		} catch (DataNotFoundException $e){
+			$this->controleurErreur->notFound(redirection:[
+				"controleur" =>'hub',
+				"action" => "evenements"
+			]);
+		}
+		$dateDebut = new DateTime($_POST["dateDebut"]);
+		//Rajoute un jour a la date de debut si datefin existe pas
+		$dateFin = !empty($_POST["dateFin"])
+			? new DateTime($_POST["dateFin"])
+			: (clone $dateDebut)->add(new DateInterval('P1D'));
+		if($dateFin > $dateDebut) {
+			$event = new BuilderEvenement()
+				->setTitre($_POST["titre"])
+				->setContenu($_POST["contenu"])
+				->setAffiche($_POST["afficheEvenement"] ?? null)
+				->setTypeEvenement(TypeEvenement::from($_POST["type"]))
+				->setDateDebut($dateDebut)
+				->setDateFin($dateFin)
+				->setDatePublication(new DateTime())
+				->setIdCreateur($userId)
+				->setDateExpiration($dateFin)
+				->setHeureDebut($dateDebut)
+				->setHeureFin($dateFin)
+				->build();
+			$this->evenementRepository->save($event);
+			$this->evenementRepository->assignDepartement($_POST["departements"], $event);
+			$this->redirect('hub', 'evenements');
+		}
     }
 
     private function verifierDepartement(array $event, string $codeDep): bool
@@ -370,7 +404,7 @@ class ControleurEvenement extends Controleur
                 $this->redirect('hub', 'evenements');
             }
             $evenement = $this->evenementRepository->findByPrimaryKey($id);
-            $evenement->setEtatPublication(EtatPublication::FERME);
+            $evenement->setEtatPublication(EtatPublication::EXPIRE);
             $this->evenementRepository->update($evenement);
             Session::getInstance()->flash_info("L'événement a été archivé");
         } catch (\Throwable $e) {

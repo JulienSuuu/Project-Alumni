@@ -13,45 +13,42 @@ class Evenement extends Publication
 	private TypeEvenement|null $typeEvenement;
 	public function __construct(BuilderEvenement $builder) {
 		parent::__construct($builder);
-        $this->heureDebut = $builder->getHeureDebut();
-        $this->heureFin = $builder->getHeureFin();
-        $this->typeEvenement = $builder->getTypeEvenement();
+		$this->heureDebut = $builder->getHeureDebut();
+		$this->heureFin = $builder->getHeureFin();
+		$this->typeEvenement = $builder->getTypeEvenement();
 	}
 
-    public function getHeureDebut(): DateTime
-    {
-        return $this->heureDebut;
-    }
+	public function getTypeEvenement(): TypeEvenement
+	{
+		return $this->typeEvenement;
+	}
 
-    public function setHeureDebut(DateTime $heureDebut): void
-    {
-        $this->heureDebut = $heureDebut;
-    }
+	public function setTypeEvenement(TypeEvenement $typeEvenement): void{
+		$this->typeEvenement = $typeEvenement;
+	}
 
-    public function getHeureFin(): DateTime
-    {
-        return $this->heureFin;
-    }
+	public function getHeureDebut(): DateTime
+	{
+		return $this->heureDebut;
+	}
 
-    public function setHeureFin(DateTime $heureFin): void
-    {
-        $this->heureFin = $heureFin;
-    }
+	public function setHeureDebut(DateTime $heureDebut): void
+	{
+		$this->heureDebut = $heureDebut;
+	}
 
-    public function getTypeEvenement(): ?TypeEvenement
-    {
-        return $this->typeEvenement;
-    }
+	public function getHeureFin(): DateTime
+	{
+		return $this->heureFin;
+	}
 
-    public function setTypeEvenement(TypeEvenement $typeEvenement): void
-    {
-        $this->typeEvenement = $typeEvenement;
-    }
+	public function setHeureFin(DateTime $heureFin): void
+	{
+		$this->heureFin = $heureFin;
+	}
 
     public function getDepartementsCibles()
     {
         return [];
     }
-
-
 }
