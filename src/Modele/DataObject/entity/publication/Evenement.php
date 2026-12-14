@@ -38,7 +38,7 @@ class Evenement extends Publication
         $this->heureFin = $heureFin;
     }
 
-    public function getTypeEvenement(): TypeEvenement
+    public function getTypeEvenement(): ?TypeEvenement
     {
         return $this->typeEvenement;
     }

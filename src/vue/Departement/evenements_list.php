@@ -94,15 +94,15 @@ $paramsOnglet['parPage'] = $pagination->parPage;
 $urlOngletActives = UrlService::generateUrl('hub', 'evenements', array_merge($paramsOnglet, ['onglet' => 'actives']));
 $urlOngletSupprimees = UrlService::generateUrl('hub', 'evenements', array_merge($paramsOnglet, ['onglet' => 'supprimees']));
 
-$formatDate = static function (?string $dateStr, bool $avecHeure = false): string {
-    if (empty($dateStr)) {
+$formatDate = static function (string|\DateTimeInterface|null $date, bool $avecHeure = false): string {
+    if (empty($date)) {
         return 'Non précisée';
     }
-    $timestamp = strtotime($dateStr);
-    if ($timestamp === false) {
-        return $dateStr;
+    if ($date instanceof \DateTimeInterface) {
+        return $date->format($avecHeure ? 'd/m/Y à H\hi' : 'd/m/Y');
     }
-    return date($avecHeure ? 'd/m/Y à H\hi' : 'd/m/Y', $timestamp);
+    $timestamp = strtotime($date);
+    return $timestamp === false ? $date : date($avecHeure ? 'd/m/Y à H\hi' : 'd/m/Y', $timestamp);
 };
 ?>
 
@@ -193,7 +193,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                             $modalDeleteId = 'modalDeleteEvenement_' . $safeEventId;
                             $titreEvent = (string)($event->getTitre() ?? 'Sans titre');
 
-                            $etat = mb_strtolower((string)($event->getEtatPublication() ?? 'ouvert'), 'UTF-8');
+                            $etat = mb_strtolower((string)($event->getEtatPublication()->name ?? 'ouvert'), 'UTF-8');
                             $estSupprime = ($etat === 'supprimé' || $etat === 'supprime');
 
                             $badgeEtat = match ($etat) {
@@ -215,7 +215,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                                     <div class="event-card-body">
                                         <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-3" style="gap: 6px;">
                                             <?= UI::tag(
-                                                label: (string)($event->getTypeEvenement() ?? 'Événement'),
+                                                label: (string)($event->getTypeEvenement()->name ?? 'Événement'),
                                                 figure: 'is-rounded',
                                                 color: 'is-info',
                                                 light: true,
@@ -310,7 +310,7 @@ $formatDate = static function (?string $dateStr, bool $avecHeure = false): strin
                                     <div class="p-5">
                                         <div class="tags mb-4">
                                             <?= UI::tag(
-                                                label: (string)($event->getTypeEvenement() ?? 'Événement'),
+                                                label: (string)($event->getTypeEvenement()->name ?? 'Événement'),
                                                 figure: 'is-rounded',
                                                 color: 'is-info',
                                                 light: true,
