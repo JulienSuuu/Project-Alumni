@@ -1,7 +1,6 @@
 <?php
 
 use WebApp\Services\UrlService;
-require __DIR__."/../flash.php"
 ?>
 <form id="form" action="<?= UrlService::generateUrl("rgpd", "envoyer") ?>" method="POST">    <section class="modal-card-body">
         <div class="block">

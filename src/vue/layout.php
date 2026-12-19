@@ -18,7 +18,7 @@ use WebApp\HTML\View;
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/charte.css">
-    <link rel="stylesheet" href="/css/flash_popup.css">
+    <link rel="stylesheet" href="/css/flash_popup.css?v4">
     <?php foreach ($view->getStyles() as $cssPath): ?>
         <link rel="stylesheet" href="/css/<?= htmlspecialchars($cssPath, ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
@@ -26,7 +26,7 @@ use WebApp\HTML\View;
 </head>
 <body>
 <main class="main-content section">
-    <div class="flash-fixed-container">
+    <div class="flash-fixed-container top">
         <?php require __DIR__ . "/flash.php"; ?>
     </div>
     <?= $contenuCorps ?>

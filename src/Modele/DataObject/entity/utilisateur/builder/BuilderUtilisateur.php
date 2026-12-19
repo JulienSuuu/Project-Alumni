@@ -170,7 +170,17 @@ abstract class BuilderUtilisateur implements BuilderInterface
     {
         $this->role = is_string($role) ? Role::tryFrom($role) : $role;
 
-        return $this->self();}
+        return $this->self();
+    }
+
+    /**
+     * @param string $motdepasse
+     * @return B
+     */
+    public function setPassword(string $motdepasse): BuilderUtilisateur{
+        $this->motdepasse = $motdepasse;
+        return $this->self();
+    }
 
 
     /**
@@ -196,6 +206,7 @@ abstract class BuilderUtilisateur implements BuilderInterface
             ->setTelephone($data["numtelephone"])
             ->setPhotoprofil($data["photoprofil"])
             ->setNonce($data["nonce"])
+            ->setPassword($data["motdepasse"])
             ->setEstVerifie((bool) $data["est_verifie"]);
     }
 

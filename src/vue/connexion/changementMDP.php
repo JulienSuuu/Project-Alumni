@@ -8,7 +8,6 @@ $erreurs = $erreurs ?? $session->getOrNull('errors') ?? [];
 $session->unset('errors');
 ?>
 <div class="box">
-    <?php require __DIR__."/../flash.php" ?>
     <form id="form" action="<?= UrlService::generateUrl("authentification", "motdepasse/confirmer") ?>" method="POST">
         <div class="field">
             <label class="label" for="nouveauMotDePasse">Nouveau mot de passe</label>

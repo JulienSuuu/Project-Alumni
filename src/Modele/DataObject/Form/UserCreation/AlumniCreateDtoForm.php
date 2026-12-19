@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WebApp\Modele\DataObject\Form\UserCreation;
 
+use DateTime;
 use WebApp\HTML\Form\Constraints\DateRange;
 use WebApp\HTML\Form\Constraints\NotBlank;
 use WebApp\HTML\Form\Constraints\OnlyNumber;
@@ -18,6 +19,9 @@ final class AlumniCreateDtoForm extends UserCreateDtoForm
     public ?string $parcours = null;
     public ?string $anneeObtention = null;
 
+    /**
+     * @throws \DateMalformedStringException
+     */
     protected function configureFields(): void
     {
         parent::configureFields();
@@ -34,16 +38,19 @@ final class AlumniCreateDtoForm extends UserCreateDtoForm
             ],
         ));
 
+        $min = new DateTime()->modify('-100 years');
+        $max = new DateTime();
+
         $this->addField(new FormField(
             name: 'dateNaissance',
             label: 'Date de naissance',
             type: InputType::Date,
             constraints: [
-                new NotBlank(),
+                new NotBlank("La date de naissance est obligatoire."),
                 new DateRange(
-                    min: '-100 years',
-                    max: 'today',
-                    message: "La date de naissance doit être comprise entre il y a 100 ans et aujourd'hui.",
+                    min: $min,
+                    max: $max,
+                    message: "La date de naissance doit être comprise entre le {$min->format('d/m/Y')} au {$max->format('d/m/Y')}.",
                 ),
             ],
         ));

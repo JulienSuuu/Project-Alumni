@@ -23,10 +23,6 @@ $searchAriaLabel = $filterConfig->resolvedSearchAriaLabel();
 $parPage         = max(1, $filterConfig->parPage);
 ?>
 <div class="surface-card p-4 mb-4">
-    <?php if ($filterConfig->flashPath !== null && is_file($filterConfig->flashPath)): ?>
-        <?php require $filterConfig->flashPath; ?>
-    <?php endif; ?>
-
     <form id="filter-form" action="<?= UI::e(UrlService::generateUrl($filterConfig->controller, $filterConfig->action)) ?>"
           method="GET">
         <?php if (!UrlService::canAccessWithUri()): ?>

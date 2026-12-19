@@ -14,12 +14,12 @@ final class FormRenderer
      * @param array<string, mixed> $extraAttributes
      */
     public function renderField(
-        AbstractFormDto $form,
+        ?AbstractFormDto $form,
         string $fieldName,
         ?FormOptions $options = null,
         array $extraAttributes = [],
     ): string {
-        $field = $form->getField($fieldName);
+        $field = $form?->getField($fieldName) ?? null;
         if ($field === null) {
             return '';
         }
