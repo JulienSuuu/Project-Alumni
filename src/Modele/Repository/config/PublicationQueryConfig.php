@@ -2,12 +2,15 @@
 
 namespace WebApp\Modele\Repository\config;
 
+use WebApp\Modele\Repository\Filtering\Between;
 use WebApp\Modele\Repository\Filtering\Equals;
 use WebApp\Modele\Repository\Filtering\FilterColumn;
+use WebApp\Modele\Repository\Filtering\Inferior;
 use WebApp\Modele\Repository\Filtering\NotEquals;
+use WebApp\Modele\Repository\Filtering\Superior;
 
 
-abstract class PublicationQueryConfig implements TableQueryConfigInterface
+abstract class PublicationQueryConfig implements TableQueryConfigInterface, PaginatedConfigInterface
 {
 
     /**
@@ -24,16 +27,16 @@ abstract class PublicationQueryConfig implements TableQueryConfigInterface
     public function getFilterDefinitions(): array
     {
         return [
-            'titre' => [
+            'titrepublication' => [
                 'column' => 'titrepublication',
                 'filters' => [Equals::class, NotEquals::class],
             ],
-            'auteur' => [
-               'column' => 'auteurpublication',
+            'auteurpublication' => [
+               'column' => 'idauteur',
             ],
             'datedebut' => [
                 'column' => 'datedebut',
-                'filters' => [Equals::class, NotEquals::class],
+                'filters' => [Equals::class, NotEquals::class, Inferior::class, Superior::class, Between::class],
             ],
             'datefin' => [
                 'column' => 'datefin',
@@ -62,5 +65,19 @@ abstract class PublicationQueryConfig implements TableQueryConfigInterface
     public function getDefaultSort(): string
     {
         return 'datedebut ASC';
+    }
+
+    public function getMaxPerPageConfig(): int
+    {
+        return 24;
+    }
+
+    public function getMinPerPageConfig(): int {
+        return 6;
+    }
+
+    public function getPerPageConfig() :array
+    {
+        return [$this->getMinPerPageConfig(), 12, $this->getMaxPerPageConfig()];
     }
 }

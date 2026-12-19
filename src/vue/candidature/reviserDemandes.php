@@ -15,16 +15,15 @@ use WebApp\Services\UrlService;
  * @var View $view
  * @var CandidatureDTO[] $candidatures
  * @var array<int, array<string, mixed>> $conflitsDoublons
+ * @var CandidatureQueryConfig $config
+ *
+ * @var int $page
+ * @var int $parPage
+ * @var int $totalPages
  */
 
 $candidatures = $candidatures ?? [];
 $conflitsDoublons = $conflitsDoublons ?? [];
-
-$pageActuelle = $pageActuelle ?? max(1, (int)($_GET['page'] ?? 1));
-$parPage = $parPage ?? (int)($_GET['parPage'] ?? 10);
-$recherche = $recherche ?? trim($_GET['recherche'] ?? '');
-$tri = $tri ?? ($_GET['tri'] ?? 'date');
-$ordre = $ordre ?? ($_GET['ordre'] ?? 'DESC');
 
 $columnsCount = 6;
 
@@ -32,7 +31,11 @@ $pagination = PaginationConfig::fromRequest(
         controller: 'revision',
         action: 'candidatures',
         totalItems: $totalCandidatures ?? count($candidatures),
-        filterKeys: ['recherche', 'tri', 'ordre', 'where', 'criteres']
+        pageActuelle: $page,
+        parPage: $parPage,
+        totalPages: $totalPages,
+        filterKeys: ['recherche', 'tri', 'ordre', 'where', 'criteres'],
+        pageSizes: $config->getPerPageConfig()
 );
 
 $filterConfig = FilterBarBuilder::create('revision', 'candidatures')
@@ -59,7 +62,7 @@ $dateNaissanceMin = new \DateTimeImmutable('today -100 years')->format('Y-m-d');
 $dateAujourdhui = new \DateTimeImmutable('today')->format('Y-m-d');
 $anneeCourante = (int)new \DateTimeImmutable('today')->format('Y');
 
-$criteriaBarConfig = CriteriaConfigBarBuilder::create(config: new CandidatureQueryConfig())
+$criteriaBarConfig = CriteriaConfigBarBuilder::create(config: $config)
         ->withTitle('Filtres')
         ->forForm('filter-form')
         ->withActiveCriteria($_GET['where'] ?? [])

@@ -2,6 +2,7 @@
 
 namespace WebApp\Services\publication;
 
+use DateMalformedStringException;
 use WebApp\Attributes\component\Service;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Exceptions\ForbiddenException;
@@ -16,21 +17,20 @@ use WebApp\Modele\Repository\publication\EvenementRepository;
 #[Service]
 readonly class EventListService
 {
-
-
     public function __construct(
-        private FallBackFactory             $fallBackFactory,
-        private ButtonFactory               $buttonFactory,
-        private WhereClauseFactory          $whereClauseFactory,
+        private FallBackFactory     $fallBackFactory,
+        private ButtonFactory       $buttonFactory,
+        private WhereClauseFactory  $whereClauseFactory,
         private EvenementRepository $evenementRepository,
-        private ViewFactory $viewFactory
-    )
-    {}
+        private ViewFactory         $viewFactory
+    ) {}
 
     /**
+     * @param array<string, mixed> $filters
+     * @param array<string, array<string, mixed>> $whereCriteria
      * @throws DataNotFoundException
      * @throws ForbiddenException
-     * @throws \DateMalformedStringException
+     * @throws DateMalformedStringException
      */
     public function recupererListe(
         int $page,
@@ -43,7 +43,7 @@ readonly class EventListService
         ?string $currentUserId = null,
     ): EventListResultat {
         $pageActuelle = max(1, $page);
-        $parPageNormalise = max(1, $parPage);
+        $parPageDemande = max(1, $parPage);
         $sortKey = $sort !== '' ? $sort : 'titre';
 
         $normalizedFilters = [
@@ -55,15 +55,6 @@ readonly class EventListService
 
         $effectiveWhereCriteria = $whereCriteria;
 
-        $queryParams = array_filter([
-            ...$normalizedFilters,
-            'where' => $effectiveWhereCriteria !== [] ? $effectiveWhereCriteria : null,
-            'tri' => $sortKey,
-            'direction' => $direction,
-            'page' => $pageActuelle,
-            'parPage' => $parPageNormalise,
-        ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
-
         if ($currentUserId !== null && $currentUserId !== '') {
             $effectiveWhereCriteria = $this->whereClauseFactory->getClauseUserEventList(
                 id: $currentUserId,
@@ -73,33 +64,46 @@ readonly class EventListService
             $effectiveWhereCriteria['not_equals']['id'] ??= [];
         }
 
-        $fallback = $this->fallBackFactory->createFallBackForEventList($role);
-        $button = $this->buttonFactory->createReturnButtonForEventList($role, $queryParams);
-
-        $evenements = $this->evenementRepository->getPage(
+        $pageResult = $this->evenementRepository->getPage(
             page: $pageActuelle,
-            parPage: $parPageNormalise,
+            parPage: $parPageDemande,
             filters: $normalizedFilters,
             where: $effectiveWhereCriteria,
             sortKey: $sortKey,
             direction: $direction,
         );
 
+        $parPageEffectif = max(1, $pageResult->perPage());
+        $pageEffective = max(1, $pageResult->page());
+
+        $queryParams = array_filter([
+            ...$normalizedFilters,
+            'where' => $effectiveWhereCriteria !== [] ? $effectiveWhereCriteria : null,
+            'tri' => $sortKey,
+            'direction' => $direction,
+            'page' => $pageEffective,
+            'parPage' => $parPageEffectif,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
+
+        $fallback = $this->fallBackFactory->createFallBackForEventList($role);
+        $button = $this->buttonFactory->createReturnButtonForEventList($role, $queryParams);
+
         $totalEvenements = $this->evenementRepository->getTotal(
             where: $effectiveWhereCriteria,
             filters: $normalizedFilters,
         );
 
-        $totalPages = max(1, (int) ceil($totalEvenements / $parPageNormalise));
+        $totalPages = max(1, (int) ceil($totalEvenements / $parPageEffectif));
 
         $view = $this->viewFactory->createViewForEventList($role);
 
         return EventListResultat::create(
             view: $view,
             title: 'Liste des évènements',
-            evenements: $evenements,
+            evenements: $pageResult->items,
             totalEvenements: $totalEvenements,
-            pageActuelle: $pageActuelle,
+            pageActuelle: $pageEffective,
+            parPage: $parPageEffectif,
             totalPages: $totalPages,
             whereCriteria: $effectiveWhereCriteria,
             fallback: $fallback,

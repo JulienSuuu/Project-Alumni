@@ -8,13 +8,17 @@ use WebApp\Modele\DataObject\entity\publication\Publication;
 use WebApp\Modele\DataObject\enum\EtatPublication;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\JoinableRepository;
+use WebApp\Modele\Repository\base\PaginatedJoinableRepository;
+use WebApp\Modele\Repository\builder\JoinSqlQueryBuilder;
 use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
 use WebApp\Modele\Repository\builder\Pagination;
+use WebApp\Modele\Repository\builder\SqlQueryInterface;
 
 /**
  * @template E of Publication
+ * @template-extends PaginatedJoinableRepository<E>
  */
-abstract class PublicationRepository extends JoinableRepository
+abstract class PublicationRepository extends PaginatedJoinableRepository
 {
 	protected function getEntityName(): string
 	{
@@ -80,6 +84,12 @@ abstract class PublicationRepository extends JoinableRepository
 			"dateexpiration" => $entity->getDateExpiration()->format("Y-m-d"),
 		];
 	}
+
+    protected function customizeQueryBuilder(SqlQueryInterface $builder): SqlQueryInterface
+    {
+        return new JoinSqlQueryBuilder($builder)
+            ->join("publications p", "p.idpublication = " . $this->getChildEntityName() . "." . $this->getChildPrimaryKeyName());
+    }
 
     /**
      * @param E $entity

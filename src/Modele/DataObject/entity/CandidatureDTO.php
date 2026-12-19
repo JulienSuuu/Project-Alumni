@@ -3,11 +3,9 @@
 namespace WebApp\Modele\DataObject\entity;
 
 use DateTime;
-use WebApp\Lib\VerificationEmail;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
-use WebApp\Modele\Repository\ParcoursRepository;
 
 class CandidatureDTO implements Entity
 {
@@ -102,7 +100,8 @@ class CandidatureDTO implements Entity
     }
 
 
-
-
-
+    function getId(): string|int
+    {
+        return $this->id;
+    }
 }

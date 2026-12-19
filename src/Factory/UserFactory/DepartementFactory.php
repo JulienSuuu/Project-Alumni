@@ -11,13 +11,13 @@ use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
-use WebApp\Modele\Repository\DepartementRepository;
+use WebApp\Modele\Repository\cache\DepartementCachedRepository;
 
 #[Factory]
 class DepartementFactory extends AbstractUserFactory implements UserCreateFactoryInterface
 {
 
-    public function __construct(#[Inject(DepartementRepository::class)] private DepartementInjectorInterface $injector)
+    public function __construct(#[Inject(DepartementCachedRepository::class)] private DepartementInjectorInterface $injector)
     {
     }
 

@@ -38,11 +38,6 @@ class AdminClauseFactory extends AbstractSqlClauseFactory
         return [];
     }
 
-    public function sanitizeEventListWhere(array $whereCriteria, Utilisateur $user): array
-    {
-        return [];
-    }
-
     public function getEventListClauseForUser(Utilisateur $user): array
     {
         return [];

@@ -3,8 +3,10 @@
 namespace WebApp\Services;
 
 use WebApp\Attributes\component\Service;
+use WebApp\Attributes\Inject;
 use WebApp\Modele\DataObject\entity\Departement;
-use WebApp\Modele\Repository\DepartementRepository;
+use WebApp\Modele\Repository\base\RepositoryInterface;
+use WebApp\Modele\Repository\cache\DepartementCachedRepository;
 
 #[Service]
 class DepartementService
@@ -15,7 +17,10 @@ class DepartementService
     private ?array $departements = null;
 
 
-    public function __construct(private DepartementRepository $repository)
+    /**
+     * @param RepositoryInterface<Departement> $repository
+     */
+    public function __construct(#[Inject(DepartementCachedRepository::class)] private RepositoryInterface $repository)
     {}
 
 

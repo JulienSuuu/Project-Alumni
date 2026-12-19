@@ -5,12 +5,15 @@ namespace WebApp\Modele\Repository\base;
 use PDO;
 use PDOStatement;
 use WebApp\Modele\DataObject\entity\base\Entity;
+use WebApp\Modele\Repository\base\Injector\FindInjectorInterface;
+use WebApp\Modele\Repository\base\Savor\Savor;
 
 /**
  * Repository générique ayant les méthodes CRUD basique
  * @template E of Entity
+ * @template-implements RepositoryInterface<E>
  */
-abstract class Repository
+abstract class Repository implements Savor, UpdatableRepository, FindInjectorInterface, RepositoryInterface
 {
     public function save(Entity $entity): bool
     {

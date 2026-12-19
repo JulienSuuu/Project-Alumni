@@ -20,7 +20,7 @@ final class Superior extends FilterColumn
         $params = [];
         foreach ($values as $item) {
             $param = $nextParam($this->key);
-            $parts[] = "{$param} = ANY({$column})";
+            $parts[] = "{$column} > $param";
             $params[$param] = $item;
         }
 

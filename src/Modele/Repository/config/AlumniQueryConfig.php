@@ -7,7 +7,7 @@ use WebApp\Modele\Repository\Filtering\Equals;
 use WebApp\Modele\Repository\Filtering\FilterColumn;
 use WebApp\Modele\Repository\Filtering\NotEquals;
 
-readonly class AlumniQueryConfig implements TableQueryConfigInterface
+readonly class AlumniQueryConfig implements TableQueryConfigInterface, PaginatedConfigInterface
 {
     public function __construct(private UserQueryConfig $config = new UserQueryConfig())
     {
@@ -81,5 +81,18 @@ readonly class AlumniQueryConfig implements TableQueryConfigInterface
     public function getDefaultSort(): string
     {
         return $this->config->getDefaultSort();
+    }
+
+    public function getPerPageConfig(): array
+    {
+        return $this->config->getPerPageConfig();
+    }
+
+    public function getMinPerPageConfig(): int {
+        return $this->config->getMinPerPageConfig();
+    }
+
+    public function getMaxPerPageConfig(): int {
+        return $this->config->getMaxPerPageConfig();
     }
 }

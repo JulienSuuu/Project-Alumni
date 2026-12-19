@@ -4,12 +4,15 @@ namespace WebApp\Modele\Repository;
 
 use PDO;
 use WebApp\Attributes\component\Repository as RepositoryAttribute;
+use WebApp\Attributes\Inject;
 use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;
+use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 use WebApp\Modele\Repository\base\Savor\AlumniParcoursSavorInterface;
+use WebApp\Modele\Repository\cache\ParcoursCachedRepository;
 
 /**
  * Repository portant sur l'association Alumni et Parcours (0,*-*)
@@ -18,7 +21,7 @@ use WebApp\Modele\Repository\base\Savor\AlumniParcoursSavorInterface;
 #[RepositoryAttribute]
 class AlumniParcoursRepository extends Repository implements AlumniParcoursInjectorInterface, AlumniParcoursSavorInterface
 {
-    public function __construct(private ParcoursRepository $parcoursRepository)
+    public function __construct( #[Inject(ParcoursCachedRepository::class)] private ParcoursInjectorInterface  $parcoursRepository)
     {
     }
 

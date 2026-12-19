@@ -12,4 +12,9 @@ readonly class A2FDto implements Entity
     {
         $this->expireAt = date_create($expiresAt);
     }
+
+    public function getId(): string|int
+    {
+        return $this->id;
+    }
 }

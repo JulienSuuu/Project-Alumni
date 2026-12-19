@@ -125,6 +125,9 @@ class ControleurOffre extends Controleur
             'departements'       => $departements,
             'typesOffres'        => $typesOffres,
             'niveaux'            => $niveaux,
+            'page' => $pageActuelle,
+            'parPage' => $parPage,
+            'totalPages' => $totalPages
         ]);
     }
 

@@ -19,4 +19,9 @@ class AArchiver implements Entity
     {
         return $this->demande_archivage;
     }
+
+    function getId(): string|int
+    {
+        return $this->id;
+    }
 }

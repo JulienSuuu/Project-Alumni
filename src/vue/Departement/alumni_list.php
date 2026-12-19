@@ -14,12 +14,19 @@ use WebApp\Services\UrlService;
  * @var AlumniData[] $utilisateurs
  * @var View $view
  * @var int $totalUtilisateurs
+ *
+ * @var int $page
+ * @var int $parPage
+ * @var int $totalPages
  */
 
 $pagination = PaginationConfig::fromRequest(
         controller: 'hub',
         action: 'utilisateurs',
         totalItems: $totalUtilisateurs ?? count($utilisateurs),
+        pageActuelle: $page,
+        parPage: $parPage,
+        totalPages: $totalPages,
         filterKeys: ['recherche', 'tri', 'ordre', 'where']
 );
 
@@ -145,6 +152,9 @@ $renderRow = static function (AlumniData $alumni) use ($view): string {
     <?php
     return (string) ob_get_clean();
 };
+
+$view->share('pagination', $pagination);
+
 
 echo $view->render('utilisateur/liste', [
         'espaceLabel' => 'ESPACE DÉPARTEMENT',

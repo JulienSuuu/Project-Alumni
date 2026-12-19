@@ -7,10 +7,11 @@ use PDOStatement;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
 use WebApp\Modele\Repository\builder\SqlQueryInterface;
+use WebApp\Modele\Repository\config\PaginatedConfigInterface;
 
-abstract class AbstractPaginatedLookupRepository
+class PaginatedLookupRepository
 {
-    protected function executePageQuery(
+    public function executePageQuery(
         SqlQueryInterface $builder,
         PaginatedSqlQueryBuilder $paginated
     ): PDOStatement|false {
@@ -31,7 +32,7 @@ abstract class AbstractPaginatedLookupRepository
         return $stmt;
     }
 
-    protected function executeCountQuery(SqlQueryInterface $builder): int
+    public function executeCountQuery(SqlQueryInterface $builder): int
     {
         [$sql, $params] = $builder->buildCount();
 
@@ -45,5 +46,38 @@ abstract class AbstractPaginatedLookupRepository
         $stmt->execute();
 
         return (int) $stmt->fetchColumn();
+    }
+
+    public function getMaxPage(PaginatedConfigInterface $config, int $perPage): int
+    {
+        $allowed = $config->getPerPageConfig();
+        $max = $config->getMaxPerPageConfig();
+        $min = $config->getMinPerPageConfig();
+
+        if ($allowed === []) {
+            return max($min, min($max, $perPage));
+        }
+
+        if (in_array($perPage, $allowed, true)) {
+            return $perPage;
+        }
+
+        if ($perPage > $max) {
+            return min($max, max($allowed));
+        }
+
+        $closest = $allowed[0];
+        $minDiff = abs($closest - $perPage);
+
+        foreach ($allowed as $option) {
+            $diff = abs($option - $perPage);
+
+            if ($diff < $minDiff) {
+                $minDiff = $diff;
+                $closest = $option;
+            }
+        }
+
+        return $closest;
     }
 }

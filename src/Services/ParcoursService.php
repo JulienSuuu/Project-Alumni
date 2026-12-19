@@ -3,9 +3,10 @@
 namespace WebApp\Services;
 
 use WebApp\Attributes\component\Service;
+use WebApp\Attributes\Inject;
 use WebApp\Modele\DataObject\entity\Parcours;
-use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
-use WebApp\Modele\Repository\ParcoursRepository;
+use WebApp\Modele\Repository\base\RepositoryInterface;
+use WebApp\Modele\Repository\cache\ParcoursCachedRepository;
 
 #[Service]
 class ParcoursService
@@ -15,7 +16,10 @@ class ParcoursService
      */
     private ?array $parcours = null;
 
-    public function __construct(private ParcoursRepository $repository){}
+    /**
+     * @param RepositoryInterface<Parcours> $repository
+     */
+    public function __construct(#[Inject(ParcoursCachedRepository::class)]private RepositoryInterface $repository){}
 
     /**
      * @return Parcours[]
@@ -41,7 +45,6 @@ class ParcoursService
             }
             $resultat[$departement][$diplome->type] = $diplome->description;
         }
-
         return $resultat;
     }
 
@@ -70,7 +73,7 @@ class ParcoursService
         }
     }
 
-    public function getRepository() : ParcoursInjectorInterface {
+    public function getRepository() : RepositoryInterface {
         return $this->repository;
     }
 

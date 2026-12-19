@@ -628,9 +628,14 @@ $initialWhereJson = htmlspecialchars(
                 tagsContainer.innerHTML = '';
 
                 criteria.forEach((item, index) => {
-                    const tag = document.createElement('span');
+                    const tag = document.createElement('button');
+                    tag.type = 'button';
                     tag.className = 'tag is-info is-light is-size-7';
-                    tag.style.gap = '4px';
+                    tag.style.gap = '6px';
+                    tag.style.cursor = 'pointer';
+                    tag.style.border = '0';
+                    tag.title = 'Cliquer pour retirer ce critère';
+                    tag.setAttribute('aria-label', 'Retirer ce critère');
 
                     const text = document.createElement('span');
                     const fieldLabel = getFieldLabel(item.field);
@@ -640,22 +645,31 @@ $initialWhereJson = htmlspecialchars(
                         const minDisp = formatDisplayValue(item.field, item.min ?? '');
                         const maxDisp = formatDisplayValue(item.field, item.max ?? '');
                         text.textContent = `${fieldLabel} ${minDisp} ${opSymbol} ${maxDisp}`;
-                    } else {
+                    }
+                    if(item.op === 'exists'){
+                        const valDisp = formatDisplayValue(item.field, item.label ?? item.value ?? '');
+                        text.textContent = `${valDisp}`
+                    }
+
+
+                    else {
                         const valDisp = formatDisplayValue(item.field, item.label ?? item.value ?? '');
                         text.textContent = `${fieldLabel} ${opSymbol} ${valDisp}`;
                     }
 
-                    const delBtn = document.createElement('button');
-                    delBtn.type = 'button';
-                    delBtn.className = 'delete is-small';
-                    delBtn.setAttribute('aria-label', 'Supprimer ce critère');
-                    delBtn.addEventListener('click', () => {
+                    const icon = document.createElement('span');
+                    icon.className = 'icon is-small';
+                    icon.setAttribute('aria-hidden', 'true');
+                    icon.innerHTML = '<i class="fas fa-xmark"></i>';
+
+                    tag.appendChild(text);
+                    tag.appendChild(icon);
+
+                    tag.addEventListener('click', () => {
                         criteria.splice(index, 1);
                         renderTags();
                     });
 
-                    tag.appendChild(text);
-                    tag.appendChild(delBtn);
                     tagsContainer.appendChild(tag);
                 });
 
@@ -663,6 +677,7 @@ $initialWhereJson = htmlspecialchars(
                     emptyHint.classList.toggle('is-hidden', criteria.length > 0);
                 }
             };
+
 
             const syncHiddenInputsToForm = () => {
                 if (!form) return;

@@ -36,14 +36,6 @@ $criteriaBarConfig = $criteriaBarConfig ?? null;
 $tableHeaderConfig = $tableHeaderConfig ?? null;
 $rowRenderer = (isset($renderRow) && is_callable($renderRow)) ? $renderRow : null;
 
-$pagination = PaginationConfig::fromRequest(
-        controller: 'hub',
-        action: 'utilisateurs',
-        totalItems: $totalUtilisateurs ?? count($utilisateurs),
-        filterKeys: ['recherche', 'role', 'tri', 'ordre', 'where']
-);
-
-$view->share('pagination', $pagination);
 $view->addStyle("liste.css?v5");
 ?>
 

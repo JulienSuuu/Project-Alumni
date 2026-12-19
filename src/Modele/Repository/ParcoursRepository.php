@@ -2,21 +2,28 @@
 
 namespace WebApp\Modele\Repository;
 
+use WebApp\Attributes\Inject;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\Parcours;
+use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
+use WebApp\Modele\Repository\base\Injector\DiplomeInjectorInterface;
 use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
+use WebApp\Modele\Repository\cache\DepartementCachedRepository;
+use WebApp\Modele\Repository\cache\DiplomeCachedRepository;
 
 /**
  * Repository portant sur la table parcours
- * <p>Peut être injecté via l'interface {@link ParcoursInjectorInterface\}</p>
+ * <p>Peut être injecté via l'interface {@link ParcoursInjectorInterface}</p>
  * @template-extends Repository<Parcours>
  */
 #[\WebApp\Attributes\component\Repository]
 class ParcoursRepository extends Repository implements ParcoursInjectorInterface
 {
 
-    public function __construct(private DepartementRepository $departementRepository, private DiplomeRepository $diplomeRepository)
+    public function __construct(
+        #[Inject(DepartementCachedRepository::class)] private DepartementInjectorInterface $departementRepository,
+        #[Inject(DiplomeCachedRepository::class)]private DiplomeInjectorInterface $diplomeRepository)
     {
     }
 
