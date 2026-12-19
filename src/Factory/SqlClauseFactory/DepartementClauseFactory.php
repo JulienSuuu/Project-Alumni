@@ -89,6 +89,10 @@ class DepartementClauseFactory extends AbstractSqlClauseFactory
         );
     }
 
+    /**
+     * @param AdminDepartement $user
+     * @return array[]
+     */
     public function getEventListClauseForUser(Utilisateur $user): array
     {
         return [

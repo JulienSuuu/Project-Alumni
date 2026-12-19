@@ -10,7 +10,7 @@ use WebApp\Modele\Repository\Filtering\NotBetween;
 use WebApp\Modele\Repository\Filtering\NotEquals;
 use WebApp\Modele\Repository\Filtering\Superior;
 
-final readonly class CandidatureQueryConfig implements TableQueryConfigInterface, CriteriaConfigInterface
+final readonly class CandidatureQueryConfig implements TableQueryConfigInterface, CriteriaConfigInterface, PaginatedConfigInterface
 {
     public function getTable(): string
     {
@@ -122,4 +122,13 @@ final readonly class CandidatureQueryConfig implements TableQueryConfigInterface
 
         return $operators;
     }
+
+    public function getPerPageConfig(): array
+    {
+        return [$this->getMinPerPageConfig(), 25, $this->getMaxPerPageConfig()];
+    }
+
+    public function getMinPerPageConfig(): int{return 10;}
+
+    public function getMaxPerPageConfig(): int{return 50;}
 }

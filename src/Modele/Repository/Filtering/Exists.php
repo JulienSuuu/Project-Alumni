@@ -4,37 +4,28 @@ namespace WebApp\Modele\Repository\Filtering;
 
 final class Exists extends FilterColumn
 {
+    private In $inClause;
+
+
+    public function __construct(string $key, mixed $value, array $options = [])
+    {
+        parent::__construct($key, $value, $options);
+        $this->inClause = In::on($key, $this->value);
+    }
+
     public function toSql(string $column, callable $nextParam): array
     {
-        $table = (string) ($this->options['table'] ?? '');
-        $correlation = (string) ($this->options['correlation'] ?? '');
+
+        $table =  ($this->options['table'] ?? '');
+        $correlation = ($this->options['correlation'] ?? '');
 
         if ($table === '' || $correlation === '') {
             return ['', []];
         }
 
-        $values = is_array($this->value) ? $this->value : [$this->value];
-        $placeholders = [];
-        $params = [];
+        [$sql, $params] = $this->inClause->toSql($column, $nextParam);
 
-        foreach ($values as $item) {
-            if ($item === null || $item === '' || is_array($item)) {
-                continue;
-            }
-            $param = $nextParam($this->key);
-            $placeholders[] = $param;
-            $params[$param] = $item;
-        }
-
-        if ($placeholders === []) {
-            return ['', []];
-        }
-
-        $inClause = count($placeholders) === 1
-            ? "{$column} = {$placeholders[0]}"
-            : "{$column} IN (" . implode(', ', $placeholders) . ')';
-
-        $sql = "EXISTS (SELECT 1 FROM {$table} WHERE {$correlation} AND {$inClause})";
+        $sql = "EXISTS (SELECT 1 FROM {$table} WHERE {$correlation} AND {$sql})";
 
         return [$sql, $params];
     }

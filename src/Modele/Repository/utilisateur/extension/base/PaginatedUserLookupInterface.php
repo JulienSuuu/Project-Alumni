@@ -4,13 +4,20 @@ namespace WebApp\Modele\Repository\utilisateur\extension\base;
 
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\builder\Pagination;
+use WebApp\Modele\Repository\builder\UserPaginatedResult;
+use WebApp\Modele\Repository\config\PaginatedConfigInterface;
+use WebApp\Modele\Repository\config\TableQueryConfigInterface;
 
+/**
+ * @template U of UtilisateurData
+ */
 interface PaginatedUserLookupInterface
 {
     /**
      * @param array<string, mixed> $filters
      * @param array<string, array<string, mixed>> $where
-     * @return UtilisateurData[]
+     * @return UserPaginatedResult<U>
      */
     public function getPage(
         int $page,
@@ -19,7 +26,7 @@ interface PaginatedUserLookupInterface
         array $where = [],
         ?string $sortKey = null,
         ?string $direction = null,
-    ): array;
+    ): UserPaginatedResult;
 
     /**
      * @param array<string, array<string, mixed>> $where
@@ -31,4 +38,6 @@ interface PaginatedUserLookupInterface
     ): int;
 
     public function support(?Role $role, string $key): bool;
+
+    public function getConfig() : PaginatedConfigInterface&TableQueryConfigInterface;
 }

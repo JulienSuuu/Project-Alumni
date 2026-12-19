@@ -6,13 +6,12 @@ use WebApp\Modele\Repository\config\TableQueryConfigInterface;
 use WebApp\Modele\Repository\Filtering\Any;
 use WebApp\Modele\Repository\Filtering\Between;
 use WebApp\Modele\Repository\Filtering\Equals;
+use WebApp\Modele\Repository\Filtering\Exists;
 use WebApp\Modele\Repository\Filtering\FilterColumn;
 use WebApp\Modele\Repository\Filtering\In;
-use WebApp\Modele\Repository\Filtering\Inf;
 use WebApp\Modele\Repository\Filtering\Inferior;
 use WebApp\Modele\Repository\Filtering\NotBetween;
 use WebApp\Modele\Repository\Filtering\NotEquals;
-use WebApp\Modele\Repository\Filtering\Sup;
 use WebApp\Modele\Repository\Filtering\Superior;
 
 /**
@@ -44,6 +43,7 @@ class SqlQueryBuilder implements SqlQueryInterface
         NotBetween::class,
         Any::class,
         In::class,
+        Exists::class
     ];
     /** @var string[] */
     private array $groupByParts = [];
@@ -144,7 +144,7 @@ class SqlQueryBuilder implements SqlQueryInterface
 
                 [$sql, $params] = $filter->toSql(
                     $column,
-                    fn(string $name): string => $this->normalizeParamName($name)
+                    fn(string $name, array $params = []): string => $this->normalizeParamName($name, $params)
                 );
 
                 if ($sql !== '') {
@@ -268,12 +268,11 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
 
-    private function normalizeParamName(string $name): string
+    private function normalizeParamName(string $name, array $params = []): string
     {
         $clean = preg_replace('/[^a-zA-Z0-9_]/', '_', ltrim($name, ':')) ?: 'param';
         $candidate = ':' . $clean;
-
-        if (!isset($this->params[$candidate])) {
+        if (!isset($this->params[$candidate]) && !isset($params[$candidate])) {
             return $candidate;
         }
 

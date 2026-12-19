@@ -26,6 +26,7 @@ use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\DataObject\Form\CandidatureFormDto;
 use WebApp\Modele\Repository\AlumniParcoursRepository;
 use WebApp\Modele\Repository\CandidatureRepository;
+use WebApp\Modele\Repository\config\CandidatureQueryConfig;
 use WebApp\Modele\Repository\utilisateur\AlumniRepository;
 use WebApp\Services\base\MailerServiceInterface;
 use WebApp\Validator\FormValidator;
@@ -41,6 +42,10 @@ class CandidatureService
         private ParcoursService $parcoursService,
         private FormValidator $validator
     ) {}
+
+    public function getConfig() : CandidatureQueryConfig {
+        return $this->repository->getConfig();
+    }
 
     /**
      * @throws CandidatureException|RandomException

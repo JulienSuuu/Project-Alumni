@@ -4,28 +4,35 @@ namespace WebApp\Modele\Repository;
 
 use Exception;
 use PDO;
+use WebApp\Attributes\Inject;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\CandidatureDTO;
 use WebApp\Modele\DataObject\enum\EtatCandidature;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
-use WebApp\Modele\Repository\base\Repository;
-use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
-use WebApp\Modele\Repository\builder\Pagination;
-use WebApp\Modele\Repository\builder\SqlQueryBuilder;
+use WebApp\Modele\Repository\base\Injector\ParcoursInjectorInterface;
+use WebApp\Modele\Repository\base\PaginatedRepository;
+use WebApp\Modele\Repository\cache\ParcoursCachedRepository;
 use WebApp\Modele\Repository\config\CandidatureQueryConfig;
-use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedUserLookupInterface;
+use WebApp\Modele\Repository\config\PaginatedConfigInterface;
+use WebApp\Modele\Repository\config\TableQueryConfigInterface;
+use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedLookupRepository;
 
 /**
  * Repository portant sur la table Candidature
- * @template-extends Repository<CandidatureDTO>
+ * @template-extends PaginatedRepository<CandidatureDTO>
  */
 #[\WebApp\Attributes\component\Repository]
-class CandidatureRepository extends Repository
+class CandidatureRepository extends PaginatedRepository
 {
 
-    public function __construct(private ParcoursRepository $parcoursRepository, private CandidatureQueryConfig $candidatureQueryConfig)
+    public function __construct(
+        #[Inject(ParcoursCachedRepository::class)]private ParcoursInjectorInterface $parcoursRepository,
+        private CandidatureQueryConfig $candidatureQueryConfig,
+        PaginatedLookupRepository $paginated
+    )
     {
+        parent::__construct($paginated);
     }
 
     /**
@@ -185,68 +192,6 @@ class CandidatureRepository extends Repository
         return $this->findByKey("nonce", $nonce);
     }
 
-    public function getTotals(array $where = [], array $filters = []): int
-    {
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-
-        [$sql, $params] = new SqlQueryBuilder()
-            ->fromConfig(
-                config: $this->candidatureQueryConfig,
-                filters: $filters,
-                whereCriteria: $where
-            )
-            ->buildCount();
-
-        $stmt = $pdo->prepare($sql);
-
-        foreach ($params as $param => $value) {
-            $stmt->bindValue($param, $value);
-        }
-
-        $stmt->execute();
-
-        return (int) $stmt->fetchColumn();
-    }
-
-    public function getPage(int $page, int $parPage = 10, array $filters = [], array $where = [], ?string $sortKey = null, ?string $direction = null,): array
-    {
-        $pdo = ConnexionBaseDeDonnees::getPdo();
-
-        $builder = new PaginatedSqlQueryBuilder()
-            ->paginate(new Pagination($page, $parPage))
-            ->fromConfig(
-                config: $this->candidatureQueryConfig,
-                filters: $filters,
-                sortKey: $sortKey,
-                direction: $direction,
-                whereCriteria: $where
-            );
-
-        [$sql, $params] = $builder->build();
-
-        $stmt = $pdo->prepare($sql);
-
-        foreach ($params as $param => $value) {
-            $stmt->bindValue($param, $value);
-        }
-
-        if ($builder->getLimit() !== null && $builder->getOffset() !== null) {
-            $stmt->bindValue(':limit', $builder->getLimit(), PDO::PARAM_INT);
-            $stmt->bindValue(':offset', $builder->getOffset(), PDO::PARAM_INT);
-        }
-
-        $stmt->execute();
-
-        $candidatures = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        $result = [];
-
-        foreach ($candidatures as $candidature) {
-            $result[] = $this->create($candidature);
-        }
-
-        return $result;
-    }
-
 	public function getCandidatureById(int|string $id): CandidatureDTO{
 		$pdo = ConnexionBaseDeDonnees::getPdo();
 		$sql = "SELECT * FROM candidature WHERE id = :id";
@@ -316,6 +261,13 @@ class CandidatureRepository extends Repository
         $stmt->execute(array_merge([EtatCandidature::Doublon->value, EtatCandidature::ATTENTE->value], array_values($ids)));
     }
 
+    /**
+     * @return CandidatureQueryConfig
+     */
+    public function getConfig(): TableQueryConfigInterface&PaginatedConfigInterface
+    {
+        return $this->candidatureQueryConfig;
+    }
 
 
 }

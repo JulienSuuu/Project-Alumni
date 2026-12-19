@@ -35,7 +35,12 @@ class AlumniParcours implements Entity
         return $this->getParcours()->getDepartement();
     }
 
-    public function hasDepartement(string $nameDepartement): string {
+    public function hasDepartement(string $nameDepartement): bool {
         return $this->getParcours()->nomDepartement === $nameDepartement;
+    }
+
+    function getId(): string|int
+    {
+        return $this->idAlumni;
     }
 }

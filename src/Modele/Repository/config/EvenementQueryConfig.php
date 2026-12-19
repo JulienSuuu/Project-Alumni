@@ -41,7 +41,7 @@ final class EvenementQueryConfig extends PublicationQueryConfig implements Table
                     'column' => 'idevenement',
                     'filters' => [Equals::class, NotEquals::class],
                 ],
-                'typeevenement' => [
+                'type' => [
                     'column' => 'typeevenement',
                     'filters' => [Equals::class, NotEquals::class],
                 ],
@@ -55,10 +55,10 @@ final class EvenementQueryConfig extends PublicationQueryConfig implements Table
                 ],
                 'departements' => [
                     'column' => 'cde.nomdepartement',
-                    'filters' => [Exists::class],
+                    'filters' => [Exists::class, Equals::class, NotEquals::class],
                     'options' => [
                         'table' => 'cibler_departement_evenement cde',
-                        'corrélation' => 'cde.idevenement=evenements.idevenement'
+                        'correlation' => 'cde.idevenement=evenements.idevenement'
                     ]
                 ]
         ];

@@ -50,7 +50,7 @@ class ControleurRevision extends Controleur
                 "recherche" => $recherche,
             ], $this->candidatureFactory->getClauseCandidatureForUser(Session::getInstance()->getOrNullFromUser('id') ?? '', $where));
 
-            $totalCandidatures = $this->candidatureRepository->getTotals($where, $clauses);
+            $totalCandidatures = $this->candidatureRepository->getTotal($where, $clauses);
             $totalPages = max(1, (int)ceil($totalCandidatures / $parPage));
             $pageActuelle = min($pageActuelle, $totalPages);
 
@@ -64,19 +64,20 @@ class ControleurRevision extends Controleur
                 direction: $ordre
             );
 
-            $conflitsDoublons = $this->candidatureService->getInfosConflitsPourPage($candidatures);
-
+            $conflitsDoublons = $this->candidatureService->getInfosConflitsPourPage($candidatures->items);
+            $config = $this->candidatureService->getConfig();
             $this->afficherVue('candidature/reviserDemandes.php', [
                 'titre' => 'Révision des candidatures',
-                'candidatures' => $candidatures,
+                'candidatures' => $candidatures->items,
                 'conflitsDoublons' => $conflitsDoublons,
-                'pageActuelle' => $pageActuelle,
-                'parPage' => $parPage,
+                'page' => $candidatures->page(),
+                'parPage' => $candidatures->perPage(),
                 'totalCandidatures' => $totalCandidatures,
                 'totalPages' => $totalPages,
                 'recherche' => $recherche,
                 'tri' => $tri,
                 'ordre' => $ordre,
+                'config' => $config,
             ]);
         } catch (DataNotFoundException|\Exception $exception) {
             $this->redirect("hub", "index");

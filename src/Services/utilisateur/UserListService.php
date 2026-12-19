@@ -21,7 +21,7 @@ readonly class UserListService
         private ButtonFactory               $buttonFactory,
         private WhereClauseFactory          $whereClauseFactory,
         private UserLookupRepositoryFactory $userLookupRepositoryFactory,
-        private ViewFactory $viewFactory
+        private ViewFactory                 $viewFactory
     ) {}
 
     /**
@@ -42,7 +42,7 @@ readonly class UserListService
         ?string $list_target = null,
     ): UserListResultat {
         $pageActuelle = max(1, $page);
-        $parPageNormalise = max(1, $parPage);
+        $parPageDemande = max(1, $parPage);
         $sortKey = $sort !== '' ? $sort : 'nom';
 
         $normalizedFilters = [
@@ -54,15 +54,6 @@ readonly class UserListService
 
         $effectiveWhereCriteria = $whereCriteria;
 
-        $queryParams = array_filter([
-            ...$normalizedFilters,
-            'where' => $effectiveWhereCriteria !== [] ? $effectiveWhereCriteria : null,
-            'tri' => $sortKey,
-            'direction' => $direction,
-            'page' => $pageActuelle,
-            'parPage' => $parPageNormalise,
-        ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
-
         if ($currentUserId !== null && $currentUserId !== '') {
             $effectiveWhereCriteria = $this->whereClauseFactory->getClauseUserListForUser(
                 id: $currentUserId,
@@ -72,36 +63,49 @@ readonly class UserListService
             $effectiveWhereCriteria['not_equals']['id'] ??= [];
         }
 
-        $fallback = $this->fallBackFactory->createFallBackForUserList($role);
-        $button = $this->buttonFactory->createReturnButtonForUserList($role, $queryParams);
-
         $lookupKey = $role === Role::Departement || $list_target === 'alumni' ? 'alumni' : 'user';
         $repository = $this->userLookupRepositoryFactory->forRole($role, $lookupKey);
 
-        $utilisateurs = $repository->getPage(
+        $pageResult = $repository->getPage(
             page: $pageActuelle,
-            parPage: $parPageNormalise,
+            parPage: $parPageDemande,
             filters: $normalizedFilters,
             where: $effectiveWhereCriteria,
             sortKey: $sortKey,
             direction: $direction,
         );
 
+        $parPageEffectif = max(1, $pageResult->perPage());
+        $pageEffective = max(1, $pageResult->page());
+
+        $queryParams = array_filter([
+            ...$normalizedFilters,
+            'where' => $effectiveWhereCriteria !== [] ? $effectiveWhereCriteria : null,
+            'tri' => $sortKey,
+            'direction' => $direction,
+            'page' => $pageEffective,
+            'parPage' => $parPageEffectif,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
+
+        $fallback = $this->fallBackFactory->createFallBackForUserList($role);
+        $button = $this->buttonFactory->createReturnButtonForUserList($role, $queryParams);
+
         $totalUtilisateurs = $repository->getTotal(
             where: $effectiveWhereCriteria,
             filters: $normalizedFilters,
         );
 
-        $totalPages = max(1, (int) ceil($totalUtilisateurs / $parPageNormalise));
+        $totalPages = max(1, (int) ceil($totalUtilisateurs / $parPageEffectif));
 
-        [$view,$title] = $this->viewFactory->createViewForUserList($role);
+        [$view, $title] = $this->viewFactory->createViewForUserList($role);
 
         return UserListResultat::create(
             view: $view,
             title: $title,
-            utilisateurs: $utilisateurs,
+            utilisateurs: $pageResult->users,
             totalUtilisateurs: $totalUtilisateurs,
-            pageActuelle: $pageActuelle,
+            pageActuelle: $pageEffective,
+            parPage: $parPageEffectif,
             totalPages: $totalPages,
             filters: $normalizedFilters,
             whereCriteria: $effectiveWhereCriteria,

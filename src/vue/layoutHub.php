@@ -141,7 +141,6 @@ $isNavActive = static function (string $controller, string $action) use ($curren
         <?php require __DIR__ . "/flash.php"; ?>
     </div>
     <div class="container is-fluid" style="max-width: 100%;">
-        <?php require __DIR__ . "/flash.php"; ?>
         <?= $contenuCorps ?>
     </div>
 </main>

@@ -14,7 +14,8 @@ final class In extends FilterColumn
             if ($item === null || $item === '' || is_array($item)) {
                 continue;
             }
-            $param = $nextParam($this->key);
+
+            $param = $nextParam($this->key, $params);
             $placeholders[] = $param;
             $params[$param] = $item;
         }

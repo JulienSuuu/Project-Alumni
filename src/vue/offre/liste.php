@@ -21,6 +21,10 @@ use WebApp\Services\UrlService;
  * @var array<string, string> $typesOffres
  * @var array<string, string> $niveaux
  * @var View $view
+ *
+ * @var int $parPage
+ * @var int $totalPages
+ * @var int $page
  */
 
 $offres = $offres ?? [];
@@ -38,8 +42,10 @@ $pagination = PaginationConfig::fromRequest(
         controller: 'hub',
         action: 'offres',
         totalItems: $totalOffres ?? count($offres),
+        pageActuelle: $page,
+        parPage: $parPage,
+        totalPages: $totalPages,
         filterKeys: ['recherche', 'type', 'niveau', 'onglet', 'where'],
-        defaultParPage: 6,
         pageSizes: [6, 12, 24]
 );
 

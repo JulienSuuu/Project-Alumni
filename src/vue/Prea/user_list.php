@@ -8,6 +8,7 @@ use WebApp\HTML\UiHelper as UI;
 use WebApp\HTML\View;
 use WebApp\Modele\DataObject\entity\utilisateur\extension\UtilisateurData;
 use WebApp\Modele\DataObject\enum\Role;
+use WebApp\Modele\Repository\config\UserQueryConfig;
 use WebApp\Services\UrlService;
 
 /**
@@ -15,13 +16,20 @@ use WebApp\Services\UrlService;
  * @var View $view
  * @var int $totalUtilisateurs
  * @var array $whereCriteria
+ *
+ * @var int $page
+ * @var int $parPage
+ * @var int $totalPages
  */
 
 $pagination = PaginationConfig::fromRequest(
     controller: 'hub',
     action: 'utilisateurs',
     totalItems: $totalUtilisateurs ?? count($utilisateurs),
-    filterKeys: ['recherche', 'role', 'tri', 'ordre', 'where']
+    pageActuelle: $page,
+    parPage: $parPage,
+    totalPages: $totalPages,
+    filterKeys: ['recherche', 'role', 'tri', 'ordre', 'where'],
 );
 
 $filterConfig = FilterBarBuilder::create(controller: 'hub', action: 'utilisateurs')
@@ -136,6 +144,8 @@ $renderRow = static function (UtilisateurData $utilisateur) use ($view): string 
     <?php
     return (string) ob_get_clean();
 };
+
+$view->share('pagination', $pagination);
 
 echo $view->render('utilisateur/liste', [
     'espaceLabel' => 'ESPACE PRÉA',

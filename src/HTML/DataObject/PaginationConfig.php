@@ -47,15 +47,16 @@ final readonly class PaginationConfig
         string $controller,
         string $action,
         int $totalItems,
+        int $pageActuelle,
+        int $parPage,
+        int $totalPages,
         array $filterKeys = [],
-        int $defaultParPage = 10,
         array $pageSizes = [10, 25, 50],
     ): self {
         $safeTotalItems = max(0, $totalItems);
-        $parPage = max(1, (int) ($_GET['parPage'] ?? $defaultParPage));
-        $totalPages = max(1, (int) ceil($safeTotalItems / $parPage));
-        $requestedPage = max(1, (int) ($_GET['page'] ?? 1));
-        $pageActuelle = min($requestedPage, $totalPages);
+        $safeParPage = max(1, $parPage);
+        $safeTotalPages = max(1, $totalPages);
+        $safePageActuelle = min(max(1, $pageActuelle), $safeTotalPages);
 
         $queryParams = [];
 
@@ -85,9 +86,9 @@ final readonly class PaginationConfig
         return new self(
             controller: $controller,
             action: $action,
-            pageActuelle: $pageActuelle,
-            totalPages: $totalPages,
-            parPage: $parPage,
+            pageActuelle: $safePageActuelle,
+            totalPages: $safeTotalPages,
+            parPage: $safeParPage,
             totalItems: $safeTotalItems,
             queryParams: $queryParams,
             pageSizes: $pageSizes,

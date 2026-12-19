@@ -7,17 +7,16 @@ use WebApp\Attributes\Inject;
 use WebApp\Factory\Enricher\base\UserEnricherInterface;
 use WebApp\Modele\DataObject\base\BuilderInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderDepartement;
-use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderUtilisateur;
 use WebApp\Modele\DataObject\Form\base\UserFormInterface;
 use WebApp\Modele\DataObject\Form\UserCreation\DepartmentCreateDtoForm;
 use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
-use WebApp\Modele\Repository\DepartementRepository;
+use WebApp\Modele\Repository\cache\DepartementCachedRepository;
 
 #[Enricher]
 class DepartementUserFormEnricher implements UserEnricherInterface
 {
 
-    public function __construct(#[Inject(DepartementRepository::class)] private DepartementInjectorInterface $injector)
+    public function __construct(#[Inject(DepartementCachedRepository::class)] private DepartementInjectorInterface $injector)
     {
     }
 

@@ -115,7 +115,6 @@ class WhereClauseFactory
 
     /**
      * @throws DataNotFoundException
-     * @throws ForbiddenException
      * @return array<string, mixed>
      */
     public function getClauseUserEventList(string $id, array $whereClause): array

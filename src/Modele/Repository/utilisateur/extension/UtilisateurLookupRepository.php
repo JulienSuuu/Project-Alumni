@@ -11,19 +11,26 @@ use WebApp\Modele\DataObject\enum\Role;
 use WebApp\Modele\Repository\AArchiverRepository;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
-use WebApp\Modele\Repository\utilisateur\extension\base\AbstractPaginatedLookupRepository;
 use WebApp\Modele\Repository\builder\PaginatedSqlQueryBuilder;
 use WebApp\Modele\Repository\builder\Pagination;
+use WebApp\Modele\Repository\builder\UserPaginatedResult;
+use WebApp\Modele\Repository\config\PaginatedConfigInterface;
+use WebApp\Modele\Repository\config\TableQueryConfigInterface;
 use WebApp\Modele\Repository\config\UserQueryConfig;
+use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedLookupRepository;
 use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedUserLookupInterface;
 
 /**
  * Classe utilitaire de la table utilisateur portant sur l'accès aux données des utilisateurs
+ * @template-implements PaginatedUserLookupInterface<UtilisateurData>
  */
 #[Repository]
-class UtilisateurLookupRepository extends AbstractPaginatedLookupRepository implements PaginatedUserLookupInterface
+class UtilisateurLookupRepository extends PaginatedLookupRepository implements PaginatedUserLookupInterface
 {
-    public function __construct(#[Inject(AArchiverRepository::class)] private AArchiverInjectorInterface $AArchiverInjector)
+    public function __construct(
+        #[Inject(AArchiverRepository::class)] private AArchiverInjectorInterface $AArchiverInjector,
+        private UserQueryConfig $config
+    )
     {}
 
     /**
@@ -60,7 +67,7 @@ class UtilisateurLookupRepository extends AbstractPaginatedLookupRepository impl
     ): int {
         $builder = new PaginatedSqlQueryBuilder()
             ->fromConfig(
-                config: new UserQueryConfig(),
+                config: $this->config,
                 filters: $filters,
                 whereCriteria: $where,
             );
@@ -72,7 +79,11 @@ class UtilisateurLookupRepository extends AbstractPaginatedLookupRepository impl
      * <p>Récupère des utilisateurs selon le nombre d'utilisateur par page choisit à la page courante </p>
      * @param int $page la page courante (ramener à -1)
      * @param int $parPage le nombre d'utilisateur par page
-     * @return UtilisateurData[] un wrapper des données
+     * @param array $filters
+     * @param array $where
+     * @param string|null $sortKey
+     * @param string|null $direction
+     * @return UserPaginatedResult<UtilisateurData> des données
      */
     public function getPage(
         int $page,
@@ -81,11 +92,12 @@ class UtilisateurLookupRepository extends AbstractPaginatedLookupRepository impl
         array $where = [],
         ?string $sortKey = null,
         ?string $direction = null,
-    ): array {
+    ): UserPaginatedResult {
+        $parPage = $this->getMaxPage($this->config, $parPage);
         $builder = new PaginatedSqlQueryBuilder()
             ->paginate(new Pagination($page, $parPage))
             ->fromConfig(
-                config: new UserQueryConfig(),
+                config: $this->config,
                 filters: $filters,
                 sortKey: $sortKey,
                 direction: $direction,
@@ -94,14 +106,19 @@ class UtilisateurLookupRepository extends AbstractPaginatedLookupRepository impl
 
         $stmt = $this->executePageQuery($builder, $builder);
         $toArchInject = $this->AArchiverInjector;
-        return array_map(
-            static fn(array $element): UtilisateurData => new UtilisateurData($element,$toArchInject),
-            $stmt->fetchAll(PDO::FETCH_ASSOC)
+        return new UserPaginatedResult(
+            array_map(static fn(array $element): UtilisateurData => new UtilisateurData($element,$toArchInject), $stmt->fetchAll(PDO::FETCH_ASSOC)),
+            $builder->getPagination()
         );
     }
 
     public function support(?Role $role, string $key): bool
     {
         return ( $role === Role::AdminSystem || $role === Role::PREA )&& $key === 'user' ;
+    }
+
+    public function getConfig(): PaginatedConfigInterface&TableQueryConfigInterface
+    {
+        return $this->config;
     }
 }

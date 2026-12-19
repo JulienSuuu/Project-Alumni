@@ -10,4 +10,9 @@ readonly class Diplome implements Entity
    {
 
    }
+
+    function getId(): string|int
+    {
+        return $this->type;
+    }
 }

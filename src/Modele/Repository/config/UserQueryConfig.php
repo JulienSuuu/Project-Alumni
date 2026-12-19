@@ -7,8 +7,9 @@ use WebApp\Modele\Repository\Filtering\FilterColumn;
 use WebApp\Modele\Repository\Filtering\NotEquals;
 
 
-class UserQueryConfig implements TableQueryConfigInterface
+class UserQueryConfig implements TableQueryConfigInterface, PaginatedConfigInterface
 {
+
     public function getTable(): string
     {
         return 'utilisateur_data';
@@ -80,4 +81,12 @@ class UserQueryConfig implements TableQueryConfigInterface
     {
         return 'nom ASC';
     }
+
+    public function getPerPageConfig(): array
+    {
+        return [$this->getMinPerPageConfig(), 25, $this->getMaxPerPageConfig()];
+    }
+
+    public function getMaxPerPageConfig() : int {return 50;}
+    public function getMinPerPageConfig(): int{return 10;}
 }

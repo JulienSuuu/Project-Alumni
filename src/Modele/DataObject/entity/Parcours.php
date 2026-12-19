@@ -17,8 +17,8 @@ class Parcours implements Entity
        readonly public string $nomDepartement,
        readonly public string $diplomeParcours,
        readonly public string $description,
-        private DepartementInjectorInterface $depInjector,
-        private DiplomeInjectorInterface $diplomeInjector
+        private ?DepartementInjectorInterface $depInjector,
+        private ?DiplomeInjectorInterface $diplomeInjector
     ){}
 
 
@@ -37,9 +37,14 @@ class Parcours implements Entity
      */
     public function getDiplome(): Diplome{
         if($this->diplome == null){
-            $this->diplome = $this->diplomeInjector->findByPrimaryKey($this->diplomeParcours);
+            $this->diplome = $this->diplomeInjector?->findByPrimaryKey($this->diplomeParcours) ?? null;
         }
 
         return $this->diplome;
+    }
+
+    function getId(): string|int
+    {
+        return $this->nomParcours;
     }
 }

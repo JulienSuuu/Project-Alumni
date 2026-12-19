@@ -19,6 +19,10 @@ use WebApp\Services\UrlService;
  * @var array<string, string> $departements
  * @var array<string, string> $typesEvenements
  * @var View $view
+ *
+ * @var int $page
+ * @var int $parPage
+ * @var int $totalPages
  */
 
 $evenements = $evenements ?? [];
@@ -33,8 +37,10 @@ $pagination = PaginationConfig::fromRequest(
     controller: 'hub',
     action: 'evenements',
     totalItems: $totalEvenements ?? count($evenements),
+    pageActuelle: $page,
+    parPage: $parPage,
+    totalPages: $totalPages,
     filterKeys: ['recherche', 'departement', 'type', 'onglet', 'where'],
-    defaultParPage: 6,
     pageSizes: [6, 12, 24]
 );
 
@@ -75,7 +81,7 @@ $criteriaBarConfig = CriteriaBarBuilder::create('filter-form')
                 'max' => $dateAujourdhui,
         ])
         ->addOptionList("Type d'événement", 'type', $typesEvenements)
-        ->addOptionList('Département ciblé', 'departement', $optionsDepartements)
+        ->addOptionList('Département ciblé', 'departements',  $optionsDepartements, operator: "exists")
         ->withSearchTexts(
                 label: 'Critère de recherche',
                 placeholder: 'Ex: Forum ou PREA',

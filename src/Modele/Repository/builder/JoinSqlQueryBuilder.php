@@ -47,7 +47,13 @@ class JoinSqlQueryBuilder implements SqlQueryInterface
 
     public function buildCount(): array
     {
-        return [];
+        [$sql, $params] = $this->inner->buildCount();
+
+        if ($this->joins === []) {
+            return [$sql, $params];
+        }
+
+        return [$this->injectJoins($sql), $params];
     }
 
     private function injectJoins(string $sql): string
