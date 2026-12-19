@@ -32,7 +32,6 @@ $dateMin = date("Y-m-d\TH:i");
 
 
 
-    <?php require __DIR__."/../flash.php" ?>
 
     <?php if (!empty($err['global'])): ?>
         <div class="notification is-danger is-light mb-4">

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use WebApp\HTML\ExtraHTML;
 use WebApp\HTML\Form\FormOptions;
 use WebApp\HTML\Form\FormRenderer;
 use WebApp\HTML\View;
@@ -25,9 +26,12 @@ use WebApp\Services\UrlService;
 
 $err = $errors ?? [];
 $selectedRole = $oldData->role ?? '';
+$alumniDto = null;
+$departementDto = null;
 
-if ($oldData instanceof AbstractFormDto) {
-    $oldData->syncValuesFromProperties();
+if($selectedRole === ''){
+     $alumniDto = new AlumniCreateDtoForm();
+     $departementDto = new DepartmentCreateDtoForm();
 }
 
 $renderer = new FormRenderer();
@@ -73,8 +77,6 @@ $view->addStyle("field.css");
             <span>Retour à la liste</span>
         </a>
     </div>
-
-    <?php require __DIR__ . '/../flash.php' ?>
 
     <?php if (!empty($err['global'])): ?>
         <div class="notification is-danger is-light mb-4">
@@ -125,62 +127,28 @@ $view->addStyle("field.css");
 
                 <div class="columns">
                     <div class="column is-half">
-                        <div class="field">
-                            <label class="label" for="numEtudiant">Numéro étudiant</label>
-                            <div class="control">
-                                <input class="input <?= !empty($err['numEtudiant']) ? 'is-danger' : '' ?>" type="text" id="numEtudiant" name="numEtudiant" maxlength="8" pattern="\d{8}" placeholder="8 chiffres" value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? ($oldData->numEtudiant ?? '') : '', ENT_QUOTES, 'UTF-8') ?>" <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
-                            </div>
-                            <?= $renderErrorHelp('numEtudiant') ?>
-                        </div>
+                        <?=$renderer->renderField($alumniDto ?? $oldData, 'numEtudiant', $formOptions, [
+                                'placeHolder' => '10000000',
+                        ])?>
                     </div>
 
                     <div class="column is-half">
-                        <div class="field">
-                            <label class="label" for="dateNaissance">Date de naissance</label>
-                            <div class="control">
-                                <input class="input <?= !empty($err['dateNaissance']) ? 'is-danger' : '' ?>" type="date" id="dateNaissance" name="dateNaissance" value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? ($oldData->dateNaissance ?? '') : '', ENT_QUOTES, 'UTF-8') ?>" <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
-                            </div>
-                            <?= $renderErrorHelp('dateNaissance') ?>
-                        </div>
+                        <?=$renderer->renderField($alumniDto ?? $oldData, 'dateNaissance', $formOptions)?>
                     </div>
                 </div>
 
                 <div class="columns">
                     <div class="column is-half">
-                        <div class="field">
-                            <label class="label" for="parcours">Parcours</label>
-                            <div class="control">
-                                <div class="select is-fullwidth <?= !empty($err['parcours']) ? 'is-danger' : '' ?>">
-                                    <select id="parcours" name="parcours" <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
-                                        <option value="">Sélectionner un parcours</option>
-                                        <?php foreach ($parcoursList as $parcours): ?>
-                                            <?php $selectedParcours = ($oldData instanceof AlumniCreateDtoForm) ? ($oldData->parcours ?? '') : ''; ?>
-                                            <option value="<?= htmlspecialchars($parcours->nomParcours, ENT_QUOTES, 'UTF-8') ?>" <?= $selectedParcours === $parcours->nomParcours ? 'selected' : '' ?>>
-                                                <?= htmlspecialchars($parcours->description, ENT_QUOTES, 'UTF-8') ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                            </div>
-                            <?= $renderErrorHelp('parcours') ?>
-                        </div>
+                        <?=$renderer->renderField($alumniDto ?? $oldData, "parcours", $formOptions)?>
+
                     </div>
 
                     <div class="column is-half">
                         <div class="field">
-                            <label class="label" for="anneeObtention">Année d'obtention</label>
-                            <div class="control">
-                                <input class="input <?= !empty($err['anneeObtention']) ? 'is-danger' : '' ?>"
-                                       type="number"
-                                       id="anneeObtention"
-                                       name="anneeObtention"
-                                       min="1968"
-                                       max="<?= date('Y') ?>"
-                                       placeholder="Ex: <?= date('Y') ?>"
-                                       value="<?= htmlspecialchars(($oldData instanceof AlumniCreateDtoForm) ? ($oldData->anneeObtention ?? '') : '', ENT_QUOTES, 'UTF-8') ?>"
-                                        <?= $selectedRole === 'Alumni' ? '' : 'disabled' ?>>
-                            </div>
-                            <?= $renderErrorHelp('anneeObtention') ?>
+                            <?php $date = date("Y") ?>
+                            <?=$renderer->renderField($alumniDto ?? $oldData, 'anneeObtention', $formOptions, [
+                                    ExtraHTML::PlaceHolder->value => "Ex: {$date}"
+                            ])?>
                         </div>
                     </div>
                 </div>
@@ -190,21 +158,7 @@ $view->addStyle("field.css");
                 <h3 class="title is-6 mb-3" style="color: #202733;"><i class="fas fa-building mr-2 text-info"></i> Informations Département</h3>
 
                 <div class="field">
-                    <label class="label" for="departement">Département rattaché</label>
-                    <div class="control">
-                        <div class="select is-fullwidth <?= !empty($err['departement']) ? 'is-danger' : '' ?>">
-                            <select id="departement" name="departement" <?= $selectedRole === 'Departement' ? '' : 'disabled' ?>>
-                                <option value="">Sélectionner un département</option>
-                                <?php foreach ($departementsList as $dept): ?>
-                                    <?php $selectedDept = ($oldData instanceof DepartmentCreateDtoForm) ? ($oldData->departement ?? '') : ''; ?>
-                                    <option value="<?= htmlspecialchars($dept->nomDepartement, ENT_QUOTES, 'UTF-8') ?>" <?= $selectedDept === $dept->nomDepartement ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($dept->description, ENT_QUOTES, 'UTF-8') ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                    </div>
-                    <?= $renderErrorHelp('departement') ?>
+                    <?=$renderer->renderField($departementDto ?? $oldData, 'departement', $formOptions)?>
                 </div>
             </div>
 

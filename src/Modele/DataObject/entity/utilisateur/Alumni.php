@@ -9,7 +9,6 @@ use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\utilisateur\base\AlumniAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\base\DepartementAwareInterface;
 use WebApp\Modele\DataObject\entity\utilisateur\builder\BuilderAlumni;
-use WebApp\Modele\Repository\base\Injector\AArchiverInjectorInterface;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\ModificationAlumni;
 use WebApp\Modele\DataObject\Form\ModificationUtilisateur\PersonForm;
 use WebApp\Modele\Repository\base\Injector\AlumniParcoursInjectorInterface;

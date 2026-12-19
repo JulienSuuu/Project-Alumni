@@ -3,9 +3,13 @@
     position: relative;
 }
 
+.field input.input, .field > label.label {
+    background-color: var(--field-bg, #fff);
+}
+
 .field > label.label {
     position: absolute;
-    top: -0.55rem;
+    top: -0.40rem;
     left: 0.75rem;
     z-index: 2;
     padding: 0 0.35rem;
@@ -13,7 +17,6 @@
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1;
-    background-color: var(--field-bg, #ffffff);
     pointer-events: none;
 }
 

@@ -50,8 +50,6 @@ ob_start();
 $identiteHtml = (string) ob_get_clean();
 ?>
 <div class="container is-max-desktop py-4">
-    <?php require __DIR__ . '/../../flash.php' ?>
-
     <div class="card shadow-sm" style="border-radius: 12px; border: 1px solid #e5e7eb; overflow: hidden;">
         <div class="card-content p-6">
             <?php if (!empty($erreurs['global'])): ?>

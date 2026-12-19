@@ -4,16 +4,27 @@ declare(strict_types=1);
 
 namespace WebApp\HTML\Form\Constraints;
 
-use DateMalformedStringException;
 use DateTimeImmutable;
+use DateTimeInterface;
 
-final class DateRange implements FormConstraint
+final readonly class DateRange implements FormConstraint
 {
+    private ?DateTimeImmutable $minDate;
+    private ?DateTimeImmutable $maxDate;
+
     public function __construct(
-        private readonly string $min = '',
-        private readonly string $max = '',
-        private readonly string $message = "La date n'est pas dans une période valide.",
-    ) {}
+        ?DateTimeInterface $min = null,
+        ?DateTimeInterface $max = null,
+        private string     $message = "La date n'est pas dans une période valide.",
+        private string     $format = 'Y-m-d',
+    ) {
+        $this->minDate = $min !== null
+            ? DateTimeImmutable::createFromInterface($min)->setTime(0, 0)
+            : null;
+        $this->maxDate = $max !== null
+            ? DateTimeImmutable::createFromInterface($max)->setTime(23, 59, 59)
+            : null;
+    }
 
     public function isValid(mixed $value): bool
     {
@@ -25,26 +36,16 @@ final class DateRange implements FormConstraint
             return false;
         }
 
-        $dateObj = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-        if ($dateObj === false || $dateObj->format('Y-m-d') !== $value) {
+        $dateObj = DateTimeImmutable::createFromFormat('!' . $this->format, $value);
+        if ($dateObj === false || $dateObj->format($this->format) !== $value) {
             return false;
         }
 
-        try {
-            if ($this->min !== '') {
-                $minDate = new DateTimeImmutable($this->min)->setTime(0, 0);
-                if ($dateObj < $minDate) {
-                    return false;
-                }
-            }
+        if ($this->minDate !== null && $dateObj < $this->minDate) {
+            return false;
+        }
 
-            if ($this->max !== '') {
-                $maxDate = new DateTimeImmutable($this->max)->setTime(23, 59, 59);
-                if ($dateObj > $maxDate) {
-                    return false;
-                }
-            }
-        } catch (DateMalformedStringException) {
+        if ($this->maxDate !== null && $dateObj > $this->maxDate) {
             return false;
         }
 
@@ -57,22 +58,18 @@ final class DateRange implements FormConstraint
     }
 
     /**
-     * @return array<string, string|int|bool>
+     * @return array<string, string>
      */
     public function getHtmlAttributes(): array
     {
         $attributes = [];
 
-        try {
-            if ($this->min !== '') {
-                $attributes['min'] = new DateTimeImmutable($this->min)->format('Y-m-d');
-            }
+        if ($this->minDate !== null) {
+            $attributes['min'] = $this->minDate->format($this->format);
+        }
 
-            if ($this->max !== '') {
-                $attributes['max'] = new DateTimeImmutable($this->max)->format('Y-m-d');
-            }
-        } catch (DateMalformedStringException) {
-            return [];
+        if ($this->maxDate !== null) {
+            $attributes['max'] = $this->maxDate->format($this->format);
         }
 
         return $attributes;

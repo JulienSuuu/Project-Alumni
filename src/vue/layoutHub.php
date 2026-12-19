@@ -45,6 +45,7 @@ $isNavActive = static function (string $controller, string $action) use ($curren
         <link rel="stylesheet" href="/css/<?= htmlspecialchars($cssPath, ENT_QUOTES, 'UTF-8') ?>">
     <?php endforeach; ?>
     <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/flash_popup.css?v4">
 </head>
 <body>
 <header>
@@ -136,6 +137,9 @@ $isNavActive = static function (string $controller, string $action) use ($curren
     </nav>
 </header>
 <main class="main-content section">
+    <div class="flash-fixed-container bottom">
+        <?php require __DIR__ . "/flash.php"; ?>
+    </div>
     <div class="container is-fluid" style="max-width: 100%;">
         <?php require __DIR__ . "/flash.php"; ?>
         <?= $contenuCorps ?>
