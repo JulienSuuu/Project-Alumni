@@ -11,28 +11,41 @@ use WebApp\Exceptions\ForbiddenException;
 use WebApp\Factory\SqlClauseFactory\AbstractSqlClauseFactory;
 use WebApp\Services\utilisateur\UtilisateurService;
 
+/**
+ * Factory chargée de construire et fusionner les clauses `WHERE` SQL
+ * selon le rôle de l'utilisateur et les critères fournis par l'appelant.
+ *
+ * Résout la première implémentation de {@see AbstractSqlClauseFactory} compatible
+ * avec le rôle de l'utilisateur courant, assainit les filtres utilisateur,
+ * puis combine les contraintes métier avec les critères demandés.
+ */
 #[Factory]
 class WhereClauseFactory
 {
-
     /**
-     * @param AbstractSqlClauseFactory[] $factories
+     * @param UtilisateurService $utilisateurService Service utilisé pour charger l'utilisateur cible par identifiant.
+     * @param list<AbstractSqlClauseFactory> $factories Factories de clauses SQL injectées automatiquement via {@see InjectArray}.
      */
     public function __construct(
         private UtilisateurService $utilisateurService,
-        #[InjectArray(AbstractSqlClauseFactory::class)] private array $factories,
-    ) {
-    }
+        #[InjectArray(AbstractSqlClauseFactory::class)]
+        private array $factories,
+    ) {}
 
     /**
-     * @throws DataNotFoundException
-     * @throws ForbiddenException
-     * @return array<string, mixed>
+     * Construit les clauses `WHERE` pour la liste des candidatures visible par `$id`.
+     *
+     * @param string $id Identifiant de l'utilisateur courant.
+     * @param array<string, mixed> $whereClause Critères de filtrage bruts fournis par la requête.
+     *
+     * @return array<string, mixed> Clauses fusionnées (contraintes de rôle + critères assainis).
+     *
+     * @throws DataNotFoundException Si l'utilisateur correspondant à `$id` est introuvable.
+     * @throws ForbiddenException Si la factory de rôle refuse l'accès ou le filtrage.
      */
     public function getClauseCandidatureForUser(string $id, array $whereClause): array
     {
         $user = $this->utilisateurService->getUtilisateurById($id);
-
 
         $roleClause = [];
         $sanitizedWhere = $whereClause;
@@ -44,12 +57,23 @@ class WhereClauseFactory
                 break;
             }
         }
+
         return $this->mergeClauses($roleClause, $sanitizedWhere);
     }
 
     /**
-     * @throws DataNotFoundException
-     * @throws ForbiddenException
+     * Construit les clauses `WHERE` pour la liste des utilisateurs visible par `$id`.
+     *
+     * Applique les restrictions de rôle, assainit les filtres puis exclut systématiquement
+     * l'identifiant de l'utilisateur courant (`not_equals.id`) lorsque celui-ci est non vide.
+     *
+     * @param string $id Identifiant de l'utilisateur courant.
+     * @param array<string, mixed> $whereClause Critères de filtrage bruts fournis par la requête.
+     *
+     * @return array<string, mixed> Clauses fusionnées incluant l'exclusion de l'utilisateur courant.
+     *
+     * @throws DataNotFoundException Si l'utilisateur correspondant à `$id` est introuvable.
+     * @throws ForbiddenException Si la factory de rôle refuse l'accès ou le filtrage.
      */
     public function getClauseUserListForUser(string $id, array $whereClause): array
     {
@@ -78,11 +102,15 @@ class WhereClauseFactory
     }
 
     /**
-     * Fusionne deux ensembles de clauses SQL (opérateur => [champ => valeurs])
+     * Fusionne deux ensembles de clauses SQL structurés par `[opérateur][champ] => valeurs`.
      *
-     * @param array<string, mixed> $userWhere
-     * @param array<string, mixed> $roleClause
-     * @return array<string, mixed>
+     * Déduplique les valeurs scalaires lorsqu'il n'y a pas de sous-tableaux (ex. bornes `between`),
+     * et conserve la structure imbriquée dans le cas contraire.
+     *
+     * @param array<string, mixed> $userWhere Clauses issues des critères utilisateur.
+     * @param array<string, mixed> $roleClause Clauses imposées par le rôle.
+     *
+     * @return array<string, mixed> Ensemble fusionné de clauses `WHERE`.
      */
     public function mergeClauses(array $userWhere, array $roleClause): array
     {
@@ -99,7 +127,7 @@ class WhereClauseFactory
                 if (is_array($existing) && is_array($values)) {
                     $combined = [...$existing, ...$values];
 
-                    $hasNestedArrays = array_any($combined, function ($array) {return is_array($array);});
+                    $hasNestedArrays = array_any($combined, static fn ($array): bool => is_array($array));
                     $merged[$operator][$field] = $hasNestedArrays
                         ? $combined
                         : array_values(array_unique($combined));
@@ -112,10 +140,15 @@ class WhereClauseFactory
         return $merged;
     }
 
-
     /**
-     * @throws DataNotFoundException
-     * @return array<string, mixed>
+     * Construit les clauses `WHERE` pour la liste des événements visible par `$id`.
+     *
+     * @param string $id Identifiant de l'utilisateur courant.
+     * @param array<string, mixed> $whereClause Critères de filtrage bruts fournis par la requête.
+     *
+     * @return array<string, mixed> Clauses fusionnées (contraintes de rôle + critères assainis).
+     *
+     * @throws DataNotFoundException Si l'utilisateur correspondant à `$id` est introuvable.
      */
     public function getClauseUserEventList(string $id, array $whereClause): array
     {
@@ -123,6 +156,7 @@ class WhereClauseFactory
 
         $roleClause = [];
         $sanitizedWhere = $whereClause;
+
         foreach ($this->factories as $factory) {
             if ($factory->supports($utilisateur->getRole())) {
                 $sanitizedWhere = $factory->sanitizeEventListWhere($whereClause, $utilisateur);
@@ -130,6 +164,7 @@ class WhereClauseFactory
                 break;
             }
         }
+
         return $this->mergeClauses($roleClause, $sanitizedWhere);
     }
 }

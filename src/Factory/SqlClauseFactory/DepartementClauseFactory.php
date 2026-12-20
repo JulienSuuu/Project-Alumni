@@ -9,23 +9,42 @@ use WebApp\Modele\DataObject\entity\utilisateur\Utilisateur;
 use WebApp\Modele\DataObject\enum\Role;
 
 /**
- * @template-implements AbstractSqlClauseFactory<AdminDepartement>
+ * Factory de clauses SQL `WHERE` pour le rôle Département ({@see Role::Departement}).
+ *
+ * Restreint l'accès aux candidatures, utilisateurs et événements/offres au périmètre départemental
+ * de l'{@see AdminDepartement} courant, et délègue le nettoyage des filtres à
+ * {@see DepartementWhereSanitizer}.
+ *
+ * @extends AbstractSqlClauseFactory<AdminDepartement>
  */
 #[Factory]
 class DepartementClauseFactory extends AbstractSqlClauseFactory
 {
-    public function __construct(private DepartementWhereSanitizer $sanitizer)
-    {
-    }
+    /**
+     * @param DepartementWhereSanitizer $sanitizer Service d'assainissement des critères `WHERE` pour le périmètre départemental.
+     */
+    public function __construct(
+        private DepartementWhereSanitizer $sanitizer
+    ) {}
 
+    /**
+     * Indique si cette factory s'applique au rôle Département.
+     *
+     * @param Role|null $role Rôle de l'utilisateur courant, ou `null` si non authentifié.
+     *
+     * @return bool `true` uniquement pour {@see Role::Departement}.
+     */
     public function supports(?Role $role): bool
     {
         return $role === Role::Departement;
     }
 
     /**
-     * @param AdminDepartement $user
-     * @return array<string, mixed>
+     * Retourne la clause `WHERE` restreignant les candidatures au département principal.
+     *
+     * @param AdminDepartement $user Administrateur de département courant.
+     *
+     * @return array{nomdepartement: string} Clause de filtrage sur le nom de département.
      */
     public function getCandidatureClauseForUser(Utilisateur $user): array
     {
@@ -33,8 +52,11 @@ class DepartementClauseFactory extends AbstractSqlClauseFactory
     }
 
     /**
-     * @param AdminDepartement $user
-     * @return array<string, mixed>
+     * Retourne la clause `WHERE` restreignant la liste des utilisateurs aux départements gérés.
+     *
+     * @param AdminDepartement $user Administrateur de département courant.
+     *
+     * @return array{any: array{departements_liste: list<string>}} Clause `any` sur la liste des départements.
      */
     public function getUserListClauseForUser(Utilisateur $user): array
     {
@@ -46,9 +68,15 @@ class DepartementClauseFactory extends AbstractSqlClauseFactory
     }
 
     /**
-     * @param array<string, array<string, mixed>> $whereCriteria
-     * @param AdminDepartement $user
-     * @return array<string, array<string, mixed>>
+     * Assainit les critères de filtrage de la liste des utilisateurs pour un département.
+     *
+     * Force le périmètre départemental autorisé et interdit le filtrage vers les rôles
+     * privilégiés (`Departement`, `PREA`, `AdminSystem`).
+     *
+     * @param array<string, array<string, mixed>> $whereCriteria Critères bruts structurés par opérateur et champ.
+     * @param AdminDepartement $user Administrateur de département courant.
+     *
+     * @return array<string, array<string, mixed>> Critères `WHERE` assainis.
      */
     public function sanitizeUserListWhere(array $whereCriteria, Utilisateur $user): array
     {
@@ -64,9 +92,12 @@ class DepartementClauseFactory extends AbstractSqlClauseFactory
     }
 
     /**
-     * @param array<string, array<string, mixed>> $whereCriteria
-     * @param AdminDepartement $user
-     * @return array<string, array<string, mixed>>
+     * Assainit les critères de filtrage de la liste des candidatures selon le département principal.
+     *
+     * @param array<string, array<string, mixed>> $whereCriteria Critères bruts structurés par opérateur et champ.
+     * @param AdminDepartement $user Administrateur de département courant.
+     *
+     * @return array<string, array<string, mixed>> Critères `WHERE` assainis.
      */
     public function sanitizeCandidatureListWhere(array $whereCriteria, Utilisateur $user): array
     {
@@ -79,10 +110,19 @@ class DepartementClauseFactory extends AbstractSqlClauseFactory
         );
     }
 
+    /**
+     * Assainit les critères de filtrage de la liste des événements selon le département principal.
+     *
+     * @param array<string, array<string, mixed>> $whereCriteria Critères bruts structurés par opérateur et champ.
+     * @param AdminDepartement $user Administrateur de département courant.
+     *
+     * @return array<string, array<string, mixed>> Critères `WHERE` assainis.
+     */
     public function sanitizeEventListWhere(array $whereCriteria, Utilisateur $user): array
     {
         $departements = $user->getNamedDepartements();
         $allowedDepartement = $departements[0] ?? null;
+
         return $this->sanitizer->sanitize(
             whereCriteria: $whereCriteria,
             allowedDepartement: $allowedDepartement,
@@ -90,8 +130,11 @@ class DepartementClauseFactory extends AbstractSqlClauseFactory
     }
 
     /**
-     * @param AdminDepartement $user
-     * @return array[]
+     * Retourne la clause `WHERE` restreignant les événements aux départements rattachés.
+     *
+     * @param AdminDepartement $user Administrateur de département courant.
+     *
+     * @return array{exists: array{departements: list<string>}} Clause `exists` sur les départements autorisés.
      */
     public function getEventListClauseForUser(Utilisateur $user): array
     {

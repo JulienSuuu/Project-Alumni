@@ -12,20 +12,31 @@ use WebApp\Modele\DataObject\Form\UserCreation\DepartmentCreateDtoForm;
 use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 use WebApp\Modele\Repository\cache\DepartementCachedRepository;
 
+/**
+ * Enrichisseur spécialisé pour l'hydratation d'un {@see BuilderDepartement}
+ * à partir d'un formulaire de création de département ({@see DepartmentCreateDtoForm}).
+ *
+ * Renseigne le nom du département ainsi que l'injecteur correspondant
+ * ({@see DepartementInjectorInterface}) résolu via {@see Inject}.
+ */
 #[Enricher]
 class DepartementUserFormEnricher implements UserEnricherInterface
 {
-
-    public function __construct(#[Inject(DepartementCachedRepository::class)] private DepartementInjectorInterface $injector)
-    {
-    }
+    /**
+     * @param DepartementInjectorInterface $injector Injecteur de département résolu depuis {@see DepartementCachedRepository}.
+     */
+    public function __construct(
+        #[Inject(DepartementCachedRepository::class)]
+        private DepartementInjectorInterface $injector
+    ) {}
 
     /**
-     * @param DepartmentCreateDtoForm $user
-     * @param BuilderDepartement $builder
-     * @return void
+     * Enrichit le builder Département avec les données spécifiques du formulaire.
+     *
+     * @param DepartmentCreateDtoForm $user Formulaire de création de département source.
+     * @param BuilderDepartement $builder Builder Département à compléter avant construction.
      */
-    function enrich(UserFormInterface $user, BuilderInterface $builder): void
+    public function enrich(UserFormInterface $user, BuilderInterface $builder): void
     {
         $builder
             ->setNomDepartement($user->departement)

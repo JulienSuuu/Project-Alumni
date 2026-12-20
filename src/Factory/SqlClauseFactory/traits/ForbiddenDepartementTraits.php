@@ -2,13 +2,27 @@
 
 namespace WebApp\Factory\SqlClauseFactory\traits;
 
+/**
+ * Trait utilitaire fournissant des règles d'assainissement sur les critères `WHERE`
+ * liés aux départements interdits ou exclus.
+ *
+ * Utilisé par les sanitizers de clauses SQL afin d'empêcher qu'un filtre `not_equals`
+ * n'exclue le département autorisé de l'utilisateur courant.
+ */
 trait ForbiddenDepartementTraits
 {
     /**
-     * Force le filtrage sur le seul département autorisé.
+     * Supprime des clauses `not_equals` toute exclusion visant le département autorisé.
      *
-     * @param array<string, array<string, mixed>> $whereCriteria
-     * @return array<string, array<string, mixed>>
+     * Compare les valeurs de manière insensible à la casse et aux espaces superflus,
+     * puis nettoie les entrées vides résultantes. Ne modifie pas les autres opérateurs
+     * (ex. `equals`, `in`, `exists`).
+     *
+     * @param array<string, array<string, mixed>> $whereCriteria Critères `WHERE` structurés par opérateur et champ.
+     * @param string|int|null $allowedDepartement Identifiant ou nom du département autorisé, ou `null` si non contraint.
+     * @param string $filterKey Clé de champ ciblée dans `not_equals` (par défaut `'nom_departement'`).
+     *
+     * @return array<string, array<string, mixed>> Critères `WHERE` nettoyés de l'exclusion du département autorisé.
      */
     protected function applyAllowedDepartement(
         array $whereCriteria,
