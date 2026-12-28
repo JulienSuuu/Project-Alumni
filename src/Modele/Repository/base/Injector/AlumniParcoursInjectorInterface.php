@@ -6,14 +6,17 @@ use WebApp\Modele\DataObject\entity\AlumniParcours;
 use WebApp\Modele\DataObject\entity\utilisateur\Alumni;
 
 /**
- * Injector permettant à la classe {@link Alumni} de récupérer ses parcours par lazy loading
+ * Contrat d'injection permettant à {@see Alumni} de charger ses parcours
+ * ({@see AlumniParcours}) par chargement différé (lazy loading).
  */
 interface AlumniParcoursInjectorInterface
 {
     /**
-     * <p>Récupère tous les parcours de l'alumni</p>
-     * @param string $idAlumni
-     * @return AlumniParcours[]
+     * Récupère tous les parcours associés à un alumni donné.
+     *
+     * @param string $idAlumni Identifiant de l'alumni.
+     *
+     * @return list<AlumniParcours>
      */
-    function findForAlumni(string $idAlumni) : array;
+    public function findForAlumni(string $idAlumni): array;
 }

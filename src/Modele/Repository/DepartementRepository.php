@@ -2,23 +2,23 @@
 
 namespace WebApp\Modele\Repository;
 
+use WebApp\Attributes\component\Repository as Attribut;
 use WebApp\Modele\DataObject\entity\base\Entity;
 use WebApp\Modele\DataObject\entity\Departement;
-use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
 use WebApp\Modele\Repository\base\Injector\DepartementInjectorInterface;
 use WebApp\Modele\Repository\base\Repository;
 
 /**
- * Repository portant sur la table departement
- * <p>Peut être injecté via l'interface {@link DepartementInjectorInterface}</p>
- * @template-extends Repository<Departement>
+ * Dépôt de la table `departement`,
+ * décoré par {@see \WebApp\Modele\Repository\cache\DepartementCachedRepository}.
+ *
+ * @extends Repository<Departement>
  */
-#[\WebApp\Attributes\component\Repository]
+#[Attribut]
 class DepartementRepository extends Repository implements DepartementInjectorInterface
 {
-
     /**
-     * @param array $data
+     * @param array<string, mixed> $data
      * @return Departement
      */
     protected function create(array $data): Entity
@@ -31,48 +31,59 @@ class DepartementRepository extends Repository implements DepartementInjectorInt
 
     protected function getEntityName(): string
     {
-        return "departement";
+        return 'departement';
     }
 
     protected function getPrimaryKeyName(): string
     {
-        return "nomdepartement";
+        return 'nomdepartement';
     }
 
     protected function getColumns(): array
     {
         return [
-            "nomdepartement",
-            "description"
+            'nomdepartement',
+            'description',
         ];
     }
 
     protected function getMutableColumns(): array
     {
         return [
-            "nomdepartement",
-            "description"
+            'nomdepartement',
+            'description',
         ];
     }
 
+    /**
+     * @param Departement $entity
+     */
     protected function getEntityPrimaryKey(Entity $entity): int|string
     {
         return $entity->nomDepartement;
     }
 
+    /**
+     * @param Departement $entity
+     * @return array<string, mixed>
+     */
     protected function formatData(Entity $entity): array
     {
         return [
-            "nomdepartement" => $entity->nomDepartement,
-            "description" => $entity->description
+            'nomdepartement' => $entity->nomDepartement,
+            'description' => $entity->description,
         ];
     }
 
+    /**
+     * @param Departement $entity
+     * @return array<string, mixed>
+     */
     protected function formatMutableData(Entity $entity): array
     {
         return [
-            "nomdepartement" => $entity->nomDepartement,
-            "description" => $entity->description
+            'nomdepartement' => $entity->nomDepartement,
+            'description' => $entity->description,
         ];
     }
 }

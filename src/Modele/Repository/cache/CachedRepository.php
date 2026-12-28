@@ -12,28 +12,43 @@ use WebApp\Modele\Repository\base\Savor\Savor;
 use WebApp\Modele\Repository\base\UpdatableRepository;
 
 /**
+ * Décorateur de cache en mémoire (par requête) pour un dépôt d'entités {@see Entity}.
+ *
+ * Intercepte les lectures par clé primaire pour éviter les requêtes répétées,
+ * alimente le cache lors de `findAll()` et maintient la cohérence lors des
+ * opérations d'écriture (`save`, `update`, `delete`, `deleteFromPrimaryKey`).
+ *
  * @template E of Entity
  * @template R of RepositoryInterface
- * @template-implements  RepositoryInterface<E>
- * @template-implements  Savor<E>
- * @template-implements  UpdatableRepository<E>
- * @template-implements  FindInjectorInterface<E>
+ * @implements RepositoryInterface<E>
+ * @implements Savor<E>
+ * @implements UpdatableRepository<E>
+ * @implements FindInjectorInterface<E>
  */
 abstract class CachedRepository implements Savor, UpdatableRepository, FindInjectorInterface, RepositoryInterface
 {
     /**
+     * Registre des entités mises en mémoire, indexé par clé primaire sérialisée.
+     *
      * @var array<string, E>
      */
-    private array $cached = [];
+    protected array $cached = [];
 
+    /**
+     * @param Repository<E> $repository Dépôt sous-jacent décoré.
+     */
     public function __construct(protected Repository $repository)
     {
     }
 
     /**
-     * @param int|string $id
+     * Récupère une entité par sa clé primaire en consultant d'abord le cache mémoire.
+     *
+     * @param int|string $id Identifiant primaire de l'entité.
+     *
      * @return E
-     * @throws \Exception
+     *
+     * @throws \Exception Si le dépôt sous-jacent échoue lors de la récupération.
      */
     public function findByPrimaryKey(int|string $id): Entity
     {
@@ -47,17 +62,24 @@ abstract class CachedRepository implements Savor, UpdatableRepository, FindInjec
     }
 
     /**
-     * @param E $entity
+     * Supprime une entité du dépôt et invalide son entrée dans le cache.
+     *
+     * @param E $entity Entité à supprimer.
+     *
      * @return void
      */
     public function delete(Entity $entity): void
     {
-        $id = $entity->getId();
-        unset($this->cached[(string) $id]);
-
-        $this->repository->delete($entity);
+        $this->deleteFromPrimaryKey($entity->getId());
     }
 
+    /**
+     * Supprime une entité à partir de sa clé primaire et invalide son entrée dans le cache.
+     *
+     * @param int|string $key Clé primaire de l'entité à supprimer.
+     *
+     * @return void
+     */
     public function deleteFromPrimaryKey(int|string $key): void
     {
         unset($this->cached[(string) $key]);
@@ -65,6 +87,8 @@ abstract class CachedRepository implements Savor, UpdatableRepository, FindInjec
     }
 
     /**
+     * Récupère toutes les entités depuis le dépôt et met à jour le cache pour celles ayant un ID.
+     *
      * @return array<int, E>
      */
     public function findAll(): array
@@ -82,8 +106,11 @@ abstract class CachedRepository implements Savor, UpdatableRepository, FindInjec
     }
 
     /**
-     * @param E $entity
-     * @return bool
+     * Persiste une entité et met à jour le cache en cas de succès.
+     *
+     * @param E $entity Entité à sauvegarder.
+     *
+     * @return bool `true` si la sauvegarde a réussi, `false` sinon.
      */
     public function save(Entity $entity): bool
     {
@@ -98,7 +125,10 @@ abstract class CachedRepository implements Savor, UpdatableRepository, FindInjec
     }
 
     /**
-     * @param E $entity
+     * Met à jour une entité dans le dépôt puis l'entrée correspondante du cache.
+     *
+     * @param E $entity Entité mise à jour.
+     *
      * @return void
      */
     public function update(Entity $entity): void
@@ -106,11 +136,13 @@ abstract class CachedRepository implements Savor, UpdatableRepository, FindInjec
         $this->repository->update($entity);
 
         $id = $entity->getId();
-        $this->cached[(string)$id] = $entity;
+        $this->cached[(string) $id] = $entity;
     }
 
     /**
-     * @return array
+     * Retourne l'ensemble des entités actuellement présentes dans le cache.
+     *
+     * @return array<string, E>
      */
     public function getCached(): array
     {

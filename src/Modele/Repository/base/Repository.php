@@ -9,17 +9,26 @@ use WebApp\Modele\Repository\base\Injector\FindInjectorInterface;
 use WebApp\Modele\Repository\base\Savor\Savor;
 
 /**
- * Repository générique ayant les méthodes CRUD basique
+ * Repository abstrait générique fournissant les opérations CRUD de base et la résolution
+ * d'entités `E` depuis une base PostgreSQL.
+ *
  * @template E of Entity
- * @template-implements RepositoryInterface<E>
+ * @implements RepositoryInterface<E>
  */
 abstract class Repository implements Savor, UpdatableRepository, FindInjectorInterface, RepositoryInterface
 {
+    /**
+     * Insère une nouvelle entité en base de données.
+     *
+     * @param E $entity Entité à persister.
+     *
+     * @return bool `true` si l'exécution de la requête réussit.
+     */
     public function save(Entity $entity): bool
     {
         $rawColumns = $this->getColumns();
-        $columns = implode(", ", $rawColumns);
-        $values = ":" . implode(", :", $rawColumns);
+        $columns = implode(', ', $rawColumns);
+        $values = ':' . implode(', :', $rawColumns);
 
         $sql = "INSERT INTO {$this->getEntityName()} ($columns) VALUES ($values)";
         $pdo = ConnexionBaseDeDonnees::getPdo();
@@ -30,21 +39,37 @@ abstract class Repository implements Savor, UpdatableRepository, FindInjectorInt
         return $statement->execute();
     }
 
-
-    protected function bindValues(array $values, PdoStatement $statement): void
+    /**
+     * Lie un dictionnaire de paramètres nommés à un `PDOStatement` en castant les types PDO.
+     *
+     * @param array<string, mixed> $values Paramètres `nom => valeur` à lier.
+     * @param PDOStatement $statement Requête préparée cible.
+     *
+     * @return void
+     */
+    protected function bindValues(array $values, PDOStatement $statement): void
     {
         foreach ($values as $key => $value) {
             $param = $key;
             $type = match (true) {
-                is_bool($value) => \PDO::PARAM_BOOL,
-                is_int($value)  => \PDO::PARAM_INT,
-                is_null($value) => \PDO::PARAM_NULL,
-                default         => \PDO::PARAM_STR,
+                is_bool($value) => PDO::PARAM_BOOL,
+                is_int($value)  => PDO::PARAM_INT,
+                is_null($value) => PDO::PARAM_NULL,
+                default         => PDO::PARAM_STR,
             };
             $statement->bindValue($param, $value, $type);
         }
     }
 
+    /**
+     * Met à jour les colonnes mutables d'une entité existante en base de données.
+     *
+     * Ne déclenche aucune requête si {@see getMutableColumns()} retourne un tableau vide.
+     *
+     * @param E $entity Entité contenant les nouvelles valeurs.
+     *
+     * @return void
+     */
     public function update(Entity $entity): void
     {
         $rawColumns = $this->getMutableColumns();
@@ -63,7 +88,7 @@ abstract class Repository implements Savor, UpdatableRepository, FindInjectorInt
 
         $data = array_merge(
             $this->formatMutableData($entity),
-            ["key" => $this->getEntityPrimaryKey($entity)]
+            ['key' => $this->getEntityPrimaryKey($entity)]
         );
 
         $this->bindValues($data, $statement);
@@ -71,77 +96,100 @@ abstract class Repository implements Savor, UpdatableRepository, FindInjectorInt
     }
 
     /**
-     * Supprime une entité de la db
-     * @param E $entity
+     * Supprime une entité de la base de données à partir de sa clé primaire.
+     *
+     * @param E $entity Entité à supprimer.
+     *
      * @return void
      */
-    function delete(Entity $entity){
+    public function delete(Entity $entity): void
+    {
         $this->deleteFromPrimaryKey($this->getEntityPrimaryKey($entity));
     }
 
-    function deleteFromPrimaryKey(int|string $key): void
+    /**
+     * Supprime un enregistrement de la table cible à partir de sa clé primaire.
+     *
+     * @param int|string $key Valeur de clé primaire.
+     *
+     * @return void
+     */
+    public function deleteFromPrimaryKey(int|string $key): void
     {
         $sql = "DELETE FROM {$this->getEntityName()} WHERE {$this->getPrimaryKeyName()} = :key";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
-        $statement->execute(["key" => $key]);
+        $statement->execute(['key' => $key]);
     }
 
     /**
-     * Récupère toutes les informations d'une entité
-     * @param int|string $id
+     * Récupère une entité par sa clé primaire.
+     *
+     * @param int|string $id Valeur de clé primaire.
+     *
      * @return E
-     * @throws \Exception
+     *
+     * @throws \Exception Si aucun enregistrement ne correspond.
      */
-    function findByPrimaryKey(int|string $id) : Entity{
-        return $this->findByKey($this->getPrimaryKeyName(), $id, "p");
+    public function findByPrimaryKey(int|string $id): Entity
+    {
+        return $this->findByKey($this->getPrimaryKeyName(), $id, 'p');
     }
 
     /**
-     * @param string $keyName
-     * @param int|string $value
+     * Recherche une entité correspondant à une colonne et une valeur données.
+     *
+     * @param string $keyName Nom de la colonne de recherche.
+     * @param int|string $value Valeur recherchée.
+     *
      * @return E
-     * @throws \Exception
+     *
+     * @throws \Exception Si aucun enregistrement ne correspond.
      */
-    protected function findByKey(string $keyName, int|string $value) : Entity {
+    protected function findByKey(string $keyName, int|string $value): Entity
+    {
         $sql = "SELECT * FROM {$this->getEntityName()} WHERE $keyName = :key";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
-        $statement->execute(["key" => $value]);
+        $statement->execute(['key' => $value]);
 
         $entity = $statement->fetch();
-        if($entity === false){
+        if ($entity === false) {
             throw new \Exception("{$this->getEntityName()} avec $value n'existe pas");
         }
 
         return $this->create($entity);
     }
 
-
     /**
-     * @param string $keyName
-     * @param int|string $value
-     * @return E[]
+     * Recherche toutes les entités correspondant à une colonne et une valeur données.
+     *
+     * @param string $keyName Nom de la colonne de filtrage.
+     * @param int|string $value Valeur recherchée.
+     *
+     * @return list<E>
      */
-    protected function findByField(string $keyName, int|string $value): array {
+    protected function findByField(string $keyName, int|string $value): array
+    {
         $sql = "SELECT * FROM {$this->getEntityName()} WHERE $keyName = :key";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
-        $statement->execute(["key" => $value]);
+        $statement->execute(['key' => $value]);
 
         $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
 
-        return array_map(function($entity){
+        return array_map(function ($entity) {
             return $this->create($entity);
         }, $rows);
     }
 
-
     /**
-     * Récupère toutes les entités d'une table
-     * @return E[]
+     * Récupère toutes les entités de la table associée.
+     *
+     * @return list<E>
      */
-    function findAll() : array{
+    public function findAll(): array
+    {
         $sql = "SELECT * FROM {$this->getEntityName()}";
         $pdo = ConnexionBaseDeDonnees::getPdo();
         $statement = $pdo->prepare($sql);
@@ -149,63 +197,73 @@ abstract class Repository implements Savor, UpdatableRepository, FindInjectorInt
         $entityDto = $statement->fetchAll(PDO::FETCH_ASSOC);
 
         $entities = [];
-        foreach($entityDto as $entity){
+        foreach ($entityDto as $entity) {
             $entities[] = $this->create($entity);
         }
         return $entities;
     }
 
     /**
-     * Crée une entité PHP depuis la base de donnée
-     * @param array $data
+     * Hydrate une entité PHP à partir d'une ligne brute issue de la base de données.
+     *
+     * @param array<string, mixed> $data Ligne associative retournée par PDO.
+     *
      * @return E
      */
-    protected abstract function create(array $data) : Entity;
-
+    abstract protected function create(array $data): Entity;
 
     /**
-     * Récupère le nom de la table
+     * Retourne le nom de la table principale en base de données.
+     *
      * @return string
      */
-    protected abstract function getEntityName() : string;
+    abstract protected function getEntityName(): string;
 
     /**
-     * Récupère le nom de la clé primaire de la table
+     * Retourne le nom de la colonne clé primaire de la table.
+     *
      * @return string
      */
-    protected abstract function getPrimaryKeyName() : string;
+    abstract protected function getPrimaryKeyName(): string;
 
     /**
-     * Récupère toutes les colonnes de la table
-     * @return array
+     * Retourne la liste complète des colonnes utilisées pour l'insertion.
+     *
+     * @return list<string>
      */
-    protected abstract function getColumns(): array;
+    abstract protected function getColumns(): array;
 
     /**
-     * Récupère seulement les colonnes modifiables de la table
-     * @return array
+     * Retourne la liste des colonnes mutables utilisées pour la mise à jour.
+     *
+     * @return list<string>
      */
-    protected abstract function getMutableColumns(): array;
+    abstract protected function getMutableColumns(): array;
 
     /**
-     * Récupère la clé primaire du entité
-     * @param E $entity
+     * Extrait la valeur de clé primaire d'une entité.
+     *
+     * @param E $entity Entité source.
+     *
      * @return int|string
      */
-    protected abstract function getEntityPrimaryKey(Entity $entity) : int|string;
+    abstract protected function getEntityPrimaryKey(Entity $entity): int|string;
 
     /**
-     * formate toutes les données nécessaire d'une entité
-     * @param E $entity
-     * @return array
+     * Formate l'ensemble des données d'une entité pour l'insertion (`INSERT`).
+     *
+     * @param E $entity Entité source.
+     *
+     * @return array<string, mixed>
      */
-    protected abstract function formatData(Entity $entity) : array;
+    abstract protected function formatData(Entity $entity): array;
 
     /**
-     * formate seulement les données qui sont modifiable d'une entité
-     * @param E $entity
-     * @return array
+     * Formate uniquement les données mutables d'une entité pour la mise à jour (`UPDATE`).
+     *
+     * @param E $entity Entité source.
+     *
+     * @return array<string, mixed>
      */
-    protected abstract function formatMutableData(Entity $entity) : array;
-
+    abstract protected function formatMutableData(Entity $entity): array;
 }

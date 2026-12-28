@@ -5,10 +5,11 @@ namespace WebApp\Modele\Repository\base\Injector;
 use WebApp\Modele\DataObject\entity\Departement;
 
 /**
- * Injector permettant de récupèrer les département d'une entité par lazy loading
- * @template-extends FindInjectorInterface<Departement>
+ * Contrat d'injection spécialisé pour le chargement différé (lazy loading) des départements
+ * ({@see Departement}) associés à une entité.
+ *
+ * @extends FindInjectorInterface<Departement>
  */
 interface DepartementInjectorInterface extends FindInjectorInterface
 {
-
 }

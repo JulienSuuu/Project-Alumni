@@ -11,7 +11,6 @@ use WebApp\Modele\DataObject\entity\publication\Offre;
 use WebApp\Modele\DataObject\enum\EtatPublication;
 use WebApp\Modele\DataObject\enum\TypeOffre;
 use WebApp\Modele\Repository\base\ConnexionBaseDeDonnees;
-use WebApp\Modele\Repository\builder\PaginatedResult;
 use WebApp\Modele\Repository\builder\SqlQueryInterface;
 use WebApp\Modele\Repository\config\EvenementQueryConfig;
 use WebApp\Modele\Repository\config\PaginatedConfigInterface;
@@ -19,7 +18,7 @@ use WebApp\Modele\Repository\config\TableQueryConfigInterface;
 use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedLookupRepository;
 
 /**
- * @template-extends PublicationRepository<Offre>
+ * @extends PublicationRepository<Offre>
  */
 #[Repository]
 class OffreRepository extends PublicationRepository
@@ -29,91 +28,93 @@ class OffreRepository extends PublicationRepository
         parent::__construct($repository, $config);
     }
 
-
     protected function getChildEntityName(): string
     {
-        return "offres";
+        return 'offres';
     }
 
     protected function getChildPrimaryKeyName(): string
     {
-        return "idoffre";
+        return 'idoffre';
     }
 
     protected function getChildColumns(): array
     {
         return [
-            "idoffre",
-            "nomentrepriserecrutante",
-            "localisation",
-            "niveaurecherche",
-            "motscles",
-            "typeoffre",
-            "idauteur"
+            'idoffre',
+            'nomentrepriserecrutante',
+            'localisation',
+            'niveaurecherche',
+            'motscles',
+            'typeoffre',
+            'idauteur',
         ];
     }
 
     protected function getChildMutableColumns(): array
     {
         return [
-            "nomentrepriserecrutante",
-            "localisation",
-            "niveaurecherche",
-            "motscles",
-            "typeoffre",
-            "idauteur"
+            'nomentrepriserecrutante',
+            'localisation',
+            'niveaurecherche',
+            'motscles',
+            'typeoffre',
+            'idauteur',
         ];
     }
 
     protected function getJoinCondition(): string
     {
-        return "p.idpublication = c.idoffre";
+        return 'p.idpublication = c.idoffre';
     }
 
     /**
      * @param Offre $entity
+     * @return array<string, mixed>
      */
     protected function formatChildData(Entity $entity): array
     {
         return [
-            "idoffre"                 => $entity->getId(),
-            "nomentrepriserecrutante" => $entity->getNomEntrepriseRecrutante(),
-            "localisation"            => $entity->getLocalisation(),
-            "niveaurecherche"         => $entity->getNiveauRecherche(),
-            "motscles"                => $entity->getMotsCles(),
-            "typeoffre"               => $entity->getTypeOffre()?->value,
-            "idauteur"                => $entity->getIdCreateur(),
+            'idoffre'                 => $entity->getId(),
+            'nomentrepriserecrutante' => $entity->getNomEntrepriseRecrutante(),
+            'localisation'            => $entity->getLocalisation(),
+            'niveaurecherche'         => $entity->getNiveauRecherche(),
+            'motscles'                => $entity->getMotsCles(),
+            'typeoffre'               => $entity->getTypeOffre()?->value,
+            'idauteur'                => $entity->getIdCreateur(),
         ];
     }
 
     /**
      * @param Offre $entity
+     * @return array<string, mixed>
      */
     protected function formatMutableChildData(Entity $entity): array
     {
         return [
-            "nomentrepriserecrutante" => $entity->getNomEntrepriseRecrutante(),
-            "localisation"            => $entity->getLocalisation(),
-            "niveaurecherche"         => $entity->getNiveauRecherche(),
-            "motscles"                => $entity->getMotsCles(),
-            "typeoffre"               => $entity->getTypeOffre()?->value,
-            "idauteur"                => $entity->getIdCreateur(),
+            'nomentrepriserecrutante' => $entity->getNomEntrepriseRecrutante(),
+            'localisation'            => $entity->getLocalisation(),
+            'niveaurecherche'         => $entity->getNiveauRecherche(),
+            'motscles'                => $entity->getMotsCles(),
+            'typeoffre'               => $entity->getTypeOffre()?->value,
+            'idauteur'                => $entity->getIdCreateur(),
         ];
     }
 
     /**
-     * Enregistre la publication, l'offre et les départements ciblés dans cibler_departement_offre.
+     * Enregistre la publication, l'offre et les départements ciblés (idempotent via `ON CONFLICT DO NOTHING`).
+     *
      * @param Offre $entity
      */
     public function save(Entity $entity): bool
     {
         $saved = parent::save($entity);
 
-        if ($saved && $entity instanceof Offre && !empty($entity->getDepartements())) {
+        if ($saved && !empty($entity->getDepartements())) {
             $pdo = ConnexionBaseDeDonnees::getPdo();
-            $sql = "INSERT INTO cibler_departement_offre (idoffre, iddepartement)
+            $sql = 'INSERT INTO cibler_departement_offre (idoffre, iddepartement)
                     VALUES (:idoffre, :iddepartement)
-                    ON CONFLICT DO NOTHING";
+                    ON CONFLICT DO NOTHING';
             $stmt = $pdo->prepare($sql);
 
             foreach ($entity->getDepartements() as $codeDep) {
@@ -128,8 +129,10 @@ class OffreRepository extends PublicationRepository
     }
 
     /**
-     * Récupère toutes les offres déposées par un alumni donné (ou toutes les offres si $idAlumni est null).
-     * @return array<int, array<string, mixed>>
+     * Retourne des projections prêtes pour l'affichage (jointure auteur + départements),
+     * filtrables par alumni.
+     *
+     * @return list<array<string, mixed>>
      */
     public function findAllByAlumni(?string $idAlumni = null): array
     {
@@ -174,7 +177,7 @@ class OffreRepository extends PublicationRepository
             return [];
         }
 
-        $stmtDeps = $pdo->prepare("SELECT iddepartement FROM cibler_departement_offre WHERE idoffre = :idoffre");
+        $stmtDeps = $pdo->prepare('SELECT iddepartement FROM cibler_departement_offre WHERE idoffre = :idoffre');
 
         $resultats = [];
         foreach ($rows as $row) {
@@ -224,21 +227,21 @@ class OffreRepository extends PublicationRepository
     }
 
     /**
-     * Passe une offre à l'état archivé (clôturée) en base de données.
+     * Clôture l'offre (`EtatPublication::FERME`), en vérifiant l'auteur si `$idAlumni` est fourni.
      */
     public function archiverOffre(string $idOffre, ?string $idAlumni = null): bool
     {
         $pdo = ConnexionBaseDeDonnees::getPdo();
 
         if ($idAlumni !== null && $idAlumni !== '') {
-            $check = $pdo->prepare("SELECT 1 FROM offres WHERE idoffre = :idOffre AND idauteur = :idAlumni");
+            $check = $pdo->prepare('SELECT 1 FROM offres WHERE idoffre = :idOffre AND idauteur = :idAlumni');
             $check->execute([':idOffre' => $idOffre, ':idAlumni' => $idAlumni]);
             if (!$check->fetchColumn()) {
                 return false;
             }
         }
 
-        $sql = "UPDATE publications SET etatpublication = :etat WHERE idpublication = :idOffre";
+        $sql = 'UPDATE publications SET etatpublication = :etat WHERE idpublication = :idOffre';
         $stmt = $pdo->prepare($sql);
         return $stmt->execute([
             ':etat'    => EtatPublication::FERME->value,
@@ -247,27 +250,26 @@ class OffreRepository extends PublicationRepository
     }
 
     /**
+     * @param array<string, mixed> $data
      * @throws DateMalformedStringException
      */
     protected function create(array $data): Entity
     {
-        //TODO ajouter injecteur alumni
+        // TODO: ajouter injecteur alumni
         return new BuilderOffre()
             ->setDataFromDb($data)
-            ->setNomEntrepriseRecrutante($data["nomentrepriserecrutante"] ?? null)
-            ->setLocalisation($data["localisation"] ?? null)
-            ->setNiveauRecherche(isset($data["niveaurecherche"]) ? (int)$data["niveaurecherche"] : null)
-            ->setMotsCles($data["motscles"] ?? null)
-            ->setTypeOffre($data["typeoffre"] ?? null)
+            ->setNomEntrepriseRecrutante($data['nomentrepriserecrutante'] ?? null)
+            ->setLocalisation($data['localisation'] ?? null)
+            ->setNiveauRecherche(isset($data['niveaurecherche']) ? (int)$data['niveaurecherche'] : null)
+            ->setMotsCles($data['motscles'] ?? null)
+            ->setTypeOffre($data['typeoffre'] ?? null)
             ->build();
     }
 
-
     protected function customizeQueryBuilder(SqlQueryInterface $builder): SqlQueryInterface
     {
-        return parent::customizeQueryBuilder($builder); // TODO: Change the autogenerated stub
+        return parent::customizeQueryBuilder($builder);
     }
-
 
     public function getConfig(): TableQueryConfigInterface&PaginatedConfigInterface
     {

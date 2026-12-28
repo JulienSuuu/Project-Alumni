@@ -4,6 +4,7 @@ namespace WebApp\Modele\Repository;
 
 use Exception;
 use PDO;
+use WebApp\Attributes\component\Repository;
 use WebApp\Attributes\Inject;
 use WebApp\Exceptions\DataNotFoundException;
 use WebApp\Modele\DataObject\entity\base\Entity;
@@ -19,130 +20,139 @@ use WebApp\Modele\Repository\config\TableQueryConfigInterface;
 use WebApp\Modele\Repository\utilisateur\extension\base\PaginatedLookupRepository;
 
 /**
- * Repository portant sur la table Candidature
- * @template-extends PaginatedRepository<CandidatureDTO>
+ * Dépôt de la table `candidature`
+ *
+ * @extends PaginatedRepository<CandidatureDTO>
  */
-#[\WebApp\Attributes\component\Repository]
+#[Repository]
 class CandidatureRepository extends PaginatedRepository
 {
-
     public function __construct(
-        #[Inject(ParcoursCachedRepository::class)]private ParcoursInjectorInterface $parcoursRepository,
+        #[Inject(ParcoursCachedRepository::class)] private ParcoursInjectorInterface $parcoursRepository,
         private CandidatureQueryConfig $candidatureQueryConfig,
         PaginatedLookupRepository $paginated
-    )
-    {
+    ) {
         parent::__construct($paginated);
     }
 
     /**
-     * Recherche la candidature enregistrè à ce token
-     * @return CandidatureDTO
+     * Recherche une candidature à partir de son jeton d'accès unique.
+     *
      * @throws Exception
      */
-    public function findByTokenAccess(string $tokenAccess) : Entity{
-        return $this->findByKey("token", $tokenAccess);
+    public function findByTokenAccess(string $tokenAccess): Entity
+    {
+        return $this->findByKey('token', $tokenAccess);
     }
 
     /**
      *
-     * @throws Exception
+     * @param array<string, mixed> $data
      * @return CandidatureDTO
+     * @throws Exception
      */
     protected function create(array $data): Entity
     {
         $etat = EtatCandidature::tryFrom($data['etat']) ?? EtatCandidature::ATTENTE;
-        $numetudiant = is_null($data["numetudiantcandidat"]) ? null : (int) $data["numetudiantcandidat"];
+        $numetudiant = is_null($data['numetudiantcandidat']) ? null : (int) $data['numetudiantcandidat'];
+
         return new CandidatureDTO(
-            $data["nomcandidat"],
-            $data["prenomcandidat"],
-            $data["emailcandidat"],
-            $data["datenaissancecandidat"],
+            $data['nomcandidat'],
+            $data['prenomcandidat'],
+            $data['emailcandidat'],
+            $data['datenaissancecandidat'],
             $numetudiant,
-            $data["anneeobtentiondiplome"],
-            $data["datedepot"],
-            $data["datecloturation"],
-            $data["token"],
-            $data["diplomecandidat"],
-            $data["parcourscandidat"],
-            $data["nonce"],
-            (bool) $data["est_verifie"],
+            $data['anneeobtentiondiplome'],
+            $data['datedepot'],
+            $data['datecloturation'],
+            $data['token'],
+            $data['diplomecandidat'],
+            $data['parcourscandidat'],
+            $data['nonce'],
+            (bool) $data['est_verifie'],
             $etat,
-            $data["id"],
+            $data['id'],
             $this->parcoursRepository
         );
     }
 
     protected function getEntityName(): string
     {
-        return "candidature";
+        return 'candidature';
     }
 
     protected function getPrimaryKeyName(): string
     {
-        return "id";
+        return 'id';
     }
 
     protected function getColumns(): array
     {
         return [
-            "nomcandidat",
-            "prenomcandidat",
-            "emailcandidat",
-            "datenaissancecandidat",
-            "numetudiantcandidat",
-            "anneeobtentiondiplome",
-            "datedepot",
-            "datecloturation",
-            "token",
-            "diplomecandidat",
-            "parcourscandidat",
-            "etat",
-            "nonce",
-            "est_verifie",
-
+            'nomcandidat',
+            'prenomcandidat',
+            'emailcandidat',
+            'datenaissancecandidat',
+            'numetudiantcandidat',
+            'anneeobtentiondiplome',
+            'datedepot',
+            'datecloturation',
+            'token',
+            'diplomecandidat',
+            'parcourscandidat',
+            'etat',
+            'nonce',
+            'est_verifie',
         ];
     }
 
     protected function getMutableColumns(): array
     {
         return [
-            "datecloturation",
-            "etat",
-            "nonce",
-            "est_verifie"
+            'datecloturation',
+            'etat',
+            'nonce',
+            'est_verifie',
         ];
     }
 
+    /**
+     * @param CandidatureDTO $entity
+     */
     protected function getEntityPrimaryKey(Entity $entity): int|string
     {
         return $entity->id;
     }
 
+    /**
+     *
+     * @param CandidatureDTO $entity
+     * @return array<string, mixed>
+     */
     protected function formatData(Entity $entity): array
     {
         return [
-            "nomcandidat" => $entity->nomCandidat,
-            "prenomcandidat"=> $entity->prenomCandidat,
-            "emailcandidat"=> $entity->email,
-            "datenaissancecandidat"=> $entity->formatDateNaissance("Y-m-d"),
-            "numetudiantcandidat"=> $entity->numEtudiant,
-            "anneeobtentiondiplome"=> $entity->anneeObtention->format("Y"),
-            "datedepot"=> $entity->formatDateDepot("Y-m-d"),
-            "datecloturation"=> $entity->formatDateCloturation("Y-m-d"),
-            "token"=> $entity->tokenAccess,
-            "diplomecandidat"=> $entity->diplome,
-            "parcourscandidat"=> $entity->nomparcours,
-            "etat"=> $entity->getEtat()->value,
-            "nonce"=>$entity->getNonce(),
-            "est_verifie"=>$entity->isEstVerifie(),
-
-            ];
+            'nomcandidat' => $entity->nomCandidat,
+            'prenomcandidat' => $entity->prenomCandidat,
+            'emailcandidat' => $entity->email,
+            'datenaissancecandidat' => $entity->formatDateNaissance('Y-m-d'),
+            'numetudiantcandidat' => $entity->numEtudiant,
+            'anneeobtentiondiplome' => $entity->anneeObtention->format('Y'),
+            'datedepot' => $entity->formatDateDepot('Y-m-d'),
+            'datecloturation' => $entity->formatDateCloturation('Y-m-d'),
+            'token' => $entity->tokenAccess,
+            'diplomecandidat' => $entity->diplome,
+            'parcourscandidat' => $entity->nomparcours,
+            'etat' => $entity->getEtat()->value,
+            'nonce' => $entity->getNonce(),
+            'est_verifie' => $entity->isEstVerifie(),
+        ];
     }
 
     /**
-     * Vérifie si une candidature strictement identique est déjà en cours d'examen.
-     * @throws DataNotFoundException
+     * Vérifie qu'aucune candidature ouverte (`en attente` ou `doublon`) identique n'existe déjà.
+     *
+     * @throws DataNotFoundException Si un doublon exact est déjà en cours d'examen.
      */
     public function findIfAlreadyExist(CandidatureDTO $dto): bool
     {
@@ -162,8 +172,8 @@ class CandidatureRepository extends PaginatedRepository
             ':nom' => trim($dto->nomCandidat),
             ':prenom' => trim($dto->prenomCandidat),
             ':email' => trim($dto->email),
-            ':dateNaissance' => $dto->formatDateNaissance("Y-m-d"),
-            ':annee' => $dto->anneeObtention->format("Y"),
+            ':dateNaissance' => $dto->formatDateNaissance('Y-m-d'),
+            ':annee' => $dto->anneeObtention->format('Y'),
             ':diplome' => $dto->diplome,
             ':parcours' => $dto->nomparcours,
         ]);
@@ -171,48 +181,47 @@ class CandidatureRepository extends PaginatedRepository
         if ($statement->fetchColumn()) {
             throw new DataNotFoundException("Vous avez déjà une candidature identique en cours d'examen.");
         }
+
         return false;
     }
 
+    /**
+     *
+     * @param CandidatureDTO $entity
+     * @return array<string, mixed>
+     */
     protected function formatMutableData(Entity $entity): array
     {
         return [
-            "datecloturation"=> $entity->formatDateCloturation("Y-m-d"),
-            "etat"=> $entity->getEtat()->value,
-            "nonce"=> $entity->getNonce(),
-            "est_verifie"=> $entity->isEstVerifie(),
+            'datecloturation' => $entity->formatDateCloturation('Y-m-d'),
+            'etat' => $entity->getEtat()->value,
+            'nonce' => $entity->getNonce(),
+            'est_verifie' => $entity->isEstVerifie(),
         ];
     }
 
     /**
-     * @return CandidatureDTO
+     * Recherche une candidature à partir de son nonce de vérification.
+     *
      * @throws Exception
      */
-    public function findByNonce(string $nonce) : Entity{
-        return $this->findByKey("nonce", $nonce);
+    public function findByNonce(string $nonce): Entity
+    {
+        return $this->findByKey('nonce', $nonce);
     }
 
-	public function getCandidatureById(int|string $id): CandidatureDTO{
-		$pdo = ConnexionBaseDeDonnees::getPdo();
-		$sql = "SELECT * FROM candidature WHERE id = :id";
-		$stmt = $pdo->prepare($sql);
-
-		$stmt->bindValue(":id", $id, PDO::PARAM_INT);
-
-		$stmt->execute();
-		return $this->create($stmt->fetch(PDO::FETCH_ASSOC));
-	}
-
     /**
-     * Trouve les autres candidatures ouvertes (en attente / doublon) similaires :
-     * même email, même nom+prénom ou même numéro étudiant.
-     * @return CandidatureDTO[]
+     * Recherche les candidatures ouvertes similaires (même email, même nom+prénom ou même numéro étudiant),
+     * en excluant éventuellement la candidature courante.
+     *
+     * @return list<CandidatureDTO>
+     * @throws Exception
      */
     public function findCandidaturesSimilairesOuvertes(CandidatureDTO $candidature): array
     {
         $conditions = [
-            "LOWER(emailcandidat) = LOWER(:email)",
-            "(LOWER(nomcandidat) = LOWER(:nom) AND LOWER(prenomcandidat) = LOWER(:prenom))"
+            'LOWER(emailcandidat) = LOWER(:email)',
+            '(LOWER(nomcandidat) = LOWER(:nom) AND LOWER(prenomcandidat) = LOWER(:prenom))',
         ];
         $params = [
             ':email' => trim($candidature->email),
@@ -221,8 +230,8 @@ class CandidatureRepository extends PaginatedRepository
         ];
 
         if ($candidature->numEtudiant !== null && $candidature->numEtudiant !== '') {
-            $conditions[] = "numetudiantcandidat = :numetudiant";
-            $params[':numetudiant'] = (int)$candidature->numEtudiant;
+            $conditions[] = 'numetudiantcandidat = :numetudiant';
+            $params[':numetudiant'] = (int) $candidature->numEtudiant;
         }
 
         $exclusionSql = '';
@@ -246,8 +255,9 @@ class CandidatureRepository extends PaginatedRepository
     }
 
     /**
-     * Passe en statut 'doublon' les candidatures qui étaient encore 'en attente'.
-     * @param int[] $ids
+     * Bascule vers l'état `doublon` uniquement les candidatures ciblées encore en `ATTENTE`.
+     *
+     * @param list<int> $ids Identifiants de candidatures à vérifier.
      */
     public function marquerEnDoublon(array $ids): void
     {
@@ -261,13 +271,8 @@ class CandidatureRepository extends PaginatedRepository
         $stmt->execute(array_merge([EtatCandidature::Doublon->value, EtatCandidature::ATTENTE->value], array_values($ids)));
     }
 
-    /**
-     * @return CandidatureQueryConfig
-     */
     public function getConfig(): TableQueryConfigInterface&PaginatedConfigInterface
     {
         return $this->candidatureQueryConfig;
     }
-
-
 }

@@ -15,25 +15,56 @@ use WebApp\Modele\Repository\Filtering\NotEquals;
 use WebApp\Modele\Repository\Filtering\Superior;
 
 /**
+ * Builder de requêtes SQL `SELECT` et `COUNT` paramétrées (compatible PostgreSQL)
+ * à partir d'une configuration tabulaire ({@see TableQueryConfigInterface}), de filtres exacts,
+ * de critères dynamiques ({@see FilterColumn}) et d'options de tri/groupement.
+ *
  * @template B of SqlQueryBuilder
+ * @implements SqlQueryInterface
  */
 class SqlQueryBuilder implements SqlQueryInterface
 {
+    /**
+     * Clause `SELECT`.
+     */
     private string $select = '*';
+
+    /**
+     * Table ou sous-requête source de la clause `FROM`.
+     */
     private string $from = '';
 
-    /** @var string[] */
+    /**
+     * Fragments de conditions combinés avec `AND` dans la clause `WHERE`.
+     *
+     * @var list<string>
+     */
     private array $whereParts = [];
 
-    /** @var array<string, mixed> */
+    /**
+     * Paramètres nommés PDO associés aux clauses construites.
+     *
+     * @var array<string, mixed>
+     */
     private array $params = [];
 
-    /** @var string[] */
+    /**
+     * Expressions de tri assemblées pour la clause `ORDER BY`.
+     *
+     * @var list<string>
+     */
     private array $orderByParts = [];
 
+    /**
+     * Compteur utilisé pour dédoublonner les noms de paramètres PDO.
+     */
     private int $paramCounter = 0;
 
-    /** @var list<class-string<FilterColumn>> */
+    /**
+     * Classes de filtres autorisées par défaut lors de l'évaluation de critères `WHERE`.
+     *
+     * @var list<class-string<FilterColumn>>
+     */
     private array $registeredFilterClasses = [
         Equals::class,
         NotEquals::class,
@@ -43,17 +74,36 @@ class SqlQueryBuilder implements SqlQueryInterface
         NotBetween::class,
         Any::class,
         In::class,
-        Exists::class
+        Exists::class,
     ];
-    /** @var string[] */
+
+    /**
+     * Colonnes ou expressions de regroupement pour la clause `GROUP BY`.
+     *
+     * @var list<string>
+     */
     private array $groupByParts = [];
 
+    /**
+     * Définit la table cible de la clause `FROM`.
+     *
+     * @param string $table Nom de la table ou expression source.
+     *
+     * @return B
+     */
     public function from(string $table): self
     {
         $this->from = $table;
         return $this->self();
     }
 
+    /**
+     * Définit la projection de la clause `SELECT`.
+     *
+     * @param string $select Liste de colonnes ou expressions SQL.
+     *
+     * @return B
+     */
     public function select(string $select): self
     {
         $this->select = $select;
@@ -61,7 +111,11 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param string|string[] $columns
+     * Ajoute une ou plusieurs colonnes à la clause `GROUP BY` en évitant les doublons.
+     *
+     * @param string|list<string> $columns Colonne unique ou liste de colonnes.
+     *
+     * @return B
      */
     public function groupBy(string|array $columns): self
     {
@@ -77,7 +131,15 @@ class SqlQueryBuilder implements SqlQueryInterface
         return $this->self();
     }
 
-
+    /**
+     * Ajoute une condition d'égalité paramétrée (`colonne = :param`) si la valeur est renseignée.
+     *
+     * @param string $column Colonne SQL cible.
+     * @param mixed $value Valeur à comparer (`null` ou `''` sont ignorés).
+     * @param string|null $paramName Nom de paramètre souhaité, ou `null` pour dériver de `$column`.
+     *
+     * @return B
+     */
     public function whereEquals(string $column, mixed $value, ?string $paramName = null): self
     {
         if ($value === null || $value === '') {
@@ -92,7 +154,13 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param string[] $columns
+     * Ajoute un filtre de recherche plein texte insensible à la casse via `CONCAT_WS` et `ILIKE`.
+     *
+     * @param list<string> $columns Colonnes incluses dans la concaténation.
+     * @param string|null $term Terme recherché (ignoré si vide après `trim()`).
+     * @param string $paramName Préfixe du paramètre PDO (par défaut `'recherche'`).
+     *
+     * @return B
      */
     public function whereSearch(array $columns, ?string $term, string $paramName = 'recherche'): self
     {
@@ -110,8 +178,13 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param array<string, array<string, mixed>> $criteria
-     * @param array<string, string>|array<string, array{column: string, filters?: list<class-string<FilterColumn>>}> $allowedFilters
+     * Applique des critères `WHERE` structurés (`[opérateur => [clé => valeur]]`) en résolvant
+     * dynamiquement les instances de {@see FilterColumn} autorisées.
+     *
+     * @param array<string, array<string, mixed>> $criteria Critères groupés par opérateur.
+     * @param array<string, string|array{column: string, filters?: list<class-string<FilterColumn>>, options?: array<string, mixed>}> $allowedFilters Définition des filtres autorisés.
+     *
+     * @return B
      */
     public function applyCriteriaWhere(array $criteria, array $allowedFilters): self
     {
@@ -158,7 +231,15 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param list<class-string<FilterColumn>> $candidateClasses
+     * Résout et configure le premier {@see FilterColumn} compatible avec l'opérateur donné.
+     *
+     * @param string $operator Opérateur de critère (ex. `'equals'`, `'not_equals'`).
+     * @param string $key Clé de filtre logique.
+     * @param mixed $value Valeur associée au filtre.
+     * @param list<class-string<FilterColumn>> $candidateClasses Classes de filtres candidates.
+     * @param array<string, mixed> $options Options complémentaires passées au filtre.
+     *
+     * @return FilterColumn|null
      */
     private function resolveFilterInstance(
         string $operator,
@@ -178,8 +259,12 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param array<string, list<string, FilterColumn[]>> $allowedColumns [clé_filtre => colonne_sql]
-     * @param array<string, mixed> $filters
+     * Applique des filtres d'égalité exacte à partir d'un tableau clé/valeur et d'une liste blanche.
+     *
+     * @param array<string, mixed> $filters Valeurs de filtres reçues.
+     * @param array<string, array{column: string, filters?: list<class-string<FilterColumn>>, options?: array<string, mixed>}> $allowedColumns Définitions de colonnes autorisées.
+     *
+     * @return B
      */
     public function applyExactFilters(array $filters, array $allowedColumns): self
     {
@@ -194,7 +279,14 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param array<string, string> $sortExpressions [clé_tri => expression_sql_sans_direction]
+     * Remplace la clause `ORDER BY` selon une clé de tri et une direction normalisée (`ASC`/`DESC`).
+     *
+     * @param string|null $sortKey Clé de tri demandée.
+     * @param string|null $direction Direction souhaitée (`'ASC'` ou `'DESC'`).
+     * @param array<string, string> $sortExpressions Expressions SQL contenant le jeton `{DIR}`.
+     * @param string $defaultSql Expression SQL de repli contenant le jeton `{DIR}`.
+     *
+     * @return B
      */
     public function orderByMap(
         ?string $sortKey,
@@ -215,8 +307,13 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param array<int, array{key?: string, dir?: string}>|array<string, string> $sorts
-     * @param array<string, string> $sortExpressions [clé_tri => expression_sql_sans_direction]
+     * Ajoute une liste ordonnée de clauses `ORDER BY` à partir d'expressions autorisées.
+     *
+     * @param array<int|string, array{key?: string, dir?: string}|string> $sorts Tris demandés.
+     * @param array<string, string> $sortExpressions Expressions SQL contenant le jeton `{DIR}`.
+     * @param string|null $defaultSql Expression de repli si aucun tri valide n'est appliqué.
+     *
+     * @return B
      */
     public function applyOrderByList(array $sorts, array $sortExpressions, ?string $defaultSql = null): self
     {
@@ -245,9 +342,7 @@ class SqlQueryBuilder implements SqlQueryInterface
         return $this->self();
     }
 
-    /**
-     * @return array{0: string, 1: array<string, mixed>}
-     */
+
     public function build(): array
     {
         $sql = "SELECT {$this->select} FROM {$this->from}";
@@ -267,7 +362,14 @@ class SqlQueryBuilder implements SqlQueryInterface
         return [$sql, $this->params];
     }
 
-
+    /**
+     * Normalise et dédoublonne un nom de paramètre nommé PDO (préfixé par `:`).
+     *
+     * @param string $name Nom brut ou colonne source.
+     * @param array<string, mixed> $params Paramètres déjà réservés dans le contexte courant.
+     *
+     * @return string
+     */
     private function normalizeParamName(string $name, array $params = []): string
     {
         $clean = preg_replace('/[^a-zA-Z0-9_]/', '_', ltrim($name, ':')) ?: 'param';
@@ -281,9 +383,16 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
-     * @param array<string, mixed> $filters
-     * @param array<string, array<string, mixed>> $whereCriteria
-     * @param array<int, array{key?: string, dir?: string}>|array<string, string> $orderByList
+     * Peuple le builder à partir d'une configuration de requête tabulaire, de filtres et de tris.
+     *
+     * @param TableQueryConfigInterface $config Configuration source de la table.
+     * @param array<string, mixed> $filters Filtres simples (dont `recherche`).
+     * @param string|null $sortKey Clé de tri unique si `$orderByList` est vide.
+     * @param string|null $direction Direction de tri (`'ASC'` ou `'DESC'`).
+     * @param array<string, array<string, mixed>> $whereCriteria Critères `WHERE` avancés.
+     * @param array<int|string, array{key?: string, dir?: string}|string> $orderByList Tris multiples.
+     *
+     * @return B
      */
     public function fromConfig(
         TableQueryConfigInterface $config,
@@ -321,6 +430,8 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
+     * Retourne l'instance courante typée selon le template `B` pour préserver le chaînage fluide.
+     *
      * @return B
      */
     public function self(): self
@@ -329,6 +440,11 @@ class SqlQueryBuilder implements SqlQueryInterface
     }
 
     /**
+     * Assemble une requête de comptage (`SELECT COUNT(...) AS total`), en encapsulant
+     * une sous-requête si un `GROUP BY` est actif.
+     *
+     * @param string $column Colonne ou expression comptée (par défaut `'*'`).
+     *
      * @return array{0: string, 1: array<string, mixed>}
      */
     public function buildCount(string $column = '*'): array
@@ -356,5 +472,4 @@ class SqlQueryBuilder implements SqlQueryInterface
 
         return [$sql, $this->params];
     }
-
 }

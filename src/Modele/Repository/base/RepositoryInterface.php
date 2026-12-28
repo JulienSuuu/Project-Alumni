@@ -7,6 +7,10 @@ use WebApp\Modele\Repository\base\Injector\FindInjectorInterface;
 use WebApp\Modele\Repository\base\Savor\Savor;
 
 /**
+ * Contrat principal des dépôts d'entités `E`, composant la sauvegarde ({@see Savor}),
+ * la mise à jour ({@see UpdatableRepository}), l'injection de recherche ({@see FindInjectorInterface})
+ * ainsi que la suppression et la lecture globale.
+ *
  * @template E of Entity
  * @template-extends Savor<E>
  * @template-extends UpdatableRepository<E>
@@ -15,22 +19,27 @@ use WebApp\Modele\Repository\base\Savor\Savor;
 interface RepositoryInterface extends Savor, UpdatableRepository, FindInjectorInterface
 {
     /**
-     * @param E $entity
+     * Supprime l'entité fournie du dépôt.
+     *
+     * @param E $entity Entité à supprimer.
+     *
      * @return mixed
      */
     function delete(Entity $entity);
 
     /**
-     * @param int|string $key
+     * Supprime un enregistrement à partir de sa clé primaire.
+     *
+     * @param int|string $key Valeur de clé primaire.
+     *
      * @return mixed
      */
     function deleteFromPrimaryKey(int|string $key);
 
     /**
-     * @return E[]
+     * Récupère l'ensemble des entités du dépôt.
+     *
+     * @return list<E>
      */
-    function findAll() : array;
-
-
-
+    function findAll(): array;
 }

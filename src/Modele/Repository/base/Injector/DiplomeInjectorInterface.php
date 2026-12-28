@@ -5,10 +5,11 @@ namespace WebApp\Modele\Repository\base\Injector;
 use WebApp\Modele\DataObject\entity\Diplome;
 
 /**
- * Injector permettant de récupérer les départements d'une entité par lazy loading
- * @template-extends FindInjectorInterface<Diplome>
+ * Contrat d'injection spécialisé pour le chargement différé (lazy loading) des diplômes
+ * ({@see Diplome}) associés à une entité.
+ *
+ * @extends FindInjectorInterface<Diplome>
  */
 interface DiplomeInjectorInterface extends FindInjectorInterface
 {
-
 }

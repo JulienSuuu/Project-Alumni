@@ -2,19 +2,51 @@
 
 namespace WebApp\Modele\Repository\builder;
 
-use BadMethodCallException;
+use WebApp\Modele\Repository\base\JoinableRepository;
 
+/**
+ * Décorateur de {@see SqlQueryInterface} ajoutant la prise en charge des jointures SQL
+ * (`INNER`, `LEFT`, `RIGHT`) autour d'un builder interne.
+ *
+ * @implements SqlQueryInterface
+ */
 class JoinSqlQueryBuilder implements SqlQueryInterface
 {
-
-    public function __construct(private SqlQueryInterface $inner)
-    {
-
-    }
-
-    /** @var string[] */
+    /**
+     * Clauses de jointure SQL assemblées (ex. `INNER JOIN table ON ...`).
+     *
+     * @var list<string>
+     */
     private array $joins = [];
 
+    /**
+     * @param SqlQueryInterface $inner Builder SQL décoré.
+     */
+    public function __construct(private SqlQueryInterface $inner)
+    {
+    }
+
+    /**
+     * Retourne le builder interne décoré pour appeler ses méthodes spécifiques (`where`, `fromConfig`, etc.).
+     *
+     * @return SqlQueryInterface
+     */
+    public function inner(): SqlQueryInterface
+    {
+        return $this->inner;
+    }
+
+    /**
+     * Ajoute une jointure SQL à la requête.
+     *
+     * Toute valeur de `$type` hors de `INNER`, `LEFT` ou `RIGHT` est repliée sur `INNER`.
+     *
+     * @param string $table Table ou sous-requête jointe (avec alias éventuel).
+     * @param string $onCondition Condition de jointure (`ON ...`).
+     * @param string $type Type de jointure (`'INNER'`, `'LEFT'` ou `'RIGHT'`).
+     *
+     * @return self
+     */
     public function join(string $table, string $onCondition, string $type = 'INNER'): self
     {
         $joinType = strtoupper(trim($type));
@@ -26,12 +58,23 @@ class JoinSqlQueryBuilder implements SqlQueryInterface
         return $this->self();
     }
 
+    /**
+     * Raccourci pour ajouter une jointure `LEFT JOIN`.
+     *
+     * @param string $table Table ou sous-requête jointe (avec alias éventuel).
+     * @param string $onCondition Condition de jointure (`ON ...`).
+     *
+     * @return self
+     */
     public function leftJoin(string $table, string $onCondition): self
     {
         return $this->join($table, $onCondition, 'LEFT');
     }
 
     /**
+     * Assemble la requête `SELECT` avec les jointures injectées avant `WHERE`, `GROUP BY`,
+     * `ORDER BY` ou `LIMIT`.
+     *
      * @return array{0: string, 1: array<string, mixed>}
      */
     public function build(): array
@@ -45,6 +88,11 @@ class JoinSqlQueryBuilder implements SqlQueryInterface
         return [$this->injectJoins($sql), $params];
     }
 
+    /**
+     * Assemble la requête de comptage (`COUNT`) avec les jointures injectées si nécessaire.
+     *
+     * @return array{0: string, 1: array<string, mixed>}
+     */
     public function buildCount(): array
     {
         [$sql, $params] = $this->inner->buildCount();
@@ -56,6 +104,13 @@ class JoinSqlQueryBuilder implements SqlQueryInterface
         return [$this->injectJoins($sql), $params];
     }
 
+    /**
+     * Insère les clauses `JOIN` dans une requête SQL juste avant la première clause terminale.
+     *
+     * @param string $sql Requête SQL issue du builder interne.
+     *
+     * @return string
+     */
     private function injectJoins(string $sql): string
     {
         $joinClause = ' ' . implode(' ', $this->joins);
@@ -68,24 +123,12 @@ class JoinSqlQueryBuilder implements SqlQueryInterface
         return $sql . $joinClause;
     }
 
-    public function __call(string $name, array $args): mixed
-    {
-        if (!method_exists($this->inner, $name)) {
-            throw new BadMethodCallException(
-                sprintf('La méthode %s::%s() n\'existe pas.', $this->inner::class, $name)
-            );
-        }
-
-        $result = $this->inner->{$name}(...$args);
-
-        if ($result === $this->inner) {
-            return $this;
-        }
-
-        return $result;
-    }
-
-    function self(): SqlQueryInterface
+    /**
+     * Retourne le décorateur courant pour maintenir la chaîne d'appels.
+     *
+     * @return JoinSqlQueryBuilder
+     */
+    public function self(): JoinSqlQueryBuilder
     {
         return $this;
     }

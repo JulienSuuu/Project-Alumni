@@ -5,13 +5,18 @@ namespace WebApp\Modele\Repository\base\Injector;
 use WebApp\Modele\DataObject\entity\base\Entity;
 
 /**
- * Injecte dans une entité par lazy loading
+ * Contrat d'injection de recherche permettant de charger une entité `E` par sa clé primaire,
+ * notamment pour des mécanismes de chargement différé (lazy loading).
+ *
  * @template E of Entity
  */
 interface FindInjectorInterface
 {
     /**
-     * @param int|string $id
+     * Récupère une entité à partir de sa clé primaire.
+     *
+     * @param int|string $id Identifiant (clé primaire) de l'entité recherchée.
+     *
      * @return E
      */
     public function findByPrimaryKey(int|string $id): Entity;
